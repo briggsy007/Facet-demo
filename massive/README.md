@@ -98,6 +98,21 @@ python -I massive/score.py massive/runs/local-predictions.jsonl
 It needs about 2 GB of GPU memory and also runs on a CPU, slowly. Decoding is greedy, at most 128 new
 tokens, with the adapter's own `system_prompt.txt`.
 
+### One run, 2026-12-04
+
+`runs/local-predictions.jsonl` is one pass over the 2,970 scored test commands on a laptop GPU
+(RTX 3050, 4 GB), with `transformers` and `peft`, bf16 weights, batches of 8, about 31 minutes.
+
+| | This run | Published |
+|---|---|---|
+| Fully right | 2,073 | 2,081 |
+| Intent right | 2,632 | 2,636 |
+| Slots exactly right | 2,267 | 2,274 |
+
+The run is 8 commands (0.3 points) under the published count. One standard error on 2,970 rows is
+about 25 commands, so the two agree. The published figures came from a different runtime and scorer,
+which this repo does not have, so a small gap either way is expected. Ignoring slot order gives 2,074.
+
 Two things in the published adapter need handling, and `run_local.py` does both:
 
 - Its config names the base model by the folder it was trained from, so a plain
