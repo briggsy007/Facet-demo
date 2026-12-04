@@ -1,0 +1,31 @@
+{
+  "rule": "A test command whose input is exactly the same as an earlier test row's input is set aside; the first copy, by MASSIVE's file order, is kept and scored.",
+  "test_rows": 2974,
+  "scored_rows": 2970,
+  "dropped": [
+    {
+      "id": "1372",
+      "duplicate_of": "494",
+      "input": "what's a good joke",
+      "same_output": true
+    },
+    {
+      "id": "12607",
+      "duplicate_of": "12606",
+      "input": "i need to get a ticket via train to orlando from hwood",
+      "same_output": true
+    },
+    {
+      "id": "13741",
+      "duplicate_of": "13740",
+      "input": "what's the currency exchange rate for china",
+      "same_output": true
+    },
+    {
+      "id": "15593",
+      "duplicate_of": "15592",
+      "input": "tweet complain at comcast",
+      "same_output": true
+    }
+  ]
+}

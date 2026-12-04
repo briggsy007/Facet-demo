@@ -1,0 +1,3 @@
+# Downloads (the MASSIVE tarball, the model card) stay out of git.
+.cache/
+__pycache__/
