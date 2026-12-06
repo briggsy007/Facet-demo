@@ -1,0 +1,97 @@
+1
+00:00:00,000 --> 00:00:01,133
+LAB NOTEBOOK · ENTRY 0 · CHECK OUR OPUS CLAIM ON YOUR LAPTOP
+Voice commands to intent and slots
+
+2
+00:00:01,133 --> 00:00:02,400
+MASSIVE 1.1 en-US. Facet fine-tuned on about 10,900 labelled rows; Claude Opus 5.5 and Claude Haiku 5.5 with no examples.
+Facet, Qwen3.5 0.8B, bf16: 2,081 fully right of 2,970, $0.03 per 1,000 right
+
+3
+00:00:02,400 --> 00:00:03,633
+Claude Opus 5.5, no examples: 1,932 fully right of 2,970, $14.94 per 1,000 right
+Claude Haiku 5.5, no examples: 1,522 fully right of 2,970, $0.55 per 1,000 right
+
+4
+00:00:03,633 --> 00:00:04,900
+Published result, 2026-11-23, measured in bf16. Fully right means the intent and every slot match.
+Cost per 1,000 fully right: Claude at OpenRouter's prices, Facet at its published rates, calls only.
+
+5
+00:00:04,900 --> 00:00:06,000
+Not affiliated with or endorsed by Anthropic or Amazon.
+
+6
+00:00:06,000 --> 00:00:09,533
+We ran it again on a laptop.
+One pass of the public adapter over the 2,970 test commands.
+
+7
+00:00:09,533 --> 00:00:13,933
+Laptop GPU, RTX 3050 with 4 GB. bf16, batches of 8. 2026-12-04.
+Run with transformers and peft by massive/run_local.py.
+
+8
+00:00:13,933 --> 00:00:18,167
+Fully right, counted by massive/score.py. Commands scored, of 2,970.
+Right means the intent and every slot match.
+
+9
+00:00:18,167 --> 00:00:22,200
+Latest commands, each marked right or wrong.
+Clock, from the run log, of 31:09. 31 minutes, shown faster.
+
+10
+00:00:22,200 --> 00:00:24,400
+Fully right: 2,073. Commands scored: 2,970 of 2,970.
+Clock, from the run log: 31:09 of 31:09.
+
+11
+00:00:24,400 --> 00:00:25,833
+The rerun beside the published result
+Published, 2026-11-23, bf16: 2,081 fully right of 2,970
+
+12
+00:00:25,833 --> 00:00:27,500
+Laptop rerun, 2026-12-04, bf16: 2,073 fully right of 2,970
+A difference of 8 commands, inside the 25-command tolerance set before the run.
+
+13
+00:00:27,500 --> 00:00:29,000
+Intent right: published 2,636, laptop rerun 2,632
+Slots exactly right: published 2,274, laptop rerun 2,267
+
+14
+00:00:29,000 --> 00:00:30,400
+Our own scorer and a different runtime, so a small gap either way was expected.
+
+15
+00:00:30,400 --> 00:00:32,300
+Where Claude Opus 5.5 led: intent alone
+Published result, 2026-11-23, MASSIVE 1.1 en-US. Facet fine-tuned on about 10,900 labelled rows; Claude models with no examples.
+
+16
+00:00:32,300 --> 00:00:33,900
+Claude Opus 5.5, no examples: 2,644 intent right of 2,970
+Facet, Qwen3.5 0.8B, bf16: 2,636 intent right of 2,970
+
+17
+00:00:33,900 --> 00:00:35,400
+Claude Haiku 5.5, no examples: 2,546 intent right of 2,970
+The gap is 8 commands of 2,970.
+
+18
+00:00:35,400 --> 00:00:36,967
+Check it yourself: github.com/briggsy007/Facet-demo
+Join the waitlist today: halfspacelabs.com/waitlist
+
+19
+00:00:36,967 --> 00:00:39,000
+The data, the scorer, the run log and this video's source are in the repo.
+Cost per 1,000 fully right: Claude at OpenRouter's prices, Facet at its published rates, calls only.
+
+20
+00:00:39,000 --> 00:00:40,900
+Adapter: halfspacelabs/facet-massive-qwen3.5-0.8b, Apache 2.0. Data: MASSIVE by Amazon, CC BY 4.0.
+Not affiliated with or endorsed by Anthropic or Amazon.

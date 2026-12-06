@@ -95,6 +95,10 @@ python massive/run_local.py                    # writes massive/runs/local-predi
 python -I massive/score.py massive/runs/local-predictions.jsonl
 ```
 
+The script picks up where an earlier run stopped, and this repo already holds a finished run in
+`massive/runs/local-predictions.jsonl`. For a run of your own, write to a new file:
+`python massive/run_local.py --out my-run.jsonl`, then score that file.
+
 It needs about 2 GB of GPU memory and also runs on a CPU, slowly. Decoding is greedy, at most 128 new
 tokens, with the adapter's own `system_prompt.txt`.
 

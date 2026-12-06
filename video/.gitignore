@@ -1,0 +1,5 @@
+# The MP4 is rebuilt by render.py; the stills and the SRT are kept.
+out/*.mp4
+# Any frame dump or download cache stays local.
+.cache/
+frames/
