@@ -1,0 +1,5 @@
+# Clean words taken out of pool.txt by hand: fine as guesses, but not wanted
+# as a secret word. A word unfit to show on screen goes in hold.sha256
+# instead, which also keeps it out of every guess. Drops stay in valid.txt.
+# One word per line, sorted, then # and the reason.
+facet  # the product's name; kept out so no game looks staged

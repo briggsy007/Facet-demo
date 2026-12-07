@@ -4,3 +4,4 @@ __pycache__/
 *.pyc
 # working notes, kept local
 notes/
+fiveletter/runs/

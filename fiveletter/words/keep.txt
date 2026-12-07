@@ -1,0 +1,8 @@
+# Pool candidates that an inflection rule in prepare.py would take out, but
+# that are not plural or verb forms of a shorter word. One word per line,
+# sorted, then # and the reason.
+chaos  # a noun of its own; chao is a different word
+genus  # a noun of its own; genu (knee) is a different word
+kudos  # a singular noun from Greek, not the plural of kudo
+mumps  # the name of an illness, not the plural of mump (to mumble)
+yours  # a pronoun, not a form of your

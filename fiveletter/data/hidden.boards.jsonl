@@ -1,0 +1,300 @@
+{"id": "h001", "history": [["puree", "00100"], ["groan", "01010"], ["charm", "22210"]], "move": "chair", "answer": "chair", "source": "wide", "depth": 3, "fit_valid": 1, "fit_pool": 1}
+{"id": "h002", "history": [["right", "10000"], ["prude", "21001"]], "move": "poker", "answer": "power", "source": "common", "depth": 2, "fit_valid": 25, "fit_pool": 5}
+{"id": "h003", "history": [["solve", "00000"], ["brink", "00000"], ["adapt", "00010"]], "move": "chump", "answer": "puffy", "source": "common", "depth": 3, "fit_valid": 5, "fit_pool": 3}
+{"id": "h004", "history": [["stare", "00000"], ["guild", "00020"]], "move": "folly", "answer": "knoll", "source": "solver", "depth": 2, "fit_valid": 18, "fit_pool": 7}
+{"id": "h005", "history": [["honor", "10001"], ["crush", "02202"], ["brugh", "02202"]], "move": "truth", "answer": "truth", "source": "wide", "depth": 3, "fit_valid": 1, "fit_pool": 1}
+{"id": "h006", "history": [["talcs", "02100"], ["daily", "02022"]], "move": "early", "answer": "manly", "source": "wide", "depth": 2, "fit_valid": 8, "fit_pool": 2}
+{"id": "h007", "history": [["boast", "00001"], ["techy", "10022"]], "move": "pithy", "answer": "pithy", "source": "wide", "depth": 2, "fit_valid": 3, "fit_pool": 1}
+{"id": "h008", "history": [["tangy", "02000"]], "move": "laser", "answer": "salsa", "source": "common", "depth": 1, "fit_valid": 671, "fit_pool": 75}
+{"id": "h009", "history": [["diwan", "00010"], ["fatly", "01010"], ["appel", "11012"]], "move": "pearl", "answer": "pearl", "source": "wide", "depth": 3, "fit_valid": 1, "fit_pool": 1}
+{"id": "h010", "history": [["caver", "00011"], ["repot", "12000"]], "move": "merry", "answer": "merry", "source": "wide", "depth": 2, "fit_valid": 63, "fit_pool": 12}
+{"id": "h011", "history": [["slipe", "10002"], ["usage", "01002"]], "move": "terse", "answer": "chose", "source": "wide", "depth": 2, "fit_valid": 29, "fit_pool": 13}
+{"id": "h012", "history": [["wagon", "02200"], ["magic", "02200"], ["bagel", "22200"]], "move": "baggy", "answer": "baggy", "source": "common", "depth": 3, "fit_valid": 1, "fit_pool": 1}
+{"id": "h013", "history": [["spade", "00101"]], "move": "alter", "answer": "baker", "source": "wide", "depth": 1, "fit_valid": 269, "fit_pool": 73}
+{"id": "h014", "history": [["linga", "01000"], ["skies", "20210"], ["spice", "22202"], ["spire", "22202"]], "move": "spite", "answer": "spite", "source": "wide", "depth": 4, "fit_valid": 1, "fit_pool": 1}
+{"id": "h015", "history": [["trade", "01110"], ["radio", "22120"]], "move": "rabid", "answer": "rabid", "source": "solver", "depth": 2, "fit_valid": 3, "fit_pool": 2}
+{"id": "h016", "history": [["trace", "00002"]], "move": "snide", "answer": "ensue", "source": "solver", "depth": 1, "fit_valid": 252, "fit_pool": 95}
+{"id": "h017", "history": [["genie", "00000"], ["proxy", "00202"]], "move": "woody", "answer": "showy", "source": "wide", "depth": 2, "fit_valid": 28, "fit_pool": 7}
+{"id": "h018", "history": [["alert", "10100"], ["sauce", "02002"], ["mange", "02002"], ["payee", "02002"]], "move": "waive", "answer": "waive", "source": "solver", "depth": 4, "fit_valid": 2, "fit_pool": 1}
+{"id": "h019", "history": [["folly", "02002"], ["today", "02102"], ["woody", "12022"], ["howdy", "02222"], ["dowdy", "02222"]], "move": "rowdy", "answer": "rowdy", "source": "common", "depth": 5, "fit_valid": 1, "fit_pool": 1}
+{"id": "h020", "history": [["trade", "00001"]], "move": "wheel", "answer": "sheen", "source": "solver", "depth": 1, "fit_valid": 656, "fit_pool": 91}
+{"id": "h021", "history": [["flunk", "00002"], ["stark", "00002"]], "move": "check", "answer": "cheek", "source": "wide", "depth": 2, "fit_valid": 7, "fit_pool": 3}
+{"id": "h022", "history": [["clear", "00000"]], "move": "snout", "answer": "ditty", "source": "solver", "depth": 1, "fit_valid": 995, "fit_pool": 223}
+{"id": "h023", "history": [["kists", "00000"], ["herma", "01011"]], "move": "amble", "answer": "mauve", "source": "wide", "depth": 2, "fit_valid": 36, "fit_pool": 12}
+{"id": "h024", "history": [["robot", "00000"], ["sling", "00110"]], "move": "wince", "answer": "niece", "source": "common", "depth": 2, "fit_valid": 89, "fit_pool": 21}
+{"id": "h025", "history": [["fable", "00002"], ["chime", "02002"]], "move": "these", "answer": "these", "source": "common", "depth": 2, "fit_valid": 14, "fit_pool": 10}
+{"id": "h026", "history": [["graph", "00100"], ["delay", "00010"], ["mason", "02022"], ["bacon", "22022"]], "move": "baton", "answer": "baton", "source": "common", "depth": 4, "fit_valid": 1, "fit_pool": 1}
+{"id": "h027", "history": [["chart", "20110"]], "move": "clear", "answer": "cedar", "source": "solver", "depth": 1, "fit_valid": 37, "fit_pool": 12}
+{"id": "h028", "history": [["smile", "00110"], ["anvil", "00021"], ["tulip", "00220"]], "move": "colic", "answer": "colic", "source": "common", "depth": 3, "fit_valid": 4, "fit_pool": 1}
+{"id": "h029", "history": [["spool", "00000"]], "move": "trace", "answer": "match", "source": "common", "depth": 1, "fit_valid": 1903, "fit_pool": 583}
+{"id": "h030", "history": [["stale", "01002"], ["tribe", "22002"]], "move": "truce", "answer": "truce", "source": "solver", "depth": 2, "fit_valid": 6, "fit_pool": 1}
+{"id": "h031", "history": [["train", "10010"], ["heist", "00101"], ["ditto", "02220"]], "move": "kitty", "answer": "witty", "source": "solver", "depth": 3, "fit_valid": 3, "fit_pool": 2}
+{"id": "h032", "history": [["least", "01010"]], "move": "spine", "answer": "speck", "source": "solver", "depth": 1, "fit_valid": 425, "fit_pool": 48}
+{"id": "h033", "history": [["kotow", "11000"]], "move": "smock", "answer": "smoky", "source": "wide", "depth": 1, "fit_valid": 44, "fit_pool": 14}
+{"id": "h034", "history": [["pearl", "00200"]], "move": "chant", "answer": "gnash", "source": "solver", "depth": 1, "fit_valid": 184, "fit_pool": 40}
+{"id": "h035", "history": [["huffy", "00002"], ["badly", "00002"], ["minty", "02022"], ["kitty", "02022"]], "move": "piety", "answer": "sixty", "source": "common", "depth": 4, "fit_valid": 2, "fit_pool": 2}
+{"id": "h036", "history": [["color", "00001"], ["trite", "11000"]], "move": "spurt", "answer": "strum", "source": "common", "depth": 2, "fit_valid": 25, "fit_pool": 12}
+{"id": "h037", "history": [["villa", "10001"]], "move": "shave", "answer": "bravo", "source": "wide", "depth": 1, "fit_valid": 84, "fit_pool": 25}
+{"id": "h038", "history": [["later", "02100"], ["taint", "02022"]], "move": "daunt", "answer": "daunt", "source": "solver", "depth": 2, "fit_valid": 5, "fit_pool": 4}
+{"id": "h039", "history": [["trade", "10101"], ["cleat", "01221"]], "move": "steal", "answer": "steal", "source": "solver", "depth": 2, "fit_valid": 1, "fit_pool": 1}
+{"id": "h040", "history": [["spare", "00001"], ["fleet", "00020"]], "move": "women", "answer": "money", "source": "solver", "depth": 2, "fit_valid": 119, "fit_pool": 16}
+{"id": "h041", "history": [["rammy", "00000"]], "move": "slice", "answer": "wince", "source": "wide", "depth": 1, "fit_valid": 2449, "fit_pool": 528}
+{"id": "h042", "history": [["fauna", "02000"]], "move": "later", "answer": "oasis", "source": "common", "depth": 1, "fit_valid": 877, "fit_pool": 152}
+{"id": "h043", "history": [["cater", "00101"], ["short", "00012"]], "move": "brunt", "answer": "burnt", "source": "solver", "depth": 2, "fit_valid": 12, "fit_pool": 6}
+{"id": "h044", "history": [["slate", "20000"], ["scorn", "20200"], ["spook", "21220"]], "move": "swoop", "answer": "swoop", "source": "solver", "depth": 3, "fit_valid": 1, "fit_pool": 1}
+{"id": "h045", "history": [["sting", "00000"], ["croup", "01100"], ["ovary", "10110"], ["horah", "01110"], ["major", "02022"]], "move": "labor", "answer": "labor", "source": "wide", "depth": 5, "fit_valid": 2, "fit_pool": 2}
+{"id": "h046", "history": [["scant", "00102"], ["fault", "01012"]], "move": "alert", "answer": "alert", "source": "common", "depth": 2, "fit_valid": 8, "fit_pool": 4}
+{"id": "h047", "history": [["animi", "10000"], ["staph", "01100"]], "move": "treat", "answer": "treat", "source": "wide", "depth": 2, "fit_valid": 130, "fit_pool": 40}
+{"id": "h048", "history": [["wrest", "00100"], ["alone", "00001"], ["fixed", "02021"]], "move": "dicey", "answer": "dicey", "source": "common", "depth": 3, "fit_valid": 2, "fit_pool": 1}
+{"id": "h049", "history": [["levee", "00020"], ["fixed", "21022"]], "move": "fried", "answer": "fried", "source": "common", "depth": 2, "fit_valid": 1, "fit_pool": 1}
+{"id": "h050", "history": [["darts", "00100"], ["crook", "01000"], ["filer", "00011"], ["genre", "00012"]], "move": "rhyme", "answer": "rhyme", "source": "wide", "depth": 4, "fit_valid": 1, "fit_pool": 1}
+{"id": "h051", "history": [["hazel", "01020"]], "move": "amber", "answer": "anger", "source": "common", "depth": 1, "fit_valid": 71, "fit_pool": 9}
+{"id": "h052", "history": [["react", "00001"], ["mouth", "00120"], ["dusty", "02022"]], "move": "nutty", "answer": "putty", "source": "solver", "depth": 3, "fit_valid": 8, "fit_pool": 2}
+{"id": "h053", "history": [["angry", "00000"], ["south", "00010"], ["tweet", "00102"]], "move": "debit", "answer": "edict", "source": "common", "depth": 3, "fit_valid": 8, "fit_pool": 4}
+{"id": "h054", "history": [["crane", "20101"], ["cleat", "20220"]], "move": "cheap", "answer": "cheap", "source": "solver", "depth": 2, "fit_valid": 1, "fit_pool": 1}
+{"id": "h055", "history": [["angry", "00102"], ["gushy", "20002"]], "move": "godly", "answer": "godly", "source": "common", "depth": 2, "fit_valid": 12, "fit_pool": 7}
+{"id": "h056", "history": [["crate", "00000"], ["slimy", "10100"]], "move": "kiosk", "answer": "kiosk", "source": "solver", "depth": 2, "fit_valid": 50, "fit_pool": 3}
+{"id": "h057", "history": [["manly", "00010"], ["blips", "02002"]], "move": "floss", "answer": "gloss", "source": "wide", "depth": 2, "fit_valid": 33, "fit_pool": 2}
+{"id": "h058", "history": [["lilac", "00220"], ["galah", "00220"], ["bylaw", "00220"]], "move": "molar", "answer": "splat", "source": "wide", "depth": 3, "fit_valid": 14, "fit_pool": 5}
+{"id": "h059", "history": [["treen", "00000"], ["biffs", "00001"]], "move": "scalp", "answer": "spook", "source": "wide", "depth": 2, "fit_valid": 164, "fit_pool": 64}
+{"id": "h060", "history": [["toile", "00201"], ["skiey", "00210"]], "move": "deign", "answer": "weigh", "source": "wide", "depth": 2, "fit_valid": 10, "fit_pool": 7}
+{"id": "h061", "history": [["blade", "00102"], ["amuse", "10002"], ["cache", "22002"]], "move": "canoe", "answer": "canoe", "source": "common", "depth": 3, "fit_valid": 4, "fit_pool": 2}
+{"id": "h062", "history": [["crawl", "01000"], ["their", "00112"], ["fiber", "02022"]], "move": "diver", "answer": "diver", "source": "common", "depth": 3, "fit_valid": 23, "fit_pool": 9}
+{"id": "h063", "history": [["trace", "00202"], ["slave", "20202"]], "move": "shade", "answer": "spade", "source": "solver", "depth": 2, "fit_valid": 9, "fit_pool": 6}
+{"id": "h064", "history": [["rival", "00010"], ["fauna", "02100"]], "move": "gamut", "answer": "bayou", "source": "common", "depth": 2, "fit_valid": 18, "fit_pool": 3}
+{"id": "h065", "history": [["avert", "11010"]], "move": "valor", "answer": "savor", "source": "common", "depth": 1, "fit_valid": 24, "fit_pool": 9}
+{"id": "h066", "history": [["nails", "12000"], ["panga", "02100"], ["tabun", "22002"]], "move": "taken", "answer": "taken", "source": "wide", "depth": 3, "fit_valid": 2, "fit_pool": 1}
+{"id": "h067", "history": [["shove", "00011"]], "move": "lever", "answer": "valet", "source": "common", "depth": 1, "fit_valid": 84, "fit_pool": 23}
+{"id": "h068", "history": [["faqir", "00011"], ["pirns", "01100"]], "move": "tribe", "answer": "brick", "source": "wide", "depth": 2, "fit_valid": 54, "fit_pool": 22}
+{"id": "h069", "history": [["imbue", "01001"]], "move": "metro", "answer": "dream", "source": "common", "depth": 1, "fit_valid": 224, "fit_pool": 39}
+{"id": "h070", "history": [["clear", "01120"]], "move": "petal", "answer": "medal", "source": "solver", "depth": 1, "fit_valid": 19, "fit_pool": 9}
+{"id": "h071", "history": [["shoed", "01000"], ["mirth", "02011"]], "move": "fight", "answer": "light", "source": "wide", "depth": 2, "fit_valid": 10, "fit_pool": 5}
+{"id": "h072", "history": [["share", "00000"]], "move": "flint", "answer": "muddy", "source": "solver", "depth": 1, "fit_valid": 633, "fit_pool": 214}
+{"id": "h073", "history": [["foods", "00000"], ["ginny", "00000"], ["beech", "21000"], ["blare", "20212"]], "move": "brake", "answer": "brave", "source": "wide", "depth": 4, "fit_valid": 3, "fit_pool": 2}
+{"id": "h074", "history": [["ozone", "00001"], ["fried", "02010"], ["crest", "02220"]], "move": "press", "answer": "press", "source": "common", "depth": 3, "fit_valid": 2, "fit_pool": 1}
+{"id": "h075", "history": [["paper", "00010"], ["smile", "20202"], ["seize", "20202"], ["suite", "20202"]], "move": "shine", "answer": "swine", "source": "common", "depth": 4, "fit_valid": 6, "fit_pool": 3}
+{"id": "h076", "history": [["drier", "00022"]], "move": "eater", "answer": "sever", "source": "wide", "depth": 1, "fit_valid": 200, "fit_pool": 70}
+{"id": "h077", "history": [["doeth", "00100"], ["umbel", "00010"], ["serif", "21010"]], "move": "snipe", "answer": "snipe", "source": "wide", "depth": 3, "fit_valid": 11, "fit_pool": 8}
+{"id": "h078", "history": [["troop", "22200"]], "move": "troll", "answer": "troll", "source": "common", "depth": 1, "fit_valid": 14, "fit_pool": 2}
+{"id": "h079", "history": [["heart", "00101"]], "move": "talon", "answer": "vital", "source": "solver", "depth": 1, "fit_valid": 204, "fit_pool": 33}
+{"id": "h080", "history": [["crate", "00011"]], "move": "sleet", "answer": "theft", "source": "solver", "depth": 1, "fit_valid": 227, "fit_pool": 53}
+{"id": "h081", "history": [["leafy", "11100"], ["angel", "20021"]], "move": "alter", "answer": "alter", "source": "common", "depth": 2, "fit_valid": 12, "fit_pool": 1}
+{"id": "h082", "history": [["odeum", "01200"], ["seedy", "00210"]], "move": "blend", "answer": "trend", "source": "wide", "depth": 2, "fit_valid": 17, "fit_pool": 13}
+{"id": "h083", "history": [["droll", "00000"], ["gawky", "01001"], ["yeast", "11100"]], "move": "hyena", "answer": "hyena", "source": "common", "depth": 3, "fit_valid": 2, "fit_pool": 1}
+{"id": "h084", "history": [["colin", "00011"], ["ruing", "00222"]], "move": "sting", "answer": "aging", "source": "wide", "depth": 2, "fit_valid": 15, "fit_pool": 6}
+{"id": "h085", "history": [["quern", "01000"], ["babul", "00010"], ["scuts", "20210"]], "move": "study", "answer": "study", "source": "wide", "depth": 3, "fit_valid": 3, "fit_pool": 3}
+{"id": "h086", "history": [["inkle", "21000"]], "move": "icing", "answer": "irony", "source": "wide", "depth": 1, "fit_valid": 8, "fit_pool": 2}
+{"id": "h087", "history": [["slate", "00020"]], "move": "froth", "answer": "froth", "source": "solver", "depth": 1, "fit_valid": 86, "fit_pool": 33}
+{"id": "h088", "history": [["chart", "20010"], ["credo", "22001"], ["croon", "22220"]], "move": "crook", "answer": "crook", "source": "solver", "depth": 3, "fit_valid": 1, "fit_pool": 1}
+{"id": "h089", "history": [["crate", "01001"]], "move": "risen", "answer": "udder", "source": "solver", "depth": 1, "fit_valid": 449, "fit_pool": 88}
+{"id": "h090", "history": [["hoise", "00001"], ["wyled", "01211"]], "move": "delay", "answer": "delay", "source": "wide", "depth": 2, "fit_valid": 2, "fit_pool": 1}
+{"id": "h091", "history": [["ditsy", "01100"]], "move": "train", "answer": "orbit", "source": "wide", "depth": 1, "fit_valid": 150, "fit_pool": 66}
+{"id": "h092", "history": [["oidia", "10121"], ["aroid", "20222"]], "move": "avoid", "answer": "avoid", "source": "wide", "depth": 2, "fit_valid": 1, "fit_pool": 1}
+{"id": "h093", "history": [["lemur", "02000"], ["vends", "02001"]], "move": "yeast", "answer": "heist", "source": "wide", "depth": 2, "fit_valid": 37, "fit_pool": 11}
+{"id": "h094", "history": [["woald", "00121"], ["daily", "22022"]], "move": "dally", "answer": "dally", "source": "wide", "depth": 2, "fit_valid": 1, "fit_pool": 1}
+{"id": "h095", "history": [["least", "11000"], ["bleed", "01022"]], "move": "oiled", "answer": "oiled", "source": "solver", "depth": 2, "fit_valid": 17, "fit_pool": 1}
+{"id": "h096", "history": [["geest", "00010"]], "move": "salon", "answer": "sniff", "source": "wide", "depth": 1, "fit_valid": 1459, "fit_pool": 142}
+{"id": "h097", "history": [["later", "00200"]], "move": "optic", "answer": "witch", "source": "solver", "depth": 1, "fit_valid": 91, "fit_pool": 20}
+{"id": "h098", "history": [["heath", "01110"], ["stoae", "01011"], ["matey", "01210"], ["entia", "20202"]], "move": "extra", "answer": "extra", "source": "wide", "depth": 4, "fit_valid": 1, "fit_pool": 1}
+{"id": "h099", "history": [["react", "00002"], ["hoist", "02102"]], "move": "vomit", "answer": "vomit", "source": "solver", "depth": 2, "fit_valid": 1, "fit_pool": 1}
+{"id": "h100", "history": [["wanes", "00011"], ["serge", "11000"]], "move": "chest", "answer": "flesh", "source": "wide", "depth": 2, "fit_valid": 10, "fit_pool": 4}
+{"id": "h101", "history": [["tranq", "10100"]], "move": "cleat", "answer": "fault", "source": "wide", "depth": 1, "fit_valid": 257, "fit_pool": 70}
+{"id": "h102", "history": [["pawed", "02000"], ["labra", "02000"], ["nanny", "02002"]], "move": "catty", "answer": "catty", "source": "wide", "depth": 3, "fit_valid": 27, "fit_pool": 11}
+{"id": "h103", "history": [["shown", "00200"]], "move": "brood", "answer": "cloud", "source": "wide", "depth": 1, "fit_valid": 206, "fit_pool": 74}
+{"id": "h104", "history": [["react", "02000"], ["ledge", "02010"], ["begin", "22111"]], "move": "being", "answer": "being", "source": "solver", "depth": 3, "fit_valid": 1, "fit_pool": 1}
+{"id": "h105", "history": [["visit", "00001"], ["baton", "02100"], ["earth", "02010"], ["tacky", "22002"], ["taffy", "22002"]], "move": "tally", "answer": "tally", "source": "common", "depth": 5, "fit_valid": 2, "fit_pool": 1}
+{"id": "h106", "history": [["demon", "22101"]], "move": "denim", "answer": "denim", "source": "common", "depth": 1, "fit_valid": 1, "fit_pool": 1}
+{"id": "h107", "history": [["trade", "00002"]], "move": "slice", "answer": "lunge", "source": "solver", "depth": 1, "fit_valid": 243, "fit_pool": 96}
+{"id": "h108", "history": [["pross", "10000"], ["lupin", "00200"], ["caped", "00211"]], "move": "depth", "answer": "depth", "source": "wide", "depth": 3, "fit_valid": 1, "fit_pool": 1}
+{"id": "h109", "history": [["trade", "10100"], ["satin", "02200"]], "move": "catty", "answer": "fatty", "source": "solver", "depth": 2, "fit_valid": 20, "fit_pool": 11}
+{"id": "h110", "history": [["pride", "00012"], ["lodge", "00102"], ["dunce", "20202"]], "move": "dense", "answer": "dense", "source": "common", "depth": 3, "fit_valid": 1, "fit_pool": 1}
+{"id": "h111", "history": [["cooks", "02000"], ["molly", "02122"]], "move": "lowly", "answer": "lowly", "source": "wide", "depth": 2, "fit_valid": 1, "fit_pool": 1}
+{"id": "h112", "history": [["credo", "22000"]], "move": "crisp", "answer": "crack", "source": "common", "depth": 1, "fit_valid": 26, "fit_pool": 15}
+{"id": "h113", "history": [["crate", "20101"]], "move": "camel", "answer": "camel", "source": "solver", "depth": 1, "fit_valid": 27, "fit_pool": 6}
+{"id": "h114", "history": [["stack", "00000"]], "move": "diner", "answer": "pylon", "source": "wide", "depth": 1, "fit_valid": 1395, "fit_pool": 458}
+{"id": "h115", "history": [["beefy", "00000"], ["spurt", "00010"]], "move": "drain", "answer": "ardor", "source": "common", "depth": 2, "fit_valid": 161, "fit_pool": 71}
+{"id": "h116", "history": [["enemy", "10000"], ["baste", "02001"], ["waxed", "02020"], ["raver", "02220"]], "move": "gavel", "answer": "gavel", "source": "wide", "depth": 4, "fit_valid": 1, "fit_pool": 1}
+{"id": "h117", "history": [["hocus", "00101"], ["slack", "10210"]], "move": "cease", "answer": "cease", "source": "wide", "depth": 2, "fit_valid": 1, "fit_pool": 1}
+{"id": "h118", "history": [["lauds", "00000"], ["other", "10000"], ["gonof", "02000"]], "move": "comic", "answer": "comic", "source": "wide", "depth": 3, "fit_valid": 15, "fit_pool": 4}
+{"id": "h119", "history": [["cater", "01000"], ["slain", "01110"]], "move": "villa", "answer": "villa", "source": "solver", "depth": 2, "fit_valid": 15, "fit_pool": 2}
+{"id": "h120", "history": [["liney", "00020"], ["ackee", "00020"], ["mores", "00120"]], "move": "udder", "answer": "upper", "source": "wide", "depth": 3, "fit_valid": 11, "fit_pool": 3}
+{"id": "h121", "history": [["swept", "10100"]], "move": "raise", "answer": "usher", "source": "common", "depth": 1, "fit_valid": 633, "fit_pool": 50}
+{"id": "h122", "history": [["later", "01000"]], "move": "chasm", "answer": "spasm", "source": "solver", "depth": 1, "fit_valid": 389, "fit_pool": 53}
+{"id": "h123", "history": [["clear", "20201"], ["creed", "22210"]], "move": "crepe", "answer": "crepe", "source": "solver", "depth": 2, "fit_valid": 2, "fit_pool": 1}
+{"id": "h124", "history": [["spurn", "00001"]], "move": "lance", "answer": "thing", "source": "common", "depth": 1, "fit_valid": 474, "fit_pool": 144}
+{"id": "h125", "history": [["slate", "00101"], ["cream", "02220"]], "move": "bread", "answer": "dread", "source": "solver", "depth": 2, "fit_valid": 7, "fit_pool": 5}
+{"id": "h126", "history": [["chart", "12000"]], "move": "shock", "answer": "which", "source": "solver", "depth": 1, "fit_valid": 4, "fit_pool": 3}
+{"id": "h127", "history": [["flail", "00100"], ["dazed", "02010"], ["barge", "02201"]], "move": "earth", "answer": "earth", "source": "common", "depth": 3, "fit_valid": 2, "fit_pool": 1}
+{"id": "h128", "history": [["share", "10010"], ["torso", "00110"]], "move": "risky", "answer": "risky", "source": "solver", "depth": 2, "fit_valid": 38, "fit_pool": 1}
+{"id": "h129", "history": [["dryly", "00000"]], "move": "saint", "answer": "hinge", "source": "common", "depth": 1, "fit_valid": 2649, "fit_pool": 516}
+{"id": "h130", "history": [["cater", "01100"], ["slant", "20201"], ["staff", "22200"]], "move": "staid", "answer": "stash", "source": "solver", "depth": 3, "fit_valid": 10, "fit_pool": 3}
+{"id": "h131", "history": [["inset", "10002"], ["bigot", "01002"], ["admit", "21022"]], "move": "audit", "answer": "audit", "source": "wide", "depth": 3, "fit_valid": 1, "fit_pool": 1}
+{"id": "h132", "history": [["crane", "02002"]], "move": "pride", "answer": "tribe", "source": "solver", "depth": 1, "fit_valid": 46, "fit_pool": 25}
+{"id": "h133", "history": [["tragi", "11000"], ["evert", "00011"], ["ruths", "10110"], ["north", "02222"], ["forth", "02222"]], "move": "worth", "answer": "worth", "source": "wide", "depth": 5, "fit_valid": 1, "fit_pool": 1}
+{"id": "h134", "history": [["heart", "00010"], ["round", "10110"]], "move": "incur", "answer": "incur", "source": "solver", "depth": 2, "fit_valid": 6, "fit_pool": 1}
+{"id": "h135", "history": [["react", "11000"], ["diner", "10021"]], "move": "bored", "answer": "greed", "source": "solver", "depth": 2, "fit_valid": 14, "fit_pool": 4}
+{"id": "h136", "history": [["orzos", "20010"]], "move": "outdo", "answer": "outdo", "source": "wide", "depth": 1, "fit_valid": 11, "fit_pool": 1}
+{"id": "h137", "history": [["puree", "00000"], ["viola", "00011"], ["salad", "01220"]], "move": "allay", "answer": "allay", "source": "common", "depth": 3, "fit_valid": 1, "fit_pool": 1}
+{"id": "h138", "history": [["drugs", "01000"]], "move": "heart", "answer": "flare", "source": "wide", "depth": 1, "fit_valid": 744, "fit_pool": 230}
+{"id": "h139", "history": [["trade", "11000"], ["short", "00111"], ["motor", "02101"]], "move": "forty", "answer": "forty", "source": "solver", "depth": 3, "fit_valid": 3, "fit_pool": 1}
+{"id": "h140", "history": [["brave", "01000"]], "move": "short", "answer": "forum", "source": "common", "depth": 1, "fit_valid": 399, "fit_pool": 108}
+{"id": "h141", "history": [["bison", "00000"], ["upper", "00010"], ["fleck", "01100"]], "move": "dealt", "answer": "jelly", "source": "common", "depth": 3, "fit_valid": 40, "fit_pool": 17}
+{"id": "h142", "history": [["pleat", "01002"], ["guilt", "02222"], ["built", "02222"]], "move": "quilt", "answer": "quilt", "source": "solver", "depth": 3, "fit_valid": 1, "fit_pool": 1}
+{"id": "h143", "history": [["prize", "20000"]], "move": "pasty", "answer": "papal", "source": "wide", "depth": 1, "fit_valid": 147, "fit_pool": 34}
+{"id": "h144", "history": [["cades", "01010"]], "move": "alert", "answer": "relax", "source": "wide", "depth": 1, "fit_valid": 266, "fit_pool": 87}
+{"id": "h145", "history": [["share", "10000"]], "move": "moist", "answer": "bosom", "source": "solver", "depth": 1, "fit_valid": 601, "fit_pool": 37}
+{"id": "h146", "history": [["panic", "00201"], ["ounce", "02222"]], "move": "dunce", "answer": "dunce", "source": "common", "depth": 2, "fit_valid": 1, "fit_pool": 1}
+{"id": "h147", "history": [["later", "11100"]], "move": "stall", "answer": "gloat", "source": "solver", "depth": 1, "fit_valid": 38, "fit_pool": 13}
+{"id": "h148", "history": [["chart", "00001"], ["suite", "01011"]], "move": "getup", "answer": "getup", "source": "solver", "depth": 2, "fit_valid": 2, "fit_pool": 2}
+{"id": "h149", "history": [["skite", "00000"], ["vacua", "00000"], ["holly", "02002"], ["dormy", "22102"]], "move": "dowry", "answer": "dowry", "source": "wide", "depth": 4, "fit_valid": 1, "fit_pool": 1}
+{"id": "h150", "history": [["quote", "00001"]], "move": "liner", "answer": "leggy", "source": "wide", "depth": 1, "fit_valid": 1615, "fit_pool": 276}
+{"id": "h151", "history": [["slate", "00110"]], "move": "taint", "answer": "ratio", "source": "solver", "depth": 1, "fit_valid": 124, "fit_pool": 42}
+{"id": "h152", "history": [["avert", "00100"], ["honey", "11010"], ["epoch", "10211"]], "move": "choke", "answer": "choke", "source": "common", "depth": 3, "fit_valid": 2, "fit_pool": 2}
+{"id": "h153", "history": [["valor", "20000"], ["vivid", "22020"]], "move": "visit", "answer": "visit", "source": "common", "depth": 2, "fit_valid": 2, "fit_pool": 1}
+{"id": "h154", "history": [["lodge", "10000"]], "move": "stall", "answer": "snarl", "source": "wide", "depth": 1, "fit_valid": 576, "fit_pool": 160}
+{"id": "h155", "history": [["liven", "02001"]], "move": "minty", "answer": "minor", "source": "common", "depth": 1, "fit_valid": 116, "fit_pool": 19}
+{"id": "h156", "history": [["maker", "00000"], ["spiff", "01000"], ["whoop", "01001"], ["glyph", "00012"]], "move": "punch", "answer": "punch", "source": "wide", "depth": 4, "fit_valid": 1, "fit_pool": 1}
+{"id": "h157", "history": [["nasty", "00010"], ["thigh", "10000"]], "move": "court", "answer": "court", "source": "common", "depth": 2, "fit_valid": 101, "fit_pool": 39}
+{"id": "h158", "history": [["whirl", "00010"], ["curvy", "10100"]], "move": "react", "answer": "erect", "source": "common", "depth": 2, "fit_valid": 38, "fit_pool": 11}
+{"id": "h159", "history": [["teugh", "21000"]], "move": "treat", "answer": "towel", "source": "wide", "depth": 1, "fit_valid": 132, "fit_pool": 25}
+{"id": "h160", "history": [["brawl", "00000"]], "move": "heist", "answer": "ounce", "source": "common", "depth": 1, "fit_valid": 2003, "fit_pool": 423}
+{"id": "h161", "history": [["spare", "00002"]], "move": "guile", "answer": "guile", "source": "solver", "depth": 1, "fit_valid": 254, "fit_pool": 80}
+{"id": "h162", "history": [["train", "00002"]], "move": "lemon", "answer": "shown", "source": "solver", "depth": 1, "fit_valid": 62, "fit_pool": 23}
+{"id": "h163", "history": [["click", "00200"], ["frith", "02200"]], "move": "prime", "answer": "arise", "source": "wide", "depth": 2, "fit_valid": 56, "fit_pool": 22}
+{"id": "h164", "history": [["raker", "00010"]], "move": "tense", "answer": "close", "source": "wide", "depth": 1, "fit_valid": 903, "fit_pool": 250}
+{"id": "h165", "history": [["poppy", "00000"], ["teeth", "01000"], ["brace", "00002"]], "move": "snide", "answer": "guise", "source": "common", "depth": 3, "fit_valid": 51, "fit_pool": 19}
+{"id": "h166", "history": [["poise", "00001"], ["cheat", "01110"], ["heady", "21100"]], "move": "harem", "answer": "hazel", "source": "common", "depth": 3, "fit_valid": 6, "fit_pool": 3}
+{"id": "h167", "history": [["crane", "01011"], ["inter", "22022"]], "move": "infer", "answer": "infer", "source": "solver", "depth": 2, "fit_valid": 3, "fit_pool": 2}
+{"id": "h168", "history": [["least", "01000"], ["diner", "00022"], ["homer", "02022"], ["cower", "02022"], ["foyer", "02022"]], "move": "joker", "answer": "poker", "source": "solver", "depth": 5, "fit_valid": 7, "fit_pool": 3}
+{"id": "h169", "history": [["opium", "00000"], ["baals", "00010"]], "move": "revel", "answer": "clerk", "source": "wide", "depth": 2, "fit_valid": 56, "fit_pool": 20}
+{"id": "h170", "history": [["miser", "00022"]], "move": "eater", "answer": "cower", "source": "common", "depth": 1, "fit_valid": 201, "fit_pool": 60}
+{"id": "h171", "history": [["strum", "01010"]], "move": "taunt", "answer": "guilt", "source": "common", "depth": 1, "fit_valid": 122, "fit_pool": 41}
+{"id": "h172", "history": [["caper", "01011"]], "move": "trade", "answer": "break", "source": "common", "depth": 1, "fit_valid": 131, "fit_pool": 48}
+{"id": "h173", "history": [["sheep", "00110"], ["revue", "12102"]], "move": "nerve", "answer": "nerve", "source": "common", "depth": 2, "fit_valid": 3, "fit_pool": 3}
+{"id": "h174", "history": [["habit", "01002"], ["gloat", "00012"], ["draft", "10102"]], "move": "adept", "answer": "adept", "source": "common", "depth": 3, "fit_valid": 2, "fit_pool": 1}
+{"id": "h175", "history": [["fence", "20000"]], "move": "flirt", "answer": "flail", "source": "common", "depth": 1, "fit_valid": 169, "fit_pool": 55}
+{"id": "h176", "history": [["heart", "00001"], ["musty", "02222"]], "move": "dusty", "answer": "gusty", "source": "solver", "depth": 2, "fit_valid": 5, "fit_pool": 3}
+{"id": "h177", "history": [["theft", "00100"], ["rider", "00010"], ["ounce", "01001"]], "move": "equal", "answer": "equal", "source": "common", "depth": 3, "fit_valid": 10, "fit_pool": 1}
+{"id": "h178", "history": [["rogue", "10222"]], "move": "argue", "answer": "argue", "source": "wide", "depth": 1, "fit_valid": 1, "fit_pool": 1}
+{"id": "h179", "history": [["trace", "01000"], ["round", "12000"]], "move": "sorry", "answer": "forgo", "source": "solver", "depth": 2, "fit_valid": 30, "fit_pool": 3}
+{"id": "h180", "history": [["fusty", "00000"], ["black", "22200"]], "move": "blade", "answer": "blare", "source": "wide", "depth": 2, "fit_valid": 7, "fit_pool": 5}
+{"id": "h181", "history": [["tabor", "01000"], ["unaus", "00200"]], "move": "place", "answer": "avail", "source": "wide", "depth": 2, "fit_valid": 72, "fit_pool": 34}
+{"id": "h182", "history": [["cedar", "01000"], ["noose", "10202"]], "move": "gnome", "answer": "phone", "source": "common", "depth": 2, "fit_valid": 2, "fit_pool": 2}
+{"id": "h183", "history": [["chart", "00100"]], "move": "laden", "answer": "penal", "source": "solver", "depth": 1, "fit_valid": 1037, "fit_pool": 174}
+{"id": "h184", "history": [["twine", "00002"], ["gable", "12012"]], "move": "large", "answer": "large", "source": "common", "depth": 2, "fit_valid": 1, "fit_pool": 1}
+{"id": "h185", "history": [["piece", "00002"], ["stane", "01202"]], "move": "abate", "answer": "trade", "source": "wide", "depth": 2, "fit_valid": 11, "fit_pool": 3}
+{"id": "h186", "history": [["sling", "10000"], ["whats", "00001"], ["moose", "02020"]], "move": "bossy", "answer": "bossy", "source": "wide", "depth": 3, "fit_valid": 3, "fit_pool": 1}
+{"id": "h187", "history": [["adorn", "00000"]], "move": "slice", "answer": "buggy", "source": "common", "depth": 1, "fit_valid": 1255, "fit_pool": 284}
+{"id": "h188", "history": [["gavel", "00001"]], "move": "could", "answer": "flock", "source": "common", "depth": 1, "fit_valid": 488, "fit_pool": 123}
+{"id": "h189", "history": [["least", "00101"], ["catty", "02022"]], "move": "party", "answer": "party", "source": "solver", "depth": 2, "fit_valid": 6, "fit_pool": 1}
+{"id": "h190", "history": [["alert", "21100"]], "move": "agile", "answer": "angel", "source": "solver", "depth": 1, "fit_valid": 21, "fit_pool": 8}
+{"id": "h191", "history": [["recur", "10000"]], "move": "drain", "answer": "grown", "source": "wide", "depth": 1, "fit_valid": 681, "fit_pool": 180}
+{"id": "h192", "history": [["robin", "00000"]], "move": "slate", "answer": "aptly", "source": "common", "depth": 1, "fit_valid": 1829, "fit_pool": 393}
+{"id": "h193", "history": [["pearl", "00101"], ["tally", "01201"]], "move": "bylaw", "answer": "bylaw", "source": "solver", "depth": 2, "fit_valid": 5, "fit_pool": 1}
+{"id": "h194", "history": [["three", "00020"]], "move": "laden", "answer": "yokel", "source": "common", "depth": 1, "fit_valid": 668, "fit_pool": 57}
+{"id": "h195", "history": [["biker", "00001"], ["yourn", "01010"], ["vrows", "02200"]], "move": "tromp", "answer": "troop", "source": "wide", "depth": 3, "fit_valid": 16, "fit_pool": 11}
+{"id": "h196", "history": [["clear", "10000"]], "move": "touch", "answer": "scoff", "source": "solver", "depth": 1, "fit_valid": 166, "fit_pool": 55}
+{"id": "h197", "history": [["spare", "00010"]], "move": "round", "answer": "dryly", "source": "solver", "depth": 1, "fit_valid": 233, "fit_pool": 119}
+{"id": "h198", "history": [["heart", "01010"]], "move": "diner", "answer": "joker", "source": "solver", "depth": 1, "fit_valid": 431, "fit_pool": 121}
+{"id": "h199", "history": [["matte", "00001"]], "move": "diner", "answer": "spiel", "source": "common", "depth": 1, "fit_valid": 1366, "fit_pool": 224}
+{"id": "h200", "history": [["stale", "11001"]], "move": "guest", "answer": "fetus", "source": "solver", "depth": 1, "fit_valid": 147, "fit_pool": 12}
+{"id": "h201", "history": [["stare", "00102"], ["angle", "10102"], ["gauge", "22202"]], "move": "gauze", "answer": "gauze", "source": "solver", "depth": 3, "fit_valid": 1, "fit_pool": 1}
+{"id": "h202", "history": [["ruler", "00110"], ["leggy", "11000"], ["elect", "12000"], ["alive", "12002"], ["flake", "02202"]], "move": "blade", "answer": "plane", "source": "common", "depth": 5, "fit_valid": 5, "fit_pool": 5}
+{"id": "h203", "history": [["least", "01210"]], "move": "spare", "answer": "space", "source": "solver", "depth": 1, "fit_valid": 25, "fit_pool": 14}
+{"id": "h204", "history": [["loses", "01000"]], "move": "baron", "answer": "piano", "source": "wide", "depth": 1, "fit_valid": 373, "fit_pool": 127}
+{"id": "h205", "history": [["fulls", "00000"], ["zanza", "00000"], ["roomy", "10000"]], "move": "creed", "answer": "breed", "source": "wide", "depth": 3, "fit_valid": 139, "fit_pool": 58}
+{"id": "h206", "history": [["flags", "20000"], ["furor", "20210"]], "move": "force", "answer": "forte", "source": "wide", "depth": 2, "fit_valid": 8, "fit_pool": 4}
+{"id": "h207", "history": [["north", "02010"]], "move": "comet", "answer": "motif", "source": "wide", "depth": 1, "fit_valid": 93, "fit_pool": 17}
+{"id": "h208", "history": [["later", "01100"], ["scant", "20202"]], "move": "shaft", "answer": "shaft", "source": "solver", "depth": 2, "fit_valid": 2, "fit_pool": 1}
+{"id": "h209", "history": [["cater", "00210"], ["letup", "02222"], ["getup", "02222"]], "move": "setup", "answer": "setup", "source": "solver", "depth": 3, "fit_valid": 1, "fit_pool": 1}
+{"id": "h210", "history": [["bulbs", "00000"]], "move": "trace", "answer": "axiom", "source": "wide", "depth": 1, "fit_valid": 2358, "fit_pool": 717}
+{"id": "h211", "history": [["train", "00101"]], "move": "lance", "answer": "alone", "source": "solver", "depth": 1, "fit_valid": 214, "fit_pool": 43}
+{"id": "h212", "history": [["pleat", "02000"], ["flunk", "22200"]], "move": "fluff", "answer": "flush", "source": "solver", "depth": 2, "fit_valid": 5, "fit_pool": 3}
+{"id": "h213", "history": [["heart", "00120"]], "move": "carry", "answer": "angry", "source": "solver", "depth": 1, "fit_valid": 58, "fit_pool": 10}
+{"id": "h214", "history": [["shown", "22200"], ["shoot", "22202"], ["shout", "22202"]], "move": "short", "answer": "short", "source": "common", "depth": 3, "fit_valid": 3, "fit_pool": 1}
+{"id": "h215", "history": [["stare", "00010"]], "move": "round", "answer": "rough", "source": "solver", "depth": 1, "fit_valid": 195, "fit_pool": 97}
+{"id": "h216", "history": [["hived", "01010"], ["anise", "00102"], ["curie", "00222"]], "move": "eerie", "answer": "eerie", "source": "wide", "depth": 3, "fit_valid": 4, "fit_pool": 1}
+{"id": "h217", "history": [["stale", "20000"]], "move": "scorn", "answer": "scour", "source": "solver", "depth": 1, "fit_valid": 176, "fit_pool": 51}
+{"id": "h218", "history": [["slate", "01102"]], "move": "angle", "answer": "amble", "source": "solver", "depth": 1, "fit_valid": 36, "fit_pool": 17}
+{"id": "h219", "history": [["cools", "02000"], ["bogey", "02020"], ["jowed", "02120"]], "move": "woken", "answer": "women", "source": "wide", "depth": 3, "fit_valid": 3, "fit_pool": 3}
+{"id": "h220", "history": [["least", "00000"], ["round", "11002"]], "move": "chord", "answer": "brood", "source": "solver", "depth": 2, "fit_valid": 5, "fit_pool": 4}
+{"id": "h221", "history": [["verse", "00100"], ["orbit", "02000"], ["crank", "02200"]], "move": "drama", "answer": "drawl", "source": "common", "depth": 3, "fit_valid": 11, "fit_pool": 4}
+{"id": "h222", "history": [["pearl", "00000"], ["hoist", "02000"]], "move": "moody", "answer": "downy", "source": "solver", "depth": 2, "fit_valid": 60, "fit_pool": 18}
+{"id": "h223", "history": [["splat", "10110"]], "move": "leash", "answer": "flash", "source": "wide", "depth": 1, "fit_valid": 126, "fit_pool": 12}
+{"id": "h224", "history": [["spare", "20200"], ["slant", "20201"]], "move": "stack", "answer": "stack", "source": "solver", "depth": 2, "fit_valid": 14, "fit_pool": 4}
+{"id": "h225", "history": [["lunch", "20100"]], "move": "liken", "answer": "liven", "source": "common", "depth": 1, "fit_valid": 36, "fit_pool": 7}
+{"id": "h226", "history": [["felon", "00010"], ["croak", "01200"], ["story", "11210"]], "move": "roost", "answer": "roost", "source": "common", "depth": 3, "fit_valid": 3, "fit_pool": 1}
+{"id": "h227", "history": [["acerb", "10101"]], "move": "badge", "answer": "bathe", "source": "wide", "depth": 1, "fit_valid": 61, "fit_pool": 16}
+{"id": "h228", "history": [["stare", "01100"]], "move": "taint", "answer": "quota", "source": "solver", "depth": 1, "fit_valid": 159, "fit_pool": 56}
+{"id": "h229", "history": [["askew", "00010"], ["blend", "00100"], ["verve", "01200"]], "move": "error", "answer": "error", "source": "common", "depth": 3, "fit_valid": 2, "fit_pool": 1}
+{"id": "h230", "history": [["adult", "00000"]], "move": "rinse", "answer": "pinch", "source": "common", "depth": 1, "fit_valid": 1599, "fit_pool": 340}
+{"id": "h231", "history": [["pudgy", "00000"], ["allot", "00001"]], "move": "terse", "answer": "stiff", "source": "common", "depth": 2, "fit_valid": 215, "fit_pool": 45}
+{"id": "h232", "history": [["casas", "11000"], ["exact", "10120"]], "move": "mecca", "answer": "mecca", "source": "wide", "depth": 2, "fit_valid": 2, "fit_pool": 1}
+{"id": "h233", "history": [["strow", "00100"], ["frank", "01010"]], "move": "diner", "answer": "ripen", "source": "wide", "depth": 2, "fit_valid": 27, "fit_pool": 11}
+{"id": "h234", "history": [["fifth", "00010"]], "move": "treat", "answer": "tango", "source": "common", "depth": 1, "fit_valid": 844, "fit_pool": 254}
+{"id": "h235", "history": [["saker", "00000"], ["xylol", "00010"], ["oomph", "10200"]], "move": "gumbo", "answer": "jumbo", "source": "wide", "depth": 3, "fit_valid": 3, "fit_pool": 2}
+{"id": "h236", "history": [["winch", "00000"], ["sulky", "00000"], ["opera", "20110"], ["offer", "20022"]], "move": "order", "answer": "otter", "source": "common", "depth": 4, "fit_valid": 6, "fit_pool": 2}
+{"id": "h237", "history": [["spare", "20000"], ["stink", "20101"]], "move": "silky", "answer": "silky", "source": "solver", "depth": 2, "fit_valid": 4, "fit_pool": 1}
+{"id": "h238", "history": [["annoy", "10000"], ["brass", "00200"], ["exact", "10200"], ["glade", "02202"], ["flake", "22202"]], "move": "flame", "answer": "flame", "source": "common", "depth": 5, "fit_valid": 1, "fit_pool": 1}
+{"id": "h239", "history": [["salsa", "20100"], ["slink", "21200"]], "move": "spiel", "answer": "spill", "source": "common", "depth": 2, "fit_valid": 13, "fit_pool": 6}
+{"id": "h240", "history": [["slate", "20002"], ["spine", "20002"], ["shore", "20012"]], "move": "serve", "answer": "serve", "source": "solver", "depth": 3, "fit_valid": 4, "fit_pool": 2}
+{"id": "h241", "history": [["plaid", "00120"], ["mania", "02120"]], "move": "basin", "answer": "satin", "source": "common", "depth": 2, "fit_valid": 16, "fit_pool": 3}
+{"id": "h242", "history": [["trade", "00020"], ["moody", "02022"]], "move": "dowdy", "answer": "howdy", "source": "solver", "depth": 2, "fit_valid": 4, "fit_pool": 2}
+{"id": "h243", "history": [["kheth", "00000"], ["bovid", "02000"], ["royal", "02100"], ["mousy", "02002"]], "move": "goofy", "answer": "goofy", "source": "wide", "depth": 4, "fit_valid": 7, "fit_pool": 4}
+{"id": "h244", "history": [["react", "00001"], ["fifty", "00020"]], "move": "motto", "answer": "sloth", "source": "common", "depth": 2, "fit_valid": 74, "fit_pool": 10}
+{"id": "h245", "history": [["cater", "00001"]], "move": "round", "answer": "rhino", "source": "solver", "depth": 1, "fit_valid": 367, "fit_pool": 97}
+{"id": "h246", "history": [["rotes", "00101"]], "move": "saint", "answer": "staid", "source": "wide", "depth": 1, "fit_valid": 109, "fit_pool": 57}
+{"id": "h247", "history": [["later", "00110"], ["heist", "01201"]], "move": "twine", "answer": "unite", "source": "solver", "depth": 2, "fit_valid": 6, "fit_pool": 4}
+{"id": "h248", "history": [["crate", "01110"]], "move": "tarry", "answer": "strap", "source": "solver", "depth": 1, "fit_valid": 48, "fit_pool": 10}
+{"id": "h249", "history": [["share", "20002"], ["spine", "20102"], ["siege", "22002"]], "move": "sidle", "answer": "sidle", "source": "solver", "depth": 3, "fit_valid": 2, "fit_pool": 1}
+{"id": "h250", "history": [["unwit", "10000"]], "move": "surge", "answer": "qualm", "source": "wide", "depth": 1, "fit_valid": 805, "fit_pool": 174}
+{"id": "h251", "history": [["share", "11000"]], "move": "bushy", "answer": "husky", "source": "solver", "depth": 1, "fit_valid": 79, "fit_pool": 11}
+{"id": "h252", "history": [["alike", "10001"], ["reach", "11100"]], "move": "taper", "answer": "bread", "source": "common", "depth": 2, "fit_valid": 88, "fit_pool": 22}
+{"id": "h253", "history": [["crate", "02000"], ["grind", "02021"]], "move": "drunk", "answer": "drunk", "source": "solver", "depth": 2, "fit_valid": 1, "fit_pool": 1}
+{"id": "h254", "history": [["oddly", "00000"], ["where", "00010"]], "move": "scrap", "answer": "rabbi", "source": "common", "depth": 2, "fit_valid": 337, "fit_pool": 67}
+{"id": "h255", "history": [["drank", "02000"], ["creel", "02000"], ["grift", "22000"]], "move": "groom", "answer": "gross", "source": "wide", "depth": 3, "fit_valid": 8, "fit_pool": 3}
+{"id": "h256", "history": [["cover", "00011"]], "move": "trade", "answer": "erupt", "source": "common", "depth": 1, "fit_valid": 417, "fit_pool": 121}
+{"id": "h257", "history": [["smogs", "00000"], ["brand", "10200"], ["abaft", "22200"], ["abaka", "22210"]], "move": "aback", "answer": "aback", "source": "wide", "depth": 4, "fit_valid": 1, "fit_pool": 1}
+{"id": "h258", "history": [["waler", "21001"]], "move": "wharf", "answer": "wrath", "source": "wide", "depth": 1, "fit_valid": 7, "fit_pool": 2}
+{"id": "h259", "history": [["splat", "20000"], ["sonic", "20000"]], "move": "serve", "answer": "surge", "source": "common", "depth": 2, "fit_valid": 60, "fit_pool": 12}
+{"id": "h260", "history": [["spare", "00202"]], "move": "blade", "answer": "blade", "source": "solver", "depth": 1, "fit_valid": 39, "fit_pool": 20}
+{"id": "h261", "history": [["stood", "00000"]], "move": "crane", "answer": "plume", "source": "common", "depth": 1, "fit_valid": 1753, "fit_pool": 543}
+{"id": "h262", "history": [["marry", "02000"], ["daunt", "02001"]], "move": "bathe", "answer": "haste", "source": "common", "depth": 2, "fit_valid": 101, "fit_pool": 21}
+{"id": "h263", "history": [["later", "00002"]], "move": "rigor", "answer": "choir", "source": "solver", "depth": 1, "fit_valid": 30, "fit_pool": 15}
+{"id": "h264", "history": [["edger", "10000"], ["belch", "01000"], ["tawse", "11012"]], "move": "skate", "answer": "skate", "source": "wide", "depth": 3, "fit_valid": 7, "fit_pool": 5}
+{"id": "h265", "history": [["gilds", "11000"], ["cuing", "00201"]], "move": "beige", "answer": "beige", "source": "wide", "depth": 2, "fit_valid": 10, "fit_pool": 3}
+{"id": "h266", "history": [["still", "00010"], ["lobar", "12022"], ["volar", "02222"]], "move": "molar", "answer": "molar", "source": "wide", "depth": 3, "fit_valid": 2, "fit_pool": 2}
+{"id": "h267", "history": [["booze", "00000"]], "move": "saint", "answer": "fraud", "source": "common", "depth": 1, "fit_valid": 2600, "fit_pool": 604}
+{"id": "h268", "history": [["shunt", "10200"], ["mousy", "00220"]], "move": "cause", "answer": "abuse", "source": "common", "depth": 2, "fit_valid": 8, "fit_pool": 3}
+{"id": "h269", "history": [["buyer", "00010"], ["feign", "01101"], ["inane", "11002"], ["niece", "12022"]], "move": "mince", "answer": "since", "source": "common", "depth": 4, "fit_valid": 3, "fit_pool": 3}
+{"id": "h270", "history": [["trace", "20000"]], "move": "thing", "answer": "twist", "source": "solver", "depth": 1, "fit_valid": 90, "fit_pool": 18}
+{"id": "h271", "history": [["cater", "00000"]], "move": "slimy", "answer": "fluid", "source": "solver", "depth": 1, "fit_valid": 1017, "fit_pool": 213}
+{"id": "h272", "history": [["igloo", "00000"]], "move": "trace", "answer": "snuff", "source": "common", "depth": 1, "fit_valid": 2621, "fit_pool": 578}
+{"id": "h273", "history": [["lacey", "01000"]], "move": "smart", "answer": "aroma", "source": "wide", "depth": 1, "fit_valid": 640, "fit_pool": 117}
+{"id": "h274", "history": [["react", "00220"], ["slack", "00222"], ["aback", "00222"]], "move": "knack", "answer": "quack", "source": "solver", "depth": 3, "fit_valid": 4, "fit_pool": 3}
+{"id": "h275", "history": [["lance", "00002"], ["douse", "10002"]], "move": "bride", "answer": "pride", "source": "common", "depth": 2, "fit_valid": 14, "fit_pool": 5}
+{"id": "h276", "history": [["spark", "00210"], ["trait", "22200"], ["trace", "22200"]], "move": "trawl", "answer": "trawl", "source": "common", "depth": 3, "fit_valid": 2, "fit_pool": 1}
+{"id": "h277", "history": [["cater", "00100"], ["hoist", "10101"], ["fifth", "22022"]], "move": "filth", "answer": "filth", "source": "solver", "depth": 3, "fit_valid": 1, "fit_pool": 1}
+{"id": "h278", "history": [["slack", "01000"]], "move": "libel", "answer": "liver", "source": "common", "depth": 1, "fit_valid": 417, "fit_pool": 143}
+{"id": "h279", "history": [["spike", "01000"], ["lumpy", "00010"], ["panda", "10010"]], "move": "droop", "answer": "droop", "source": "common", "depth": 3, "fit_valid": 1, "fit_pool": 1}
+{"id": "h280", "history": [["joker", "01100"], ["shook", "00202"]], "move": "block", "answer": "knock", "source": "common", "depth": 2, "fit_valid": 8, "fit_pool": 5}
+{"id": "h281", "history": [["cameo", "20012"]], "move": "cello", "answer": "cello", "source": "wide", "depth": 1, "fit_valid": 3, "fit_pool": 2}
+{"id": "h282", "history": [["highs", "01000"], ["bribe", "01100"], ["indri", "10110"]], "move": "acrid", "answer": "acrid", "source": "wide", "depth": 3, "fit_valid": 5, "fit_pool": 3}
+{"id": "h283", "history": [["stare", "00112"], ["barge", "02202"]], "move": "carve", "answer": "carve", "source": "solver", "depth": 2, "fit_valid": 8, "fit_pool": 2}
+{"id": "h284", "history": [["buyer", "00020"], ["woven", "00020"]], "move": "fleet", "answer": "sleep", "source": "common", "depth": 2, "fit_valid": 337, "fit_pool": 36}
+{"id": "h285", "history": [["react", "11200"], ["grape", "22202"]], "move": "grade", "answer": "grade", "source": "solver", "depth": 2, "fit_valid": 3, "fit_pool": 3}
+{"id": "h286", "history": [["baron", "00200"], ["lurch", "00200"], ["strip", "00201"]], "move": "perky", "answer": "perky", "source": "common", "depth": 3, "fit_valid": 3, "fit_pool": 1}
+{"id": "h287", "history": [["pipes", "01001"]], "move": "stink", "answer": "snail", "source": "wide", "depth": 1, "fit_valid": 133, "fit_pool": 49}
+{"id": "h288", "history": [["junta", "00010"], ["exert", "00011"]], "move": "throb", "answer": "motor", "source": "common", "depth": 2, "fit_valid": 42, "fit_pool": 13}
+{"id": "h289", "history": [["coral", "00100"]], "move": "diner", "answer": "shirt", "source": "common", "depth": 1, "fit_valid": 517, "fit_pool": 150}
+{"id": "h290", "history": [["chime", "00002"], ["spoke", "00002"], ["budge", "00012"]], "move": "glaze", "answer": "grate", "source": "common", "depth": 3, "fit_valid": 21, "fit_pool": 11}
+{"id": "h291", "history": [["gemmy", "00002"], ["bunny", "00002"]], "move": "tardy", "answer": "rally", "source": "wide", "depth": 2, "fit_valid": 257, "fit_pool": 109}
+{"id": "h292", "history": [["least", "00000"]], "move": "round", "answer": "goody", "source": "solver", "depth": 1, "fit_valid": 573, "fit_pool": 202}
+{"id": "h293", "history": [["train", "00000"], ["close", "01100"]], "move": "dolly", "answer": "golly", "source": "solver", "depth": 2, "fit_valid": 29, "fit_pool": 12}
+{"id": "h294", "history": [["share", "00100"]], "move": "talon", "answer": "junta", "source": "solver", "depth": 1, "fit_valid": 562, "fit_pool": 134}
+{"id": "h295", "history": [["stale", "00112"]], "move": "alive", "answer": "value", "source": "solver", "depth": 1, "fit_valid": 15, "fit_pool": 9}
+{"id": "h296", "history": [["sysop", "00000"], ["ranch", "11100"], ["brank", "01210"], ["unarm", "01220"]], "move": "learn", "answer": "learn", "source": "wide", "depth": 4, "fit_valid": 1, "fit_pool": 1}
+{"id": "h297", "history": [["dryly", "10020"]], "move": "build", "answer": "child", "source": "common", "depth": 1, "fit_valid": 26, "fit_pool": 12}
+{"id": "h298", "history": [["lamby", "01100"]], "move": "smart", "answer": "smart", "source": "wide", "depth": 1, "fit_valid": 148, "fit_pool": 33}
+{"id": "h299", "history": [["pearl", "00020"]], "move": "short", "answer": "sword", "source": "solver", "depth": 1, "fit_valid": 91, "fit_pool": 30}
+{"id": "h300", "history": [["natty", "00000"], ["issei", "00010"]], "move": "clove", "answer": "judge", "source": "wide", "depth": 2, "fit_valid": 198, "fit_pool": 72}

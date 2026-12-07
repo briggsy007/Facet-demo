@@ -1,0 +1,226 @@
+{
+  "seeds": {
+    "hidden": 51,
+    "valid": 52,
+    "train": 53
+  },
+  "mix": {
+    "solver": 0.4,
+    "common": 0.3,
+    "wide": 0.3
+  },
+  "openers": 20,
+  "files": {
+    "hidden.boards.jsonl": {
+      "answers": "answers_b.txt",
+      "rows": 300,
+      "games_played": 302,
+      "sha256": "f09e6d41add38940bbb8dd45db4c6611c6465b1aff35743961a4c2109b30a0e5",
+      "by_source": {
+        "common": 100,
+        "solver": 100,
+        "wide": 100
+      },
+      "by_depth": {
+        "1": 115,
+        "2": 100,
+        "3": 62,
+        "4": 16,
+        "5": 7
+      },
+      "by_fit_valid": {
+        "1": 41,
+        "2-5": 55,
+        "6-20": 58,
+        "21-100": 56,
+        "over 100": 90
+      }
+    },
+    "valid.boards.jsonl": {
+      "answers": "answers_v.txt",
+      "rows": 1000,
+      "games_played": 1483,
+      "sha256": "b3815e36e7ec73ce06652bcef99ec933ebd1922c974e990b206fa4ab612de948",
+      "by_source": {
+        "common": 336,
+        "solver": 363,
+        "wide": 301
+      },
+      "by_depth": {
+        "0": 1,
+        "1": 372,
+        "2": 330,
+        "3": 203,
+        "4": 72,
+        "5": 17,
+        "6": 4,
+        "7": 1
+      },
+      "by_fit_valid": {
+        "1": 139,
+        "2-5": 212,
+        "6-20": 198,
+        "21-100": 174,
+        "over 100": 277
+      }
+    },
+    "train.boards.jsonl": {
+      "answers": "answers_a.txt",
+      "rows": 20000,
+      "games_played": 32552,
+      "sha256": "7098e23cede4bc81388fe04c997e6ef6a6604c35b830efedddb77702182bcd8a",
+      "by_source": {
+        "common": 6994,
+        "solver": 5684,
+        "wide": 7322
+      },
+      "by_depth": {
+        "0": 1,
+        "1": 5850,
+        "2": 7409,
+        "3": 4494,
+        "4": 1643,
+        "5": 460,
+        "6": 108,
+        "7": 28,
+        "8": 5,
+        "9": 2
+      },
+      "by_fit_valid": {
+        "1": 3026,
+        "2-5": 5158,
+        "6-20": 3868,
+        "21-100": 3495,
+        "over 100": 4453
+      }
+    }
+  },
+  "train_boards_sharing_first_two_guesses_with_a_hidden_board": 18,
+  "word_lists": {
+    "valid.txt": "7e61927ebc2212faf51e8b050cf9d852dea3cfeb46d20a36fa3f46c9cd31e29d",
+    "pool.txt": "18de1557cb8eb96ab95e83bbe8fae21b32974ff030ba71b9c37cc3a054f97d58",
+    "answers_a.txt": "798337728312d9e3dbd78b7f69cdd6ecb69318f9702248aac39b326a090d6ac3",
+    "answers_v.txt": "2c2330790f3b96ab7ff7a4ef9b8eddcb6fd4f2e5c1bc5e54413d861f8c60c64b",
+    "answers_b.txt": "468a0a2d4de9b64a399178e2e508647994922bb7c9ac5ebdc6aa33ad8b4bf4bd",
+    "hold.sha256": "005be42f984f077dbbf1f3306c34290d0148f878074b45f89239f1a2eab90cf7"
+  },
+  "solver_stats": {
+    "games": 2023,
+    "mean_moves": 3.4829,
+    "max_moves": 8,
+    "histogram": {
+      "1": 1,
+      "2": 147,
+      "3": 950,
+      "4": 761,
+      "5": 133,
+      "6": 26,
+      "7": 4,
+      "8": 1
+    },
+    "solved_within_8": 1.0,
+    "opener": "trace",
+    "openers": [
+      {
+        "word": "trace",
+        "groups": 148,
+        "sum_squares": 129311
+      },
+      {
+        "word": "slate",
+        "groups": 146,
+        "sum_squares": 126213
+      },
+      {
+        "word": "crate",
+        "groups": 146,
+        "sum_squares": 127577
+      },
+      {
+        "word": "crane",
+        "groups": 139,
+        "sum_squares": 139085
+      },
+      {
+        "word": "least",
+        "groups": 138,
+        "sum_squares": 137557
+      },
+      {
+        "word": "heart",
+        "groups": 137,
+        "sum_squares": 155401
+      },
+      {
+        "word": "stale",
+        "groups": 134,
+        "sum_squares": 133381
+      },
+      {
+        "word": "react",
+        "groups": 134,
+        "sum_squares": 141795
+      },
+      {
+        "word": "alert",
+        "groups": 132,
+        "sum_squares": 127305
+      },
+      {
+        "word": "cater",
+        "groups": 132,
+        "sum_squares": 145029
+      },
+      {
+        "word": "share",
+        "groups": 132,
+        "sum_squares": 147595
+      },
+      {
+        "word": "chart",
+        "groups": 132,
+        "sum_squares": 251499
+      },
+      {
+        "word": "spare",
+        "groups": 131,
+        "sum_squares": 160011
+      },
+      {
+        "word": "clear",
+        "groups": 131,
+        "sum_squares": 160263
+      },
+      {
+        "word": "pleat",
+        "groups": 131,
+        "sum_squares": 189217
+      },
+      {
+        "word": "stare",
+        "groups": 130,
+        "sum_squares": 124511
+      },
+      {
+        "word": "later",
+        "groups": 130,
+        "sum_squares": 128229
+      },
+      {
+        "word": "trade",
+        "groups": 130,
+        "sum_squares": 140537
+      },
+      {
+        "word": "train",
+        "groups": 130,
+        "sum_squares": 159029
+      },
+      {
+        "word": "pearl",
+        "groups": 130,
+        "sum_squares": 162919
+      }
+    ]
+  }
+}
