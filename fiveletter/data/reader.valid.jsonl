@@ -1,0 +1,1000 @@
+{"id": "nv0001", "board": "v0001", "history": [["later", "00001"]], "depth": 1, "fit_valid": 391, "fit_pool": 104, "source": "solver"}
+{"id": "nv0002", "board": "v0002", "history": [["under", "01001"]], "depth": 1, "fit_valid": 132, "fit_pool": 44, "source": "common"}
+{"id": "nv0003", "board": "v0003", "history": [], "depth": 0, "fit_valid": 8636, "fit_pool": 2023, "source": "common"}
+{"id": "nv0004", "board": "v0004", "history": [["react", "02001"], ["depth", "22020"]], "depth": 2, "fit_valid": 4, "fit_pool": 1, "source": "solver"}
+{"id": "nv0005", "board": "v0005", "history": [["ruses", "00000"], ["bloop", "21000"]], "depth": 2, "fit_valid": 13, "fit_pool": 4, "source": "wide"}
+{"id": "nv0006", "board": "v0006", "history": [["heart", "00000"], ["slink", "01200"], ["build", "02222"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0007", "board": "v0007", "history": [["molar", "10000"]], "depth": 1, "fit_valid": 149, "fit_pool": 28, "source": "common"}
+{"id": "nv0008", "board": "v0008", "history": [["cobby", "22000"]], "depth": 1, "fit_valid": 137, "fit_pool": 20, "source": "wide"}
+{"id": "nv0009", "board": "v0009", "history": [["belie", "00000"]], "depth": 1, "fit_valid": 1994, "fit_pool": 467, "source": "common"}
+{"id": "nv0010", "board": "v0010", "history": [["kaifs", "01001"]], "depth": 1, "fit_valid": 243, "fit_pool": 105, "source": "wide"}
+{"id": "nv0011", "board": "v0011", "history": [["swipe", "20100"]], "depth": 1, "fit_valid": 75, "fit_pool": 17, "source": "common"}
+{"id": "nv0012", "board": "v0012", "history": [["stick", "00000"], ["drown", "02200"]], "depth": 2, "fit_valid": 18, "fit_pool": 12, "source": "common"}
+{"id": "nv0013", "board": "v0013", "history": [["slate", "00202"]], "depth": 1, "fit_valid": 45, "fit_pool": 26, "source": "solver"}
+{"id": "nv0014", "board": "v0014", "history": [["dadas", "00001"]], "depth": 1, "fit_valid": 701, "fit_pool": 306, "source": "wide"}
+{"id": "nv0015", "board": "v0015", "history": [["lased", "00010"]], "depth": 1, "fit_valid": 468, "fit_pool": 163, "source": "wide"}
+{"id": "nv0016", "board": "v0016", "history": [["crate", "00002"]], "depth": 1, "fit_valid": 252, "fit_pool": 95, "source": "solver"}
+{"id": "nv0017", "board": "v0017", "history": [["flare", "20010"]], "depth": 1, "fit_valid": 38, "fit_pool": 14, "source": "common"}
+{"id": "nv0018", "board": "v0018", "history": [["spare", "00201"]], "depth": 1, "fit_valid": 32, "fit_pool": 14, "source": "solver"}
+{"id": "nv0019", "board": "v0019", "history": [["steam", "10000"], ["bogus", "20011"]], "depth": 2, "fit_valid": 5, "fit_pool": 3, "source": "common"}
+{"id": "nv0020", "board": "v0020", "history": [["clear", "00100"], ["tense", "00022"], ["mouse", "02022"], ["poise", "02022"]], "depth": 4, "fit_valid": 4, "fit_pool": 1, "source": "solver"}
+{"id": "nv0021", "board": "v0021", "history": [["padre", "01201"]], "depth": 1, "fit_valid": 8, "fit_pool": 3, "source": "common"}
+{"id": "nv0022", "board": "v0022", "history": [["derma", "00120"], ["rooms", "10020"], ["crimp", "02220"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0023", "board": "v0023", "history": [["crate", "01001"], ["risen", "20020"]], "depth": 2, "fit_valid": 28, "fit_pool": 6, "source": "solver"}
+{"id": "nv0024", "board": "v0024", "history": [["crude", "10002"]], "depth": 1, "fit_valid": 44, "fit_pool": 20, "source": "common"}
+{"id": "nv0025", "board": "v0025", "history": [["trace", "01000"]], "depth": 1, "fit_valid": 270, "fit_pool": 62, "source": "solver"}
+{"id": "nv0026", "board": "v0026", "history": [["stare", "00000"]], "depth": 1, "fit_valid": 575, "fit_pool": 201, "source": "solver"}
+{"id": "nv0027", "board": "v0027", "history": [["clear", "00102"], ["diner", "02022"]], "depth": 2, "fit_valid": 36, "fit_pool": 11, "source": "solver"}
+{"id": "nv0028", "board": "v0028", "history": [["clear", "02011"], ["alarm", "12020"]], "depth": 2, "fit_valid": 2, "fit_pool": 1, "source": "solver"}
+{"id": "nv0029", "board": "v0029", "history": [["inlet", "01100"], ["nobly", "10010"], ["clank", "02022"]], "depth": 3, "fit_valid": 3, "fit_pool": 3, "source": "common"}
+{"id": "nv0030", "board": "v0030", "history": [["sandy", "01010"], ["drape", "10101"], ["ahead", "00221"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "common"}
+{"id": "nv0031", "board": "v0031", "history": [["swipe", "11200"]], "depth": 1, "fit_valid": 17, "fit_pool": 3, "source": "common"}
+{"id": "nv0032", "board": "v0032", "history": [["spare", "00000"], ["count", "00020"], ["blind", "00221"]], "depth": 3, "fit_valid": 2, "fit_pool": 1, "source": "solver"}
+{"id": "nv0033", "board": "v0033", "history": [["latex", "01000"], ["angry", "10002"], ["byway", "00012"]], "depth": 3, "fit_valid": 6, "fit_pool": 4, "source": "common"}
+{"id": "nv0034", "board": "v0034", "history": [["guide", "00000"]], "depth": 1, "fit_valid": 1663, "fit_pool": 382, "source": "common"}
+{"id": "nv0035", "board": "v0035", "history": [["crane", "00001"], ["sleet", "20222"]], "depth": 2, "fit_valid": 3, "fit_pool": 2, "source": "solver"}
+{"id": "nv0036", "board": "v0036", "history": [["stale", "01221"], ["dealt", "01222"]], "depth": 2, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0037", "board": "v0037", "history": [["stale", "00110"]], "depth": 1, "fit_valid": 214, "fit_pool": 46, "source": "solver"}
+{"id": "nv0038", "board": "v0038", "history": [["dales", "01110"], ["place", "02111"], ["clean", "22220"]], "depth": 3, "fit_valid": 2, "fit_pool": 2, "source": "wide"}
+{"id": "nv0039", "board": "v0039", "history": [["shade", "00100"], ["cabin", "01000"]], "depth": 2, "fit_valid": 114, "fit_pool": 31, "source": "wide"}
+{"id": "nv0040", "board": "v0040", "history": [["share", "22001"], ["sheen", "22200"]], "depth": 2, "fit_valid": 6, "fit_pool": 3, "source": "solver"}
+{"id": "nv0041", "board": "v0041", "history": [["waken", "00020"]], "depth": 1, "fit_valid": 816, "fit_pool": 124, "source": "common"}
+{"id": "nv0042", "board": "v0042", "history": [["drink", "00000"], ["happy", "10000"], ["mulch", "00001"], ["those", "02212"]], "depth": 4, "fit_valid": 1, "fit_pool": 1, "source": "common"}
+{"id": "nv0043", "board": "v0043", "history": [["clear", "00201"], ["there", "00210"]], "depth": 2, "fit_valid": 14, "fit_pool": 2, "source": "solver"}
+{"id": "nv0044", "board": "v0044", "history": [["crane", "00000"], ["hoist", "10220"], ["swish", "01221"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0045", "board": "v0045", "history": [["heart", "01110"], ["saber", "02011"]], "depth": 2, "fit_valid": 14, "fit_pool": 5, "source": "solver"}
+{"id": "nv0046", "board": "v0046", "history": [["yucky", "00000"], ["gorge", "00001"], ["hazel", "01010"]], "depth": 3, "fit_valid": 73, "fit_pool": 9, "source": "common"}
+{"id": "nv0047", "board": "v0047", "history": [["crane", "00101"]], "depth": 1, "fit_valid": 318, "fit_pool": 46, "source": "solver"}
+{"id": "nv0048", "board": "v0048", "history": [["broke", "00000"], ["yummy", "00200"]], "depth": 2, "fit_valid": 45, "fit_pool": 3, "source": "common"}
+{"id": "nv0049", "board": "v0049", "history": [["trade", "01001"], ["risen", "21010"]], "depth": 2, "fit_valid": 6, "fit_pool": 1, "source": "solver"}
+{"id": "nv0050", "board": "v0050", "history": [["heart", "01201"], ["plate", "00222"], ["skate", "20222"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0051", "board": "v0051", "history": [["pecan", "00001"]], "depth": 1, "fit_valid": 389, "fit_pool": 100, "source": "common"}
+{"id": "nv0052", "board": "v0052", "history": [["bundt", "00200"], ["lenis", "00200"], ["conky", "01200"]], "depth": 3, "fit_valid": 4, "fit_pool": 2, "source": "wide"}
+{"id": "nv0053", "board": "v0053", "history": [["later", "00010"]], "depth": 1, "fit_valid": 477, "fit_pool": 123, "source": "solver"}
+{"id": "nv0054", "board": "v0054", "history": [["local", "00010"], ["rabid", "01000"]], "depth": 2, "fit_valid": 232, "fit_pool": 53, "source": "common"}
+{"id": "nv0055", "board": "v0055", "history": [["viral", "00121"], ["molar", "02222"]], "depth": 2, "fit_valid": 3, "fit_pool": 2, "source": "common"}
+{"id": "nv0056", "board": "v0056", "history": [["trade", "02200"]], "depth": 1, "fit_valid": 71, "fit_pool": 23, "source": "solver"}
+{"id": "nv0057", "board": "v0057", "history": [["urban", "10100"], ["blush", "20111"]], "depth": 2, "fit_valid": 1, "fit_pool": 1, "source": "common"}
+{"id": "nv0058", "board": "v0058", "history": [["least", "00200"]], "depth": 1, "fit_valid": 112, "fit_pool": 46, "source": "solver"}
+{"id": "nv0059", "board": "v0059", "history": [["plums", "00010"]], "depth": 1, "fit_valid": 331, "fit_pool": 86, "source": "wide"}
+{"id": "nv0060", "board": "v0060", "history": [["stare", "00000"], ["guild", "02000"], ["bumpy", "02002"]], "depth": 3, "fit_valid": 7, "fit_pool": 5, "source": "solver"}
+{"id": "nv0061", "board": "v0061", "history": [["iodin", "00002"]], "depth": 1, "fit_valid": 90, "fit_pool": 29, "source": "wide"}
+{"id": "nv0062", "board": "v0062", "history": [["bring", "10000"], ["about", "21020"]], "depth": 2, "fit_valid": 1, "fit_pool": 1, "source": "common"}
+{"id": "nv0063", "board": "v0063", "history": [["steal", "01110"], ["bated", "01110"], ["agate", "00211"], ["meant", "02201"], ["teary", "22200"]], "depth": 5, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0064", "board": "v0064", "history": [["share", "00000"], ["flint", "01100"], ["limbo", "11000"]], "depth": 3, "fit_valid": 5, "fit_pool": 1, "source": "solver"}
+{"id": "nv0065", "board": "v0065", "history": [["sorry", "10100"], ["brash", "02020"], ["crust", "02020"], ["frisk", "02020"], ["press", "02222"]], "depth": 5, "fit_valid": 1, "fit_pool": 1, "source": "common"}
+{"id": "nv0066", "board": "v0066", "history": [["chirm", "00100"], ["pyoid", "00011"], ["tides", "22200"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0067", "board": "v0067", "history": [["pearl", "00000"], ["hoist", "10010"]], "depth": 2, "fit_valid": 12, "fit_pool": 4, "source": "solver"}
+{"id": "nv0068", "board": "v0068", "history": [["spell", "00100"]], "depth": 1, "fit_valid": 1309, "fit_pool": 357, "source": "wide"}
+{"id": "nv0069", "board": "v0069", "history": [["later", "00000"], ["noisy", "02000"], ["pooch", "02222"]], "depth": 3, "fit_valid": 3, "fit_pool": 1, "source": "solver"}
+{"id": "nv0070", "board": "v0070", "history": [["shoon", "10001"], ["cines", "00212"]], "depth": 2, "fit_valid": 18, "fit_pool": 1, "source": "wide"}
+{"id": "nv0071", "board": "v0071", "history": [["maxim", "00000"], ["voter", "00121"], ["beret", "00221"]], "depth": 3, "fit_valid": 5, "fit_pool": 2, "source": "common"}
+{"id": "nv0072", "board": "v0072", "history": [["quant", "00001"], ["torse", "10001"], ["depth", "22020"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0073", "board": "v0073", "history": [["daily", "00022"], ["newly", "00022"], ["burly", "02222"], ["surly", "02222"]], "depth": 4, "fit_valid": 2, "fit_pool": 1, "source": "common"}
+{"id": "nv0074", "board": "v0074", "history": [["stale", "00120"], ["dally", "12022"]], "depth": 2, "fit_valid": 2, "fit_pool": 2, "source": "solver"}
+{"id": "nv0075", "board": "v0075", "history": [["rotes", "10000"], ["naira", "00010"]], "depth": 2, "fit_valid": 20, "fit_pool": 9, "source": "wide"}
+{"id": "nv0076", "board": "v0076", "history": [["ample", "10000"]], "depth": 1, "fit_valid": 981, "fit_pool": 199, "source": "common"}
+{"id": "nv0077", "board": "v0077", "history": [["chart", "00002"], ["slept", "00002"]], "depth": 2, "fit_valid": 27, "fit_pool": 8, "source": "solver"}
+{"id": "nv0078", "board": "v0078", "history": [["stale", "00110"], ["canal", "01001"], ["allow", "12010"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0079", "board": "v0079", "history": [["stint", "22000"], ["stage", "22000"], ["stoop", "22002"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "common"}
+{"id": "nv0080", "board": "v0080", "history": [["crane", "01010"]], "depth": 1, "fit_valid": 43, "fit_pool": 12, "source": "solver"}
+{"id": "nv0081", "board": "v0081", "history": [["crane", "00100"]], "depth": 1, "fit_valid": 728, "fit_pool": 105, "source": "solver"}
+{"id": "nv0082", "board": "v0082", "history": [["spare", "00100"]], "depth": 1, "fit_valid": 557, "fit_pool": 136, "source": "solver"}
+{"id": "nv0083", "board": "v0083", "history": [["dolly", "00000"]], "depth": 1, "fit_valid": 3014, "fit_pool": 661, "source": "common"}
+{"id": "nv0084", "board": "v0084", "history": [["envoy", "10000"]], "depth": 1, "fit_valid": 1976, "fit_pool": 451, "source": "common"}
+{"id": "nv0085", "board": "v0085", "history": [["stare", "00002"], ["guile", "01012"], ["elude", "02202"]], "depth": 3, "fit_valid": 4, "fit_pool": 2, "source": "solver"}
+{"id": "nv0086", "board": "v0086", "history": [["trade", "00010"]], "depth": 1, "fit_valid": 152, "fit_pool": 43, "source": "solver"}
+{"id": "nv0087", "board": "v0087", "history": [["limpa", "00000"]], "depth": 1, "fit_valid": 1786, "fit_pool": 419, "source": "wide"}
+{"id": "nv0088", "board": "v0088", "history": [["dregs", "00112"], ["gazes", "20012"], ["gests", "22002"]], "depth": 3, "fit_valid": 3, "fit_pool": 1, "source": "wide"}
+{"id": "nv0089", "board": "v0089", "history": [["clear", "00001"]], "depth": 1, "fit_valid": 471, "fit_pool": 130, "source": "solver"}
+{"id": "nv0090", "board": "v0090", "history": [["index", "00100"], ["cloud", "11202"]], "depth": 2, "fit_valid": 2, "fit_pool": 1, "source": "common"}
+{"id": "nv0091", "board": "v0091", "history": [["mouth", "01010"], ["often", "10110"], ["stoke", "22202"], ["store", "22202"]], "depth": 4, "fit_valid": 4, "fit_pool": 2, "source": "common"}
+{"id": "nv0092", "board": "v0092", "history": [["enorm", "00000"], ["axial", "10100"]], "depth": 2, "fit_valid": 54, "fit_pool": 9, "source": "wide"}
+{"id": "nv0093", "board": "v0093", "history": [["irate", "00020"], ["tooth", "02022"], ["mouth", "02222"]], "depth": 3, "fit_valid": 3, "fit_pool": 2, "source": "common"}
+{"id": "nv0094", "board": "v0094", "history": [["cater", "10000"], ["slick", "00020"], ["pooch", "22022"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0095", "board": "v0095", "history": [["clear", "20201"]], "depth": 1, "fit_valid": 12, "fit_pool": 7, "source": "solver"}
+{"id": "nv0096", "board": "v0096", "history": [["crane", "00002"], ["blume", "00002"], ["white", "02002"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0097", "board": "v0097", "history": [["slubs", "02000"], ["elegy", "02210"], ["glean", "22220"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0098", "board": "v0098", "history": [["scald", "00000"]], "depth": 1, "fit_valid": 1094, "fit_pool": 374, "source": "common"}
+{"id": "nv0099", "board": "v0099", "history": [["angas", "00000"], ["blype", "00002"], ["ruffe", "10002"]], "depth": 3, "fit_valid": 33, "fit_pool": 15, "source": "wide"}
+{"id": "nv0100", "board": "v0100", "history": [["crane", "10000"]], "depth": 1, "fit_valid": 169, "fit_pool": 53, "source": "solver"}
+{"id": "nv0101", "board": "v0101", "history": [["cubes", "01102"], ["bhuts", "20102"], ["bolus", "22022"]], "depth": 3, "fit_valid": 2, "fit_pool": 2, "source": "wide"}
+{"id": "nv0102", "board": "v0102", "history": [["shade", "00101"], ["cleat", "02220"]], "depth": 2, "fit_valid": 6, "fit_pool": 3, "source": "common"}
+{"id": "nv0103", "board": "v0103", "history": [["react", "01001"]], "depth": 1, "fit_valid": 193, "fit_pool": 36, "source": "solver"}
+{"id": "nv0104", "board": "v0104", "history": [["cater", "01022"]], "depth": 1, "fit_valid": 15, "fit_pool": 2, "source": "solver"}
+{"id": "nv0105", "board": "v0105", "history": [["arcus", "00010"], ["mound", "00100"], ["fugle", "02021"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0106", "board": "v0106", "history": [["redid", "10000"]], "depth": 1, "fit_valid": 734, "fit_pool": 219, "source": "wide"}
+{"id": "nv0107", "board": "v0107", "history": [["woozy", "00000"], ["shred", "01000"], ["night", "02222"], ["fight", "02222"], ["might", "02222"]], "depth": 5, "fit_valid": 4, "fit_pool": 2, "source": "common"}
+{"id": "nv0108", "board": "v0108", "history": [["pleat", "00001"]], "depth": 1, "fit_valid": 384, "fit_pool": 99, "source": "solver"}
+{"id": "nv0109", "board": "v0109", "history": [["cater", "00100"], ["hoist", "00211"]], "depth": 2, "fit_valid": 19, "fit_pool": 4, "source": "solver"}
+{"id": "nv0110", "board": "v0110", "history": [["finis", "00001"]], "depth": 1, "fit_valid": 769, "fit_pool": 311, "source": "wide"}
+{"id": "nv0111", "board": "v0111", "history": [["wanly", "00000"]], "depth": 1, "fit_valid": 2162, "fit_pool": 475, "source": "wide"}
+{"id": "nv0112", "board": "v0112", "history": [["stale", "11000"]], "depth": 1, "fit_valid": 207, "fit_pool": 25, "source": "solver"}
+{"id": "nv0113", "board": "v0113", "history": [["repos", "01001"], ["ensue", "10100"]], "depth": 2, "fit_valid": 42, "fit_pool": 13, "source": "wide"}
+{"id": "nv0114", "board": "v0114", "history": [["clear", "00010"], ["saint", "21000"]], "depth": 2, "fit_valid": 26, "fit_pool": 6, "source": "solver"}
+{"id": "nv0115", "board": "v0115", "history": [["awake", "00002"], ["venue", "00002"]], "depth": 2, "fit_valid": 184, "fit_pool": 63, "source": "common"}
+{"id": "nv0116", "board": "v0116", "history": [["trade", "02000"], ["wring", "02201"], ["grill", "22200"]], "depth": 3, "fit_valid": 5, "fit_pool": 1, "source": "solver"}
+{"id": "nv0117", "board": "v0117", "history": [["widen", "00010"], ["shear", "00100"], ["tempt", "01000"]], "depth": 3, "fit_valid": 24, "fit_pool": 11, "source": "common"}
+{"id": "nv0118", "board": "v0118", "history": [["iglus", "10101"], ["skill", "20210"], ["slipt", "22200"], ["slide", "22200"]], "depth": 4, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0119", "board": "v0119", "history": [["monte", "00010"]], "depth": 1, "fit_valid": 353, "fit_pool": 120, "source": "wide"}
+{"id": "nv0120", "board": "v0120", "history": [["cable", "00022"]], "depth": 1, "fit_valid": 39, "fit_pool": 10, "source": "common"}
+{"id": "nv0121", "board": "v0121", "history": [["least", "10010"], ["skill", "20210"]], "depth": 2, "fit_valid": 4, "fit_pool": 2, "source": "solver"}
+{"id": "nv0122", "board": "v0122", "history": [["organ", "02000"], ["truly", "02000"], ["brief", "02201"], ["frizz", "22200"]], "depth": 4, "fit_valid": 1, "fit_pool": 1, "source": "common"}
+{"id": "nv0123", "board": "v0123", "history": [["posse", "00001"], ["liven", "00020"], ["wager", "01022"]], "depth": 3, "fit_valid": 5, "fit_pool": 2, "source": "common"}
+{"id": "nv0124", "board": "v0124", "history": [["share", "00002"]], "depth": 1, "fit_valid": 243, "fit_pool": 73, "source": "solver"}
+{"id": "nv0125", "board": "v0125", "history": [["pinup", "00000"]], "depth": 1, "fit_valid": 3208, "fit_pool": 729, "source": "common"}
+{"id": "nv0126", "board": "v0126", "history": [["stale", "20202"]], "depth": 1, "fit_valid": 19, "fit_pool": 13, "source": "solver"}
+{"id": "nv0127", "board": "v0127", "history": [["spare", "00000"], ["count", "22010"]], "depth": 2, "fit_valid": 12, "fit_pool": 2, "source": "solver"}
+{"id": "nv0128", "board": "v0128", "history": [["juice", "00001"]], "depth": 1, "fit_valid": 1775, "fit_pool": 325, "source": "common"}
+{"id": "nv0129", "board": "v0129", "history": [["trace", "02001"], ["drier", "02020"]], "depth": 2, "fit_valid": 16, "fit_pool": 3, "source": "solver"}
+{"id": "nv0130", "board": "v0130", "history": [["stale", "00021"]], "depth": 1, "fit_valid": 28, "fit_pool": 11, "source": "solver"}
+{"id": "nv0131", "board": "v0131", "history": [["brain", "02010"], ["tripe", "02200"], ["drill", "02200"]], "depth": 3, "fit_valid": 8, "fit_pool": 4, "source": "common"}
+{"id": "nv0132", "board": "v0132", "history": [["share", "01201"]], "depth": 1, "fit_valid": 9, "fit_pool": 6, "source": "solver"}
+{"id": "nv0133", "board": "v0133", "history": [["erica", "00010"]], "depth": 1, "fit_valid": 162, "fit_pool": 28, "source": "wide"}
+{"id": "nv0134", "board": "v0134", "history": [["cider", "00000"], ["aptly", "00002"]], "depth": 2, "fit_valid": 69, "fit_pool": 28, "source": "common"}
+{"id": "nv0135", "board": "v0135", "history": [["share", "20222"], ["scare", "20222"]], "depth": 2, "fit_valid": 4, "fit_pool": 3, "source": "solver"}
+{"id": "nv0136", "board": "v0136", "history": [["inane", "00000"]], "depth": 1, "fit_valid": 1171, "fit_pool": 292, "source": "common"}
+{"id": "nv0137", "board": "v0137", "history": [["train", "10010"]], "depth": 1, "fit_valid": 184, "fit_pool": 55, "source": "solver"}
+{"id": "nv0138", "board": "v0138", "history": [["synod", "00000"], ["mbira", "00000"], ["clept", "01200"], ["wheel", "00202"]], "depth": 4, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0139", "board": "v0139", "history": [["alert", "00110"], ["diner", "00011"], ["surge", "10102"]], "depth": 3, "fit_valid": 4, "fit_pool": 1, "source": "solver"}
+{"id": "nv0140", "board": "v0140", "history": [["spare", "00000"]], "depth": 1, "fit_valid": 667, "fit_pool": 241, "source": "solver"}
+{"id": "nv0141", "board": "v0141", "history": [["dimly", "00010"]], "depth": 1, "fit_valid": 795, "fit_pool": 235, "source": "common"}
+{"id": "nv0142", "board": "v0142", "history": [["slate", "02200"]], "depth": 1, "fit_valid": 42, "fit_pool": 19, "source": "solver"}
+{"id": "nv0143", "board": "v0143", "history": [["korat", "00000"], ["jebel", "00001"], ["lusus", "10100"], ["shyly", "20010"]], "depth": 4, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0144", "board": "v0144", "history": [["crate", "00000"]], "depth": 1, "fit_valid": 1017, "fit_pool": 213, "source": "solver"}
+{"id": "nv0145", "board": "v0145", "history": [["share", "00010"], ["round", "10000"], ["crypt", "02100"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0146", "board": "v0146", "history": [["train", "00200"], ["slake", "02210"]], "depth": 2, "fit_valid": 5, "fit_pool": 2, "source": "solver"}
+{"id": "nv0147", "board": "v0147", "history": [["skimp", "00001"], ["plead", "10010"]], "depth": 2, "fit_valid": 23, "fit_pool": 5, "source": "common"}
+{"id": "nv0148", "board": "v0148", "history": [["heart", "00010"]], "depth": 1, "fit_valid": 357, "fit_pool": 104, "source": "solver"}
+{"id": "nv0149", "board": "v0149", "history": [["whale", "00000"]], "depth": 1, "fit_valid": 1381, "fit_pool": 317, "source": "common"}
+{"id": "nv0150", "board": "v0150", "history": [["super", "02001"], ["lurch", "02210"], ["curvy", "22200"]], "depth": 3, "fit_valid": 2, "fit_pool": 1, "source": "common"}
+{"id": "nv0151", "board": "v0151", "history": [["smith", "00000"], ["drone", "01100"]], "depth": 2, "fit_valid": 54, "fit_pool": 20, "source": "common"}
+{"id": "nv0152", "board": "v0152", "history": [["admix", "00000"], ["boors", "02010"], ["torte", "02101"], ["roven", "12020"], ["lower", "02022"], ["hoper", "02022"]], "depth": 6, "fit_valid": 4, "fit_pool": 3, "source": "wide"}
+{"id": "nv0153", "board": "v0153", "history": [["pushy", "10100"], ["scope", "22210"]], "depth": 2, "fit_valid": 1, "fit_pool": 1, "source": "common"}
+{"id": "nv0154", "board": "v0154", "history": [["grass", "01000"]], "depth": 1, "fit_valid": 621, "fit_pool": 206, "source": "common"}
+{"id": "nv0155", "board": "v0155", "history": [["stool", "00000"]], "depth": 1, "fit_valid": 1613, "fit_pool": 453, "source": "common"}
+{"id": "nv0156", "board": "v0156", "history": [["stare", "21000"]], "depth": 1, "fit_valid": 56, "fit_pool": 17, "source": "solver"}
+{"id": "nv0157", "board": "v0157", "history": [["gross", "02000"]], "depth": 1, "fit_valid": 256, "fit_pool": 124, "source": "common"}
+{"id": "nv0158", "board": "v0158", "history": [["laugh", "10000"], ["nylon", "00110"], ["floss", "01210"]], "depth": 3, "fit_valid": 5, "fit_pool": 4, "source": "common"}
+{"id": "nv0159", "board": "v0159", "history": [["trade", "20110"]], "depth": 1, "fit_valid": 3, "fit_pool": 2, "source": "solver"}
+{"id": "nv0160", "board": "v0160", "history": [["pearl", "00001"], ["cling", "02020"], ["flunk", "02220"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0161", "board": "v0161", "history": [["fight", "02222"]], "depth": 1, "fit_valid": 11, "fit_pool": 7, "source": "common"}
+{"id": "nv0162", "board": "v0162", "history": [["later", "10000"]], "depth": 1, "fit_valid": 379, "fit_pool": 106, "source": "solver"}
+{"id": "nv0163", "board": "v0163", "history": [["voted", "00000"], ["charm", "00000"]], "depth": 2, "fit_valid": 248, "fit_pool": 53, "source": "wide"}
+{"id": "nv0164", "board": "v0164", "history": [["appel", "00001"], ["bowls", "02010"], ["lorry", "12000"]], "depth": 3, "fit_valid": 8, "fit_pool": 2, "source": "wide"}
+{"id": "nv0165", "board": "v0165", "history": [["trace", "22000"], ["trout", "22010"], ["truly", "22200"], ["trump", "22200"]], "depth": 4, "fit_valid": 3, "fit_pool": 1, "source": "solver"}
+{"id": "nv0166", "board": "v0166", "history": [["asper", "00001"]], "depth": 1, "fit_valid": 264, "fit_pool": 121, "source": "wide"}
+{"id": "nv0167", "board": "v0167", "history": [["heart", "01210"], ["grace", "02202"], ["brake", "02202"], ["drape", "02202"]], "depth": 4, "fit_valid": 3, "fit_pool": 2, "source": "solver"}
+{"id": "nv0168", "board": "v0168", "history": [["geeky", "02000"], ["teffs", "12000"], ["petit", "02022"]], "depth": 3, "fit_valid": 5, "fit_pool": 3, "source": "wide"}
+{"id": "nv0169", "board": "v0169", "history": [["clear", "02010"], ["slant", "02102"], ["allot", "22012"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0170", "board": "v0170", "history": [["stare", "00000"], ["guild", "02000"]], "depth": 2, "fit_valid": 41, "fit_pool": 18, "source": "solver"}
+{"id": "nv0171", "board": "v0171", "history": [["green", "02000"], ["drama", "02200"], ["crawl", "02202"]], "depth": 3, "fit_valid": 3, "fit_pool": 2, "source": "common"}
+{"id": "nv0172", "board": "v0172", "history": [["forte", "00000"], ["magic", "10010"]], "depth": 2, "fit_valid": 28, "fit_pool": 6, "source": "common"}
+{"id": "nv0173", "board": "v0173", "history": [["metal", "01011"]], "depth": 1, "fit_valid": 142, "fit_pool": 42, "source": "common"}
+{"id": "nv0174", "board": "v0174", "history": [["brash", "20010"], ["bonus", "22022"]], "depth": 2, "fit_valid": 2, "fit_pool": 1, "source": "common"}
+{"id": "nv0175", "board": "v0175", "history": [["train", "02200"], ["drape", "02202"]], "depth": 2, "fit_valid": 14, "fit_pool": 10, "source": "solver"}
+{"id": "nv0176", "board": "v0176", "history": [["eskar", "00011"], ["ruana", "10200"], ["charm", "00210"], ["draff", "02200"], ["tragi", "22201"]], "depth": 5, "fit_valid": 2, "fit_pool": 2, "source": "wide"}
+{"id": "nv0177", "board": "v0177", "history": [["lurer", "00120"], ["reset", "11020"]], "depth": 2, "fit_valid": 12, "fit_pool": 7, "source": "wide"}
+{"id": "nv0178", "board": "v0178", "history": [["jokes", "00021"], ["satem", "20120"], ["steep", "22020"], ["stied", "22020"]], "depth": 4, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0179", "board": "v0179", "history": [["stare", "22101"], ["steak", "22220"]], "depth": 2, "fit_valid": 3, "fit_pool": 2, "source": "solver"}
+{"id": "nv0180", "board": "v0180", "history": [["pulis", "01100"], ["ureal", "10001"]], "depth": 2, "fit_valid": 23, "fit_pool": 14, "source": "wide"}
+{"id": "nv0181", "board": "v0181", "history": [["davit", "00001"], ["hotch", "11100"], ["shots", "02210"]], "depth": 3, "fit_valid": 5, "fit_pool": 2, "source": "wide"}
+{"id": "nv0182", "board": "v0182", "history": [["crate", "10000"]], "depth": 1, "fit_valid": 164, "fit_pool": 47, "source": "solver"}
+{"id": "nv0183", "board": "v0183", "history": [["pearl", "00000"]], "depth": 1, "fit_valid": 1026, "fit_pool": 238, "source": "solver"}
+{"id": "nv0184", "board": "v0184", "history": [["trade", "20000"], ["thing", "20110"]], "depth": 2, "fit_valid": 5, "fit_pool": 3, "source": "solver"}
+{"id": "nv0185", "board": "v0185", "history": [["inept", "00001"], ["stall", "21000"]], "depth": 2, "fit_valid": 14, "fit_pool": 2, "source": "common"}
+{"id": "nv0186", "board": "v0186", "history": [["twiny", "00110"], ["naevi", "10001"], ["kinks", "02202"], ["lings", "02202"], ["hinds", "02202"]], "depth": 5, "fit_valid": 6, "fit_pool": 2, "source": "wide"}
+{"id": "nv0187", "board": "v0187", "history": [["train", "00020"], ["lucid", "12020"]], "depth": 2, "fit_valid": 5, "fit_pool": 1, "source": "solver"}
+{"id": "nv0188", "board": "v0188", "history": [["guile", "00000"]], "depth": 1, "fit_valid": 1374, "fit_pool": 312, "source": "common"}
+{"id": "nv0189", "board": "v0189", "history": [["cater", "21000"]], "depth": 1, "fit_valid": 58, "fit_pool": 18, "source": "solver"}
+{"id": "nv0190", "board": "v0190", "history": [["gighe", "00002"], ["scare", "00102"], ["novae", "00012"], ["jambe", "02012"]], "depth": 4, "fit_valid": 2, "fit_pool": 2, "source": "wide"}
+{"id": "nv0191", "board": "v0191", "history": [["solar", "22000"], ["softy", "22002"]], "depth": 2, "fit_valid": 8, "fit_pool": 1, "source": "common"}
+{"id": "nv0192", "board": "v0192", "history": [["inlet", "00110"], ["glare", "01201"]], "depth": 2, "fit_valid": 21, "fit_pool": 3, "source": "common"}
+{"id": "nv0193", "board": "v0193", "history": [["chief", "00010"], ["nerdy", "01000"], ["abate", "00202"], ["glaze", "10202"]], "depth": 4, "fit_valid": 2, "fit_pool": 1, "source": "common"}
+{"id": "nv0194", "board": "v0194", "history": [["heart", "11000"]], "depth": 1, "fit_valid": 73, "fit_pool": 26, "source": "solver"}
+{"id": "nv0195", "board": "v0195", "history": [["neats", "11100"]], "depth": 1, "fit_valid": 73, "fit_pool": 24, "source": "wide"}
+{"id": "nv0196", "board": "v0196", "history": [["least", "01012"], ["spent", "20202"], ["sheet", "20222"]], "depth": 3, "fit_valid": 2, "fit_pool": 1, "source": "solver"}
+{"id": "nv0197", "board": "v0197", "history": [["clock", "20100"]], "depth": 1, "fit_valid": 136, "fit_pool": 20, "source": "common"}
+{"id": "nv0198", "board": "v0198", "history": [["plume", "20001"], ["pager", "20021"]], "depth": 2, "fit_valid": 8, "fit_pool": 1, "source": "common"}
+{"id": "nv0199", "board": "v0199", "history": [["share", "00011"], ["diner", "00011"]], "depth": 2, "fit_valid": 28, "fit_pool": 9, "source": "solver"}
+{"id": "nv0200", "board": "v0200", "history": [["stale", "01022"]], "depth": 1, "fit_valid": 6, "fit_pool": 1, "source": "solver"}
+{"id": "nv0201", "board": "v0201", "history": [["crane", "00020"], ["slung", "02220"], ["flunk", "02220"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0202", "board": "v0202", "history": [["trade", "00100"]], "depth": 1, "fit_valid": 756, "fit_pool": 94, "source": "solver"}
+{"id": "nv0203", "board": "v0203", "history": [["share", "20002"]], "depth": 1, "fit_valid": 63, "fit_pool": 32, "source": "solver"}
+{"id": "nv0204", "board": "v0204", "history": [["pleat", "00111"], ["caste", "01122"]], "depth": 2, "fit_valid": 2, "fit_pool": 2, "source": "solver"}
+{"id": "nv0205", "board": "v0205", "history": [["clout", "00000"], ["needy", "01000"], ["riser", "10010"]], "depth": 3, "fit_valid": 14, "fit_pool": 8, "source": "common"}
+{"id": "nv0206", "board": "v0206", "history": [["later", "02000"]], "depth": 1, "fit_valid": 358, "fit_pool": 49, "source": "solver"}
+{"id": "nv0207", "board": "v0207", "history": [["erase", "00010"], ["stump", "21000"], ["sloth", "20022"]], "depth": 3, "fit_valid": 3, "fit_pool": 1, "source": "common"}
+{"id": "nv0208", "board": "v0208", "history": [["wooly", "01000"]], "depth": 1, "fit_valid": 463, "fit_pool": 99, "source": "common"}
+{"id": "nv0209", "board": "v0209", "history": [["grope", "00001"], ["hyena", "00111"]], "depth": 2, "fit_valid": 55, "fit_pool": 10, "source": "common"}
+{"id": "nv0210", "board": "v0210", "history": [["laugh", "00000"], ["nonce", "00011"]], "depth": 2, "fit_valid": 66, "fit_pool": 9, "source": "wide"}
+{"id": "nv0211", "board": "v0211", "history": [["share", "00002"], ["guile", "00012"]], "depth": 2, "fit_valid": 18, "fit_pool": 6, "source": "solver"}
+{"id": "nv0212", "board": "v0212", "history": [["vodka", "00000"], ["plump", "02020"]], "depth": 2, "fit_valid": 10, "fit_pool": 3, "source": "common"}
+{"id": "nv0213", "board": "v0213", "history": [["crate", "20111"], ["cheat", "20112"]], "depth": 2, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0214", "board": "v0214", "history": [["least", "00200"], ["drain", "02201"], ["franc", "02220"]], "depth": 3, "fit_valid": 6, "fit_pool": 1, "source": "solver"}
+{"id": "nv0215", "board": "v0215", "history": [["skoal", "00000"], ["britt", "02200"], ["urine", "02202"]], "depth": 3, "fit_valid": 10, "fit_pool": 8, "source": "wide"}
+{"id": "nv0216", "board": "v0216", "history": [["murky", "00000"], ["spill", "20210"], ["sling", "22200"], ["slide", "22202"]], "depth": 4, "fit_valid": 1, "fit_pool": 1, "source": "common"}
+{"id": "nv0217", "board": "v0217", "history": [["yearn", "02000"]], "depth": 1, "fit_valid": 330, "fit_pool": 43, "source": "wide"}
+{"id": "nv0218", "board": "v0218", "history": [["plane", "00011"], ["devon", "11001"]], "depth": 2, "fit_valid": 22, "fit_pool": 2, "source": "wide"}
+{"id": "nv0219", "board": "v0219", "history": [["react", "11001"]], "depth": 1, "fit_valid": 94, "fit_pool": 33, "source": "solver"}
+{"id": "nv0220", "board": "v0220", "history": [["polyp", "02010"]], "depth": 1, "fit_valid": 162, "fit_pool": 42, "source": "common"}
+{"id": "nv0221", "board": "v0221", "history": [["crate", "20200"]], "depth": 1, "fit_valid": 35, "fit_pool": 14, "source": "solver"}
+{"id": "nv0222", "board": "v0222", "history": [["stare", "22202"]], "depth": 1, "fit_valid": 7, "fit_pool": 5, "source": "solver"}
+{"id": "nv0223", "board": "v0223", "history": [["later", "00101"]], "depth": 1, "fit_valid": 163, "fit_pool": 57, "source": "solver"}
+{"id": "nv0224", "board": "v0224", "history": [["aisle", "02002"], ["pique", "22002"], ["piece", "22002"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "common"}
+{"id": "nv0225", "board": "v0225", "history": [["tizzy", "12000"], ["ditch", "02101"], ["might", "02222"]], "depth": 3, "fit_valid": 9, "fit_pool": 6, "source": "common"}
+{"id": "nv0226", "board": "v0226", "history": [["pearl", "00010"]], "depth": 1, "fit_valid": 406, "fit_pool": 123, "source": "solver"}
+{"id": "nv0227", "board": "v0227", "history": [["blest", "00022"], ["durst", "00022"], ["foist", "02222"], ["joist", "02222"]], "depth": 4, "fit_valid": 2, "fit_pool": 2, "source": "wide"}
+{"id": "nv0228", "board": "v0228", "history": [["moldy", "00002"], ["ratty", "01002"]], "depth": 2, "fit_valid": 13, "fit_pool": 5, "source": "wide"}
+{"id": "nv0229", "board": "v0229", "history": [["clear", "00000"], ["snout", "20111"]], "depth": 2, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0230", "board": "v0230", "history": [["larva", "01000"], ["chain", "00102"], ["began", "02022"]], "depth": 3, "fit_valid": 4, "fit_pool": 1, "source": "common"}
+{"id": "nv0231", "board": "v0231", "history": [["roach", "00100"], ["degas", "00010"], ["lawny", "01000"]], "depth": 3, "fit_valid": 8, "fit_pool": 2, "source": "wide"}
+{"id": "nv0232", "board": "v0232", "history": [["gruel", "00000"]], "depth": 1, "fit_valid": 1452, "fit_pool": 276, "source": "common"}
+{"id": "nv0233", "board": "v0233", "history": [["celts", "11100"], ["place", "01122"]], "depth": 2, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0234", "board": "v0234", "history": [["ahead", "02000"], ["chirp", "02200"]], "depth": 2, "fit_valid": 27, "fit_pool": 7, "source": "common"}
+{"id": "nv0235", "board": "v0235", "history": [["spoof", "10000"]], "depth": 1, "fit_valid": 1636, "fit_pool": 125, "source": "common"}
+{"id": "nv0236", "board": "v0236", "history": [["clear", "00100"]], "depth": 1, "fit_valid": 881, "fit_pool": 152, "source": "solver"}
+{"id": "nv0237", "board": "v0237", "history": [["smolt", "00001"], ["extra", "00101"], ["baith", "01011"]], "depth": 3, "fit_valid": 2, "fit_pool": 1, "source": "wide"}
+{"id": "nv0238", "board": "v0238", "history": [["swiss", "20000"], ["spean", "21000"]], "depth": 2, "fit_valid": 17, "fit_pool": 7, "source": "wide"}
+{"id": "nv0239", "board": "v0239", "history": [["prone", "20000"]], "depth": 1, "fit_valid": 115, "fit_pool": 25, "source": "common"}
+{"id": "nv0240", "board": "v0240", "history": [["pearl", "01000"]], "depth": 1, "fit_valid": 716, "fit_pool": 135, "source": "solver"}
+{"id": "nv0241", "board": "v0241", "history": [["trace", "01010"]], "depth": 1, "fit_valid": 61, "fit_pool": 18, "source": "solver"}
+{"id": "nv0242", "board": "v0242", "history": [["foggy", "00000"], ["cable", "00001"]], "depth": 2, "fit_valid": 617, "fit_pool": 101, "source": "common"}
+{"id": "nv0243", "board": "v0243", "history": [["sprit", "20100"], ["sneer", "20202"]], "depth": 2, "fit_valid": 3, "fit_pool": 3, "source": "wide"}
+{"id": "nv0244", "board": "v0244", "history": [["devil", "02000"], ["recap", "02000"]], "depth": 2, "fit_valid": 144, "fit_pool": 17, "source": "common"}
+{"id": "nv0245", "board": "v0245", "history": [["fated", "02010"], ["marge", "22002"], ["maple", "22002"]], "depth": 3, "fit_valid": 9, "fit_pool": 2, "source": "wide"}
+{"id": "nv0246", "board": "v0246", "history": [["sweep", "00100"]], "depth": 1, "fit_valid": 815, "fit_pool": 279, "source": "common"}
+{"id": "nv0247", "board": "v0247", "history": [["clear", "01020"]], "depth": 1, "fit_valid": 97, "fit_pool": 18, "source": "solver"}
+{"id": "nv0248", "board": "v0248", "history": [["yeast", "00100"], ["ardor", "10010"], ["comma", "02201"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "common"}
+{"id": "nv0249", "board": "v0249", "history": [["barmy", "01120"], ["aroma", "12020"], ["drams", "02220"]], "depth": 3, "fit_valid": 4, "fit_pool": 3, "source": "wide"}
+{"id": "nv0250", "board": "v0250", "history": [["snout", "00000"], ["cedar", "02010"], ["heavy", "02202"]], "depth": 3, "fit_valid": 6, "fit_pool": 2, "source": "common"}
+{"id": "nv0251", "board": "v0251", "history": [["fairy", "00000"]], "depth": 1, "fit_valid": 1603, "fit_pool": 318, "source": "common"}
+{"id": "nv0252", "board": "v0252", "history": [["crash", "00000"], ["dimly", "11020"]], "depth": 2, "fit_valid": 3, "fit_pool": 2, "source": "common"}
+{"id": "nv0253", "board": "v0253", "history": [["least", "10110"], ["salad", "22200"]], "depth": 2, "fit_valid": 7, "fit_pool": 1, "source": "solver"}
+{"id": "nv0254", "board": "v0254", "history": [["pikas", "00001"], ["shore", "20200"], ["scoff", "22200"], ["scoot", "22200"], ["scowl", "22201"]], "depth": 5, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0255", "board": "v0255", "history": [["alert", "10020"]], "depth": 1, "fit_valid": 98, "fit_pool": 22, "source": "solver"}
+{"id": "nv0256", "board": "v0256", "history": [["rivet", "11010"], ["bribe", "02202"], ["price", "12202"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "common"}
+{"id": "nv0257", "board": "v0257", "history": [["pearl", "00210"], ["grant", "02210"], ["brain", "22202"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0258", "board": "v0258", "history": [["frena", "00100"], ["tokes", "11011"], ["estop", "11110"]], "depth": 3, "fit_valid": 5, "fit_pool": 2, "source": "wide"}
+{"id": "nv0259", "board": "v0259", "history": [["alert", "00000"], ["noisy", "01200"], ["idiom", "00212"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0260", "board": "v0260", "history": [["pixie", "02000"], ["witty", "02000"], ["sinus", "02000"]], "depth": 3, "fit_valid": 42, "fit_pool": 14, "source": "common"}
+{"id": "nv0261", "board": "v0261", "history": [["olden", "20011"], ["ounce", "20102"]], "depth": 2, "fit_valid": 3, "fit_pool": 1, "source": "common"}
+{"id": "nv0262", "board": "v0262", "history": [["resod", "11100"], ["avers", "00211"], ["sneer", "20222"], ["sweer", "20222"]], "depth": 4, "fit_valid": 3, "fit_pool": 2, "source": "wide"}
+{"id": "nv0263", "board": "v0263", "history": [["flite", "00202"], ["snide", "00222"], ["guide", "00222"], ["abide", "00222"], ["imide", "00222"], ["pride", "00222"], ["oxide", "00222"]], "depth": 7, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0264", "board": "v0264", "history": [["peels", "00000"]], "depth": 1, "fit_valid": 1371, "fit_pool": 451, "source": "wide"}
+{"id": "nv0265", "board": "v0265", "history": [["waded", "00000"], ["lotus", "00000"]], "depth": 2, "fit_valid": 85, "fit_pool": 28, "source": "wide"}
+{"id": "nv0266", "board": "v0266", "history": [["wised", "00000"]], "depth": 1, "fit_valid": 1142, "fit_pool": 374, "source": "wide"}
+{"id": "nv0267", "board": "v0267", "history": [["mazed", "00011"]], "depth": 1, "fit_valid": 198, "fit_pool": 58, "source": "wide"}
+{"id": "nv0268", "board": "v0268", "history": [["salps", "01000"]], "depth": 1, "fit_valid": 665, "fit_pool": 196, "source": "wide"}
+{"id": "nv0269", "board": "v0269", "history": [["blood", "01000"], ["pulse", "00101"], ["lever", "11000"]], "depth": 3, "fit_valid": 9, "fit_pool": 2, "source": "common"}
+{"id": "nv0270", "board": "v0270", "history": [["clapt", "00000"]], "depth": 1, "fit_valid": 1850, "fit_pool": 384, "source": "wide"}
+{"id": "nv0271", "board": "v0271", "history": [["moues", "01000"], ["blond", "01100"], ["xylol", "00220"]], "depth": 3, "fit_valid": 7, "fit_pool": 3, "source": "wide"}
+{"id": "nv0272", "board": "v0272", "history": [["trace", "21001"]], "depth": 1, "fit_valid": 30, "fit_pool": 9, "source": "solver"}
+{"id": "nv0273", "board": "v0273", "history": [["bousy", "01100"], ["glout", "00111"], ["outre", "12110"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0274", "board": "v0274", "history": [["clear", "01000"]], "depth": 1, "fit_valid": 350, "fit_pool": 69, "source": "solver"}
+{"id": "nv0275", "board": "v0275", "history": [["mural", "10000"]], "depth": 1, "fit_valid": 179, "fit_pool": 32, "source": "common"}
+{"id": "nv0276", "board": "v0276", "history": [["brook", "00000"], ["sinew", "00000"], ["tally", "00002"]], "depth": 3, "fit_valid": 24, "fit_pool": 14, "source": "common"}
+{"id": "nv0277", "board": "v0277", "history": [["flake", "00000"], ["throw", "11000"]], "depth": 2, "fit_valid": 29, "fit_pool": 12, "source": "common"}
+{"id": "nv0278", "board": "v0278", "history": [["stake", "00000"], ["curio", "00101"], ["dowry", "01010"]], "depth": 3, "fit_valid": 8, "fit_pool": 5, "source": "common"}
+{"id": "nv0279", "board": "v0279", "history": [["react", "10000"], ["groin", "01000"]], "depth": 2, "fit_valid": 44, "fit_pool": 10, "source": "solver"}
+{"id": "nv0280", "board": "v0280", "history": [["later", "10010"], ["slice", "02002"], ["elope", "02002"]], "depth": 3, "fit_valid": 5, "fit_pool": 1, "source": "solver"}
+{"id": "nv0281", "board": "v0281", "history": [["brave", "00100"]], "depth": 1, "fit_valid": 978, "fit_pool": 153, "source": "common"}
+{"id": "nv0282", "board": "v0282", "history": [["needy", "02002"], ["belly", "02002"], ["hefty", "02022"], ["testy", "12022"]], "depth": 4, "fit_valid": 2, "fit_pool": 2, "source": "common"}
+{"id": "nv0283", "board": "v0283", "history": [["laced", "00010"], ["zesty", "02022"]], "depth": 2, "fit_valid": 5, "fit_pool": 3, "source": "wide"}
+{"id": "nv0284", "board": "v0284", "history": [["heart", "00021"]], "depth": 1, "fit_valid": 11, "fit_pool": 4, "source": "solver"}
+{"id": "nv0285", "board": "v0285", "history": [["sunup", "00001"]], "depth": 1, "fit_valid": 389, "fit_pool": 117, "source": "wide"}
+{"id": "nv0286", "board": "v0286", "history": [["genre", "00002"], ["chase", "00212"]], "depth": 2, "fit_valid": 18, "fit_pool": 11, "source": "common"}
+{"id": "nv0287", "board": "v0287", "history": [["range", "02002"]], "depth": 1, "fit_valid": 62, "fit_pool": 28, "source": "common"}
+{"id": "nv0288", "board": "v0288", "history": [["glove", "00001"], ["enemy", "20002"], ["essay", "20002"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "common"}
+{"id": "nv0289", "board": "v0289", "history": [["alert", "00110"], ["diner", "10011"]], "depth": 2, "fit_valid": 15, "fit_pool": 4, "source": "solver"}
+{"id": "nv0290", "board": "v0290", "history": [["foray", "00002"]], "depth": 1, "fit_valid": 282, "fit_pool": 94, "source": "common"}
+{"id": "nv0291", "board": "v0291", "history": [["stale", "01001"], ["deter", "22100"]], "depth": 2, "fit_valid": 6, "fit_pool": 5, "source": "solver"}
+{"id": "nv0292", "board": "v0292", "history": [["crane", "21000"], ["court", "21110"]], "depth": 2, "fit_valid": 2, "fit_pool": 1, "source": "solver"}
+{"id": "nv0293", "board": "v0293", "history": [["debut", "00110"], ["jumbo", "02010"]], "depth": 2, "fit_valid": 33, "fit_pool": 7, "source": "common"}
+{"id": "nv0294", "board": "v0294", "history": [["crane", "00111"]], "depth": 1, "fit_valid": 90, "fit_pool": 19, "source": "solver"}
+{"id": "nv0295", "board": "v0295", "history": [["chart", "00001"], ["suite", "20210"]], "depth": 2, "fit_valid": 5, "fit_pool": 4, "source": "solver"}
+{"id": "nv0296", "board": "v0296", "history": [["perms", "01000"]], "depth": 1, "fit_valid": 740, "fit_pool": 227, "source": "wide"}
+{"id": "nv0297", "board": "v0297", "history": [["train", "01200"], ["heard", "00220"], ["scary", "00222"]], "depth": 3, "fit_valid": 3, "fit_pool": 1, "source": "solver"}
+{"id": "nv0298", "board": "v0298", "history": [["clash", "00000"]], "depth": 1, "fit_valid": 1341, "fit_pool": 420, "source": "common"}
+{"id": "nv0299", "board": "v0299", "history": [["suave", "10101"]], "depth": 1, "fit_valid": 204, "fit_pool": 7, "source": "common"}
+{"id": "nv0300", "board": "v0300", "history": [["soled", "00102"], ["lurid", "10002"], ["gland", "02222"], ["aland", "02222"]], "depth": 4, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0301", "board": "v0301", "history": [["react", "00001"]], "depth": 1, "fit_valid": 343, "fit_pool": 74, "source": "solver"}
+{"id": "nv0302", "board": "v0302", "history": [["crate", "02010"], ["front", "02002"]], "depth": 2, "fit_valid": 7, "fit_pool": 2, "source": "solver"}
+{"id": "nv0303", "board": "v0303", "history": [["masts", "00000"], ["ledgy", "01000"], ["roper", "00110"]], "depth": 3, "fit_valid": 4, "fit_pool": 4, "source": "wide"}
+{"id": "nv0304", "board": "v0304", "history": [["soldo", "22000"], ["softa", "22220"], ["softs", "22220"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0305", "board": "v0305", "history": [["brute", "02011"], ["trend", "12200"]], "depth": 2, "fit_valid": 7, "fit_pool": 6, "source": "common"}
+{"id": "nv0306", "board": "v0306", "history": [["voter", "00120"]], "depth": 1, "fit_valid": 89, "fit_pool": 18, "source": "common"}
+{"id": "nv0307", "board": "v0307", "history": [["popsy", "00000"], ["junta", "00101"], ["haven", "01001"], ["liang", "10220"], ["clank", "02220"]], "depth": 5, "fit_valid": 2, "fit_pool": 1, "source": "wide"}
+{"id": "nv0308", "board": "v0308", "history": [["cameo", "01000"]], "depth": 1, "fit_valid": 647, "fit_pool": 144, "source": "wide"}
+{"id": "nv0309", "board": "v0309", "history": [["hover", "00010"]], "depth": 1, "fit_valid": 936, "fit_pool": 278, "source": "common"}
+{"id": "nv0310", "board": "v0310", "history": [["slate", "10100"]], "depth": 1, "fit_valid": 351, "fit_pool": 13, "source": "solver"}
+{"id": "nv0311", "board": "v0311", "history": [["yaups", "01000"]], "depth": 1, "fit_valid": 774, "fit_pool": 255, "source": "wide"}
+{"id": "nv0312", "board": "v0312", "history": [["later", "00022"], ["diner", "02022"], ["biker", "02022"]], "depth": 3, "fit_valid": 24, "fit_pool": 6, "source": "solver"}
+{"id": "nv0313", "board": "v0313", "history": [["hoist", "01010"], ["grows", "00201"], ["psoae", "11200"], ["spoon", "21220"], ["sloop", "20222"]], "depth": 5, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0314", "board": "v0314", "history": [["crate", "00000"], ["slimy", "02000"], ["flung", "02220"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0315", "board": "v0315", "history": [["await", "00000"], ["dolly", "02000"], ["goose", "12010"]], "depth": 3, "fit_valid": 8, "fit_pool": 1, "source": "common"}
+{"id": "nv0316", "board": "v0316", "history": [["toles", "10010"], ["antae", "10101"], ["pieta", "00111"]], "depth": 3, "fit_valid": 4, "fit_pool": 3, "source": "wide"}
+{"id": "nv0317", "board": "v0317", "history": [["piano", "01002"]], "depth": 1, "fit_valid": 12, "fit_pool": 2, "source": "common"}
+{"id": "nv0318", "board": "v0318", "history": [["trade", "00000"], ["slink", "10110"]], "depth": 2, "fit_valid": 18, "fit_pool": 2, "source": "solver"}
+{"id": "nv0319", "board": "v0319", "history": [["share", "02000"]], "depth": 1, "fit_valid": 56, "fit_pool": 21, "source": "solver"}
+{"id": "nv0320", "board": "v0320", "history": [["rumor", "01000"], ["plush", "02200"], ["clunk", "02220"]], "depth": 3, "fit_valid": 2, "fit_pool": 2, "source": "common"}
+{"id": "nv0321", "board": "v0321", "history": [["heart", "00002"]], "depth": 1, "fit_valid": 90, "fit_pool": 39, "source": "solver"}
+{"id": "nv0322", "board": "v0322", "history": [["blunt", "21100"], ["bugle", "22112"]], "depth": 2, "fit_valid": 1, "fit_pool": 1, "source": "common"}
+{"id": "nv0323", "board": "v0323", "history": [["react", "00000"], ["slimy", "10200"]], "depth": 2, "fit_valid": 17, "fit_pool": 1, "source": "solver"}
+{"id": "nv0324", "board": "v0324", "history": [["later", "10001"]], "depth": 1, "fit_valid": 51, "fit_pool": 19, "source": "solver"}
+{"id": "nv0325", "board": "v0325", "history": [["write", "00000"]], "depth": 1, "fit_valid": 1468, "fit_pool": 296, "source": "common"}
+{"id": "nv0326", "board": "v0326", "history": [["range", "00022"]], "depth": 1, "fit_valid": 20, "fit_pool": 12, "source": "common"}
+{"id": "nv0327", "board": "v0327", "history": [["trace", "01101"]], "depth": 1, "fit_valid": 177, "fit_pool": 28, "source": "solver"}
+{"id": "nv0328", "board": "v0328", "history": [["livid", "00000"]], "depth": 1, "fit_valid": 3559, "fit_pool": 808, "source": "wide"}
+{"id": "nv0329", "board": "v0329", "history": [["fifty", "00002"], ["bunny", "00002"], ["heady", "00202"], ["scaly", "00202"]], "depth": 4, "fit_valid": 3, "fit_pool": 2, "source": "common"}
+{"id": "nv0330", "board": "v0330", "history": [["clear", "00201"], ["there", "20220"]], "depth": 2, "fit_valid": 3, "fit_pool": 1, "source": "solver"}
+{"id": "nv0331", "board": "v0331", "history": [["sinus", "20000"]], "depth": 1, "fit_valid": 342, "fit_pool": 154, "source": "common"}
+{"id": "nv0332", "board": "v0332", "history": [["laser", "00100"], ["thuds", "10201"]], "depth": 2, "fit_valid": 7, "fit_pool": 6, "source": "wide"}
+{"id": "nv0333", "board": "v0333", "history": [["unite", "00002"]], "depth": 1, "fit_valid": 334, "fit_pool": 149, "source": "wide"}
+{"id": "nv0334", "board": "v0334", "history": [["gurge", "20002"], ["glade", "20002"]], "depth": 2, "fit_valid": 6, "fit_pool": 3, "source": "wide"}
+{"id": "nv0335", "board": "v0335", "history": [["title", "00000"]], "depth": 1, "fit_valid": 1646, "fit_pool": 355, "source": "common"}
+{"id": "nv0336", "board": "v0336", "history": [["tipsy", "00100"]], "depth": 1, "fit_valid": 202, "fit_pool": 71, "source": "common"}
+{"id": "nv0337", "board": "v0337", "history": [["heart", "00010"], ["round", "10020"]], "depth": 2, "fit_valid": 12, "fit_pool": 4, "source": "solver"}
+{"id": "nv0338", "board": "v0338", "history": [["kilty", "01100"], ["fuzil", "02011"], ["guile", "22220"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0339", "board": "v0339", "history": [["stare", "20202"], ["slake", "20202"], ["spade", "20202"]], "depth": 3, "fit_valid": 6, "fit_pool": 3, "source": "solver"}
+{"id": "nv0340", "board": "v0340", "history": [["mould", "00000"], ["fezes", "00001"]], "depth": 2, "fit_valid": 192, "fit_pool": 74, "source": "wide"}
+{"id": "nv0341", "board": "v0341", "history": [["march", "00000"]], "depth": 1, "fit_valid": 2125, "fit_pool": 433, "source": "common"}
+{"id": "nv0342", "board": "v0342", "history": [["pitch", "10100"]], "depth": 1, "fit_valid": 88, "fit_pool": 34, "source": "common"}
+{"id": "nv0343", "board": "v0343", "history": [["media", "00010"], ["fifty", "01010"], ["stilt", "22200"]], "depth": 3, "fit_valid": 7, "fit_pool": 3, "source": "common"}
+{"id": "nv0344", "board": "v0344", "history": [["smile", "00001"], ["hated", "00020"]], "depth": 2, "fit_valid": 84, "fit_pool": 25, "source": "common"}
+{"id": "nv0345", "board": "v0345", "history": [["nervy", "11100"], ["wrens", "02210"]], "depth": 2, "fit_valid": 3, "fit_pool": 2, "source": "wide"}
+{"id": "nv0346", "board": "v0346", "history": [["pearl", "00110"], ["carat", "00120"]], "depth": 2, "fit_valid": 20, "fit_pool": 6, "source": "solver"}
+{"id": "nv0347", "board": "v0347", "history": [["stern", "22200"], ["steel", "22200"], ["steak", "22220"]], "depth": 3, "fit_valid": 2, "fit_pool": 1, "source": "common"}
+{"id": "nv0348", "board": "v0348", "history": [["corns", "02001"]], "depth": 1, "fit_valid": 77, "fit_pool": 26, "source": "wide"}
+{"id": "nv0349", "board": "v0349", "history": [["crane", "10100"]], "depth": 1, "fit_valid": 95, "fit_pool": 19, "source": "common"}
+{"id": "nv0350", "board": "v0350", "history": [["twice", "00001"]], "depth": 1, "fit_valid": 1399, "fit_pool": 213, "source": "common"}
+{"id": "nv0351", "board": "v0351", "history": [["least", "11110"]], "depth": 1, "fit_valid": 28, "fit_pool": 3, "source": "solver"}
+{"id": "nv0352", "board": "v0352", "history": [["patly", "01010"]], "depth": 1, "fit_valid": 321, "fit_pool": 97, "source": "wide"}
+{"id": "nv0353", "board": "v0353", "history": [["prate", "00202"], ["clave", "00202"]], "depth": 2, "fit_valid": 18, "fit_pool": 11, "source": "wide"}
+{"id": "nv0354", "board": "v0354", "history": [["train", "11000"]], "depth": 1, "fit_valid": 112, "fit_pool": 42, "source": "solver"}
+{"id": "nv0355", "board": "v0355", "history": [["trade", "10002"], ["suite", "20012"]], "depth": 2, "fit_valid": 7, "fit_pool": 5, "source": "solver"}
+{"id": "nv0356", "board": "v0356", "history": [["stale", "01100"]], "depth": 1, "fit_valid": 158, "fit_pool": 49, "source": "solver"}
+{"id": "nv0357", "board": "v0357", "history": [["train", "00000"], ["close", "02002"], ["elude", "02202"]], "depth": 3, "fit_valid": 6, "fit_pool": 2, "source": "solver"}
+{"id": "nv0358", "board": "v0358", "history": [["trace", "00101"], ["laden", "11110"]], "depth": 2, "fit_valid": 3, "fit_pool": 3, "source": "solver"}
+{"id": "nv0359", "board": "v0359", "history": [["cohos", "00000"]], "depth": 1, "fit_valid": 2295, "fit_pool": 700, "source": "wide"}
+{"id": "nv0360", "board": "v0360", "history": [["stomp", "10000"]], "depth": 1, "fit_valid": 1155, "fit_pool": 78, "source": "common"}
+{"id": "nv0361", "board": "v0361", "history": [["avoid", "00010"], ["piggy", "02200"]], "depth": 2, "fit_valid": 17, "fit_pool": 9, "source": "common"}
+{"id": "nv0362", "board": "v0362", "history": [["liven", "00000"], ["hoard", "11000"], ["shops", "02210"]], "depth": 3, "fit_valid": 4, "fit_pool": 2, "source": "wide"}
+{"id": "nv0363", "board": "v0363", "history": [["minor", "00001"]], "depth": 1, "fit_valid": 844, "fit_pool": 217, "source": "common"}
+{"id": "nv0364", "board": "v0364", "history": [["stale", "20101"]], "depth": 1, "fit_valid": 41, "fit_pool": 10, "source": "solver"}
+{"id": "nv0365", "board": "v0365", "history": [["clack", "01100"], ["metal", "01012"]], "depth": 2, "fit_valid": 13, "fit_pool": 9, "source": "common"}
+{"id": "nv0366", "board": "v0366", "history": [["align", "01002"]], "depth": 1, "fit_valid": 12, "fit_pool": 6, "source": "common"}
+{"id": "nv0367", "board": "v0367", "history": [["spare", "20200"]], "depth": 1, "fit_valid": 89, "fit_pool": 30, "source": "wide"}
+{"id": "nv0368", "board": "v0368", "history": [["glide", "00002"], ["snake", "20002"]], "depth": 2, "fit_valid": 23, "fit_pool": 9, "source": "common"}
+{"id": "nv0369", "board": "v0369", "history": [["bison", "02000"], ["title", "12000"], ["girth", "12011"]], "depth": 3, "fit_valid": 5, "fit_pool": 2, "source": "common"}
+{"id": "nv0370", "board": "v0370", "history": [["slate", "20010"], ["snout", "20011"], ["stuck", "22200"], ["study", "22200"]], "depth": 4, "fit_valid": 4, "fit_pool": 2, "source": "solver"}
+{"id": "nv0371", "board": "v0371", "history": [["dopey", "02000"], ["focus", "02110"], ["cough", "12202"]], "depth": 3, "fit_valid": 3, "fit_pool": 2, "source": "common"}
+{"id": "nv0372", "board": "v0372", "history": [["train", "01000"], ["curse", "02200"]], "depth": 2, "fit_valid": 14, "fit_pool": 6, "source": "solver"}
+{"id": "nv0373", "board": "v0373", "history": [["clear", "00102"]], "depth": 1, "fit_valid": 188, "fit_pool": 64, "source": "solver"}
+{"id": "nv0374", "board": "v0374", "history": [["genre", "02100"], ["lemon", "02002"], ["pecan", "02022"]], "depth": 3, "fit_valid": 3, "fit_pool": 1, "source": "common"}
+{"id": "nv0375", "board": "v0375", "history": [["least", "00000"], ["round", "02200"], ["couch", "02222"]], "depth": 3, "fit_valid": 3, "fit_pool": 2, "source": "solver"}
+{"id": "nv0376", "board": "v0376", "history": [["spall", "20200"], ["swash", "20200"]], "depth": 2, "fit_valid": 40, "fit_pool": 26, "source": "wide"}
+{"id": "nv0377", "board": "v0377", "history": [["least", "00012"]], "depth": 1, "fit_valid": 30, "fit_pool": 21, "source": "solver"}
+{"id": "nv0378", "board": "v0378", "history": [["until", "00110"]], "depth": 1, "fit_valid": 212, "fit_pool": 66, "source": "common"}
+{"id": "nv0379", "board": "v0379", "history": [["nares", "01110"]], "depth": 1, "fit_valid": 113, "fit_pool": 57, "source": "wide"}
+{"id": "nv0380", "board": "v0380", "history": [["expos", "10000"]], "depth": 1, "fit_valid": 1382, "fit_pool": 424, "source": "wide"}
+{"id": "nv0381", "board": "v0381", "history": [["clear", "00101"], ["terse", "00102"]], "depth": 2, "fit_valid": 41, "fit_pool": 25, "source": "solver"}
+{"id": "nv0382", "board": "v0382", "history": [["tenet", "20002"]], "depth": 1, "fit_valid": 13, "fit_pool": 9, "source": "common"}
+{"id": "nv0383", "board": "v0383", "history": [["chart", "00110"]], "depth": 1, "fit_valid": 465, "fit_pool": 89, "source": "solver"}
+{"id": "nv0384", "board": "v0384", "history": [["scute", "20020"], ["sooth", "22020"]], "depth": 2, "fit_valid": 4, "fit_pool": 1, "source": "wide"}
+{"id": "nv0385", "board": "v0385", "history": [["crane", "02002"], ["pride", "22002"]], "depth": 2, "fit_valid": 5, "fit_pool": 3, "source": "solver"}
+{"id": "nv0386", "board": "v0386", "history": [["aptly", "01010"], ["sleep", "22002"]], "depth": 2, "fit_valid": 3, "fit_pool": 2, "source": "common"}
+{"id": "nv0387", "board": "v0387", "history": [["simps", "10000"], ["torsk", "00010"], ["unsay", "00210"], ["eased", "22220"]], "depth": 4, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0388", "board": "v0388", "history": [["kains", "00000"], ["pulpy", "00202"], ["dolly", "02222"]], "depth": 3, "fit_valid": 7, "fit_pool": 4, "source": "wide"}
+{"id": "nv0389", "board": "v0389", "history": [["ninja", "00001"], ["sofar", "01010"], ["galop", "01010"], ["adobe", "20202"], ["azote", "20202"]], "depth": 5, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0390", "board": "v0390", "history": [["spare", "10000"]], "depth": 1, "fit_valid": 595, "fit_pool": 43, "source": "solver"}
+{"id": "nv0391", "board": "v0391", "history": [["shunt", "00000"], ["arrow", "01010"], ["rodeo", "12020"], ["lover", "02022"]], "depth": 4, "fit_valid": 9, "fit_pool": 5, "source": "common"}
+{"id": "nv0392", "board": "v0392", "history": [["share", "20010"]], "depth": 1, "fit_valid": 32, "fit_pool": 8, "source": "solver"}
+{"id": "nv0393", "board": "v0393", "history": [["kaury", "01000"], ["aspis", "11000"]], "depth": 2, "fit_valid": 91, "fit_pool": 44, "source": "wide"}
+{"id": "nv0394", "board": "v0394", "history": [["slyly", "02000"], ["fluke", "02002"]], "depth": 2, "fit_valid": 43, "fit_pool": 22, "source": "common"}
+{"id": "nv0395", "board": "v0395", "history": [["trade", "00201"], ["beach", "02200"]], "depth": 2, "fit_valid": 28, "fit_pool": 2, "source": "solver"}
+{"id": "nv0396", "board": "v0396", "history": [["zebus", "01010"]], "depth": 1, "fit_valid": 192, "fit_pool": 55, "source": "wide"}
+{"id": "nv0397", "board": "v0397", "history": [["logic", "00010"]], "depth": 1, "fit_valid": 870, "fit_pool": 180, "source": "common"}
+{"id": "nv0398", "board": "v0398", "history": [["cotta", "00000"], ["slump", "01100"], ["unled", "10220"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0399", "board": "v0399", "history": [["jorum", "01000"], ["stoai", "20200"], ["snowy", "20200"], ["scops", "20200"]], "depth": 4, "fit_valid": 4, "fit_pool": 2, "source": "wide"}
+{"id": "nv0400", "board": "v0400", "history": [["rifle", "00001"], ["cozes", "00020"], ["juked", "00022"]], "depth": 3, "fit_valid": 60, "fit_pool": 5, "source": "wide"}
+{"id": "nv0401", "board": "v0401", "history": [["mends", "10000"]], "depth": 1, "fit_valid": 208, "fit_pool": 64, "source": "wide"}
+{"id": "nv0402", "board": "v0402", "history": [["kotow", "01000"], ["mango", "00001"], ["oyers", "10001"]], "depth": 3, "fit_valid": 7, "fit_pool": 4, "source": "wide"}
+{"id": "nv0403", "board": "v0403", "history": [["least", "00202"]], "depth": 1, "fit_valid": 31, "fit_pool": 13, "source": "solver"}
+{"id": "nv0404", "board": "v0404", "history": [["photo", "00100"], ["loser", "01000"], ["idiom", "00020"], ["wagon", "01021"]], "depth": 4, "fit_valid": 1, "fit_pool": 1, "source": "common"}
+{"id": "nv0405", "board": "v0405", "history": [["mucin", "00011"], ["pints", "01101"], ["sling", "20220"], ["swine", "20220"], ["skink", "20220"]], "depth": 5, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0406", "board": "v0406", "history": [["later", "01012"]], "depth": 1, "fit_valid": 18, "fit_pool": 5, "source": "solver"}
+{"id": "nv0407", "board": "v0407", "history": [["trace", "10100"]], "depth": 1, "fit_valid": 189, "fit_pool": 44, "source": "solver"}
+{"id": "nv0408", "board": "v0408", "history": [["crane", "00020"], ["slung", "22022"]], "depth": 2, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0409", "board": "v0409", "history": [["stale", "20110"], ["salad", "22200"]], "depth": 2, "fit_valid": 6, "fit_pool": 1, "source": "solver"}
+{"id": "nv0410", "board": "v0410", "history": [["yacht", "01000"]], "depth": 1, "fit_valid": 1014, "fit_pool": 223, "source": "common"}
+{"id": "nv0411", "board": "v0411", "history": [["hertz", "00010"], ["midst", "01022"]], "depth": 2, "fit_valid": 6, "fit_pool": 3, "source": "common"}
+{"id": "nv0412", "board": "v0412", "history": [["cater", "10000"], ["slick", "20010"], ["scoff", "22200"]], "depth": 3, "fit_valid": 3, "fit_pool": 1, "source": "solver"}
+{"id": "nv0413", "board": "v0413", "history": [["haded", "00010"], ["being", "02100"]], "depth": 2, "fit_valid": 39, "fit_pool": 5, "source": "wide"}
+{"id": "nv0414", "board": "v0414", "history": [["untie", "10000"], ["aural", "02000"]], "depth": 2, "fit_valid": 116, "fit_pool": 29, "source": "common"}
+{"id": "nv0415", "board": "v0415", "history": [["moral", "22000"], ["monde", "22000"]], "depth": 2, "fit_valid": 21, "fit_pool": 8, "source": "wide"}
+{"id": "nv0416", "board": "v0416", "history": [["ephod", "10100"], ["chyme", "11001"]], "depth": 2, "fit_valid": 22, "fit_pool": 9, "source": "wide"}
+{"id": "nv0417", "board": "v0417", "history": [["cater", "01000"]], "depth": 1, "fit_valid": 543, "fit_pool": 89, "source": "solver"}
+{"id": "nv0418", "board": "v0418", "history": [["dowry", "01010"], ["gross", "12100"]], "depth": 2, "fit_valid": 9, "fit_pool": 1, "source": "common"}
+{"id": "nv0419", "board": "v0419", "history": [["caste", "00100"]], "depth": 1, "fit_valid": 749, "fit_pool": 85, "source": "wide"}
+{"id": "nv0420", "board": "v0420", "history": [["shady", "21000"]], "depth": 1, "fit_valid": 21, "fit_pool": 8, "source": "common"}
+{"id": "nv0421", "board": "v0421", "history": [["sound", "02000"], ["comae", "02001"]], "depth": 2, "fit_valid": 46, "fit_pool": 19, "source": "wide"}
+{"id": "nv0422", "board": "v0422", "history": [["freak", "01110"]], "depth": 1, "fit_valid": 260, "fit_pool": 52, "source": "common"}
+{"id": "nv0423", "board": "v0423", "history": [["gland", "00100"], ["friar", "00010"], ["haste", "02002"]], "depth": 3, "fit_valid": 5, "fit_pool": 3, "source": "common"}
+{"id": "nv0424", "board": "v0424", "history": [["pygmy", "00100"], ["rouge", "10110"]], "depth": 2, "fit_valid": 7, "fit_pool": 2, "source": "common"}
+{"id": "nv0425", "board": "v0425", "history": [["broos", "00000"], ["ended", "01100"]], "depth": 2, "fit_valid": 21, "fit_pool": 7, "source": "wide"}
+{"id": "nv0426", "board": "v0426", "history": [["react", "00110"]], "depth": 1, "fit_valid": 140, "fit_pool": 20, "source": "solver"}
+{"id": "nv0427", "board": "v0427", "history": [["pearl", "00011"], ["curly", "02222"], ["burly", "02222"]], "depth": 3, "fit_valid": 2, "fit_pool": 1, "source": "solver"}
+{"id": "nv0428", "board": "v0428", "history": [["least", "00000"], ["round", "20120"]], "depth": 2, "fit_valid": 2, "fit_pool": 1, "source": "solver"}
+{"id": "nv0429", "board": "v0429", "history": [["trace", "00100"]], "depth": 1, "fit_valid": 751, "fit_pool": 99, "source": "solver"}
+{"id": "nv0430", "board": "v0430", "history": [["share", "00100"], ["mulla", "10001"]], "depth": 2, "fit_valid": 34, "fit_pool": 5, "source": "wide"}
+{"id": "nv0431", "board": "v0431", "history": [["chart", "00000"], ["sidle", "00010"]], "depth": 2, "fit_valid": 47, "fit_pool": 17, "source": "solver"}
+{"id": "nv0432", "board": "v0432", "history": [["mulch", "00000"], ["sneak", "01000"], ["grown", "10001"]], "depth": 3, "fit_valid": 6, "fit_pool": 2, "source": "common"}
+{"id": "nv0433", "board": "v0433", "history": [["slate", "01012"], ["lithe", "12202"]], "depth": 2, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0434", "board": "v0434", "history": [["barmy", "01000"]], "depth": 1, "fit_valid": 920, "fit_pool": 221, "source": "wide"}
+{"id": "nv0435", "board": "v0435", "history": [["amens", "00100"], ["helix", "11000"], ["oohed", "10110"], ["epoch", "10211"], ["choke", "22202"]], "depth": 5, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0436", "board": "v0436", "history": [["stale", "22020"], ["stilt", "22220"]], "depth": 2, "fit_valid": 1, "fit_pool": 1, "source": "common"}
+{"id": "nv0437", "board": "v0437", "history": [["funny", "02000"]], "depth": 1, "fit_valid": 464, "fit_pool": 79, "source": "common"}
+{"id": "nv0438", "board": "v0438", "history": [["lilac", "10010"], ["stalk", "01120"]], "depth": 2, "fit_valid": 9, "fit_pool": 5, "source": "common"}
+{"id": "nv0439", "board": "v0439", "history": [["crook", "00001"]], "depth": 1, "fit_valid": 340, "fit_pool": 41, "source": "common"}
+{"id": "nv0440", "board": "v0440", "history": [["press", "01000"], ["twirl", "00110"], ["rabbi", "10001"]], "depth": 3, "fit_valid": 13, "fit_pool": 5, "source": "common"}
+{"id": "nv0441", "board": "v0441", "history": [["verve", "02000"], ["tenth", "02001"], ["hello", "22000"]], "depth": 3, "fit_valid": 9, "fit_pool": 1, "source": "common"}
+{"id": "nv0442", "board": "v0442", "history": [["stale", "00020"], ["droll", "00121"]], "depth": 2, "fit_valid": 12, "fit_pool": 5, "source": "solver"}
+{"id": "nv0443", "board": "v0443", "history": [["trace", "01000"], ["round", "10100"], ["shrub", "01210"]], "depth": 3, "fit_valid": 2, "fit_pool": 1, "source": "solver"}
+{"id": "nv0444", "board": "v0444", "history": [["shove", "10000"], ["midst", "22010"]], "depth": 2, "fit_valid": 11, "fit_pool": 1, "source": "common"}
+{"id": "nv0445", "board": "v0445", "history": [["cater", "01010"], ["slake", "00201"], ["beady", "02222"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0446", "board": "v0446", "history": [["rucks", "00020"]], "depth": 1, "fit_valid": 44, "fit_pool": 14, "source": "wide"}
+{"id": "nv0447", "board": "v0447", "history": [["peeve", "10000"]], "depth": 1, "fit_valid": 416, "fit_pool": 92, "source": "wide"}
+{"id": "nv0448", "board": "v0448", "history": [["chunk", "00000"]], "depth": 1, "fit_valid": 3556, "fit_pool": 758, "source": "common"}
+{"id": "nv0449", "board": "v0449", "history": [["esses", "00000"], ["donut", "00112"], ["unfit", "11002"]], "depth": 3, "fit_valid": 10, "fit_pool": 8, "source": "wide"}
+{"id": "nv0450", "board": "v0450", "history": [["nasal", "11000"]], "depth": 1, "fit_valid": 141, "fit_pool": 42, "source": "common"}
+{"id": "nv0451", "board": "v0451", "history": [["joint", "00200"], ["ivies", "00201"], ["spicy", "20202"], ["shily", "20212"]], "depth": 4, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0452", "board": "v0452", "history": [["rapid", "01011"]], "depth": 1, "fit_valid": 26, "fit_pool": 4, "source": "common"}
+{"id": "nv0453", "board": "v0453", "history": [["least", "10201"]], "depth": 1, "fit_valid": 3, "fit_pool": 2, "source": "solver"}
+{"id": "nv0454", "board": "v0454", "history": [["pearl", "02201"], ["lease", "22200"]], "depth": 2, "fit_valid": 6, "fit_pool": 2, "source": "solver"}
+{"id": "nv0455", "board": "v0455", "history": [["heart", "00000"]], "depth": 1, "fit_valid": 1078, "fit_pool": 230, "source": "solver"}
+{"id": "nv0456", "board": "v0456", "history": [["audio", "00000"], ["hyper", "00011"]], "depth": 2, "fit_valid": 77, "fit_pool": 15, "source": "common"}
+{"id": "nv0457", "board": "v0457", "history": [["lowes", "10021"]], "depth": 1, "fit_valid": 17, "fit_pool": 6, "source": "wide"}
+{"id": "nv0458", "board": "v0458", "history": [["whoop", "00001"]], "depth": 1, "fit_valid": 720, "fit_pool": 162, "source": "common"}
+{"id": "nv0459", "board": "v0459", "history": [["alias", "00000"]], "depth": 1, "fit_valid": 1204, "fit_pool": 401, "source": "wide"}
+{"id": "nv0460", "board": "v0460", "history": [["vigor", "00002"], ["tuner", "00022"], ["defer", "00022"]], "depth": 3, "fit_valid": 53, "fit_pool": 9, "source": "common"}
+{"id": "nv0461", "board": "v0461", "history": [["trade", "10200"]], "depth": 1, "fit_valid": 73, "fit_pool": 19, "source": "solver"}
+{"id": "nv0462", "board": "v0462", "history": [["cobra", "00000"], ["sniff", "20200"], ["smile", "20220"]], "depth": 3, "fit_valid": 9, "fit_pool": 4, "source": "common"}
+{"id": "nv0463", "board": "v0463", "history": [["swale", "20001"], ["seems", "22100"], ["sever", "22220"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0464", "board": "v0464", "history": [["cater", "02000"]], "depth": 1, "fit_valid": 421, "fit_pool": 54, "source": "solver"}
+{"id": "nv0465", "board": "v0465", "history": [["hilly", "00000"], ["beaux", "01000"]], "depth": 2, "fit_valid": 416, "fit_pool": 104, "source": "wide"}
+{"id": "nv0466", "board": "v0466", "history": [["react", "01002"]], "depth": 1, "fit_valid": 52, "fit_pool": 23, "source": "solver"}
+{"id": "nv0467", "board": "v0467", "history": [["shook", "00000"], ["fluid", "00010"]], "depth": 2, "fit_valid": 243, "fit_pool": 72, "source": "common"}
+{"id": "nv0468", "board": "v0468", "history": [["zincy", "00000"], ["lamer", "00001"], ["hurts", "01111"]], "depth": 3, "fit_valid": 4, "fit_pool": 2, "source": "wide"}
+{"id": "nv0469", "board": "v0469", "history": [["curls", "00001"], ["skimo", "20001"]], "depth": 2, "fit_valid": 51, "fit_pool": 20, "source": "wide"}
+{"id": "nv0470", "board": "v0470", "history": [["nisei", "00010"], ["calve", "01002"], ["grape", "02202"], ["brake", "02202"]], "depth": 4, "fit_valid": 5, "fit_pool": 2, "source": "wide"}
+{"id": "nv0471", "board": "v0471", "history": [["pleat", "00111"]], "depth": 1, "fit_valid": 139, "fit_pool": 36, "source": "solver"}
+{"id": "nv0472", "board": "v0472", "history": [["trace", "10200"]], "depth": 1, "fit_valid": 63, "fit_pool": 18, "source": "solver"}
+{"id": "nv0473", "board": "v0473", "history": [["angst", "00000"], ["promo", "00000"], ["devil", "11010"], ["edify", "11200"]], "depth": 4, "fit_valid": 1, "fit_pool": 1, "source": "common"}
+{"id": "nv0474", "board": "v0474", "history": [["flame", "00200"]], "depth": 1, "fit_valid": 327, "fit_pool": 89, "source": "common"}
+{"id": "nv0475", "board": "v0475", "history": [["slate", "10000"], ["corps", "00001"]], "depth": 2, "fit_valid": 24, "fit_pool": 7, "source": "solver"}
+{"id": "nv0476", "board": "v0476", "history": [["pleat", "01000"]], "depth": 1, "fit_valid": 346, "fit_pool": 79, "source": "solver"}
+{"id": "nv0477", "board": "v0477", "history": [["fated", "10010"]], "depth": 1, "fit_valid": 27, "fit_pool": 5, "source": "wide"}
+{"id": "nv0478", "board": "v0478", "history": [["stare", "21000"], ["shout", "20002"]], "depth": 2, "fit_valid": 5, "fit_pool": 2, "source": "solver"}
+{"id": "nv0479", "board": "v0479", "history": [["souks", "02000"], ["tonga", "02101"]], "depth": 2, "fit_valid": 9, "fit_pool": 2, "source": "wide"}
+{"id": "nv0480", "board": "v0480", "history": [["pleat", "01100"], ["lever", "11000"]], "depth": 2, "fit_valid": 32, "fit_pool": 11, "source": "solver"}
+{"id": "nv0481", "board": "v0481", "history": [["clear", "00011"], ["drain", "01102"]], "depth": 2, "fit_valid": 3, "fit_pool": 3, "source": "solver"}
+{"id": "nv0482", "board": "v0482", "history": [["clear", "00001"], ["short", "10010"]], "depth": 2, "fit_valid": 64, "fit_pool": 5, "source": "solver"}
+{"id": "nv0483", "board": "v0483", "history": [["loppy", "00000"], ["jefes", "01100"], ["fadge", "21002"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0484", "board": "v0484", "history": [["share", "00212"]], "depth": 1, "fit_valid": 29, "fit_pool": 19, "source": "solver"}
+{"id": "nv0485", "board": "v0485", "history": [["wound", "00120"], ["funny", "02222"], ["sunny", "02222"]], "depth": 3, "fit_valid": 5, "fit_pool": 2, "source": "common"}
+{"id": "nv0486", "board": "v0486", "history": [["pearl", "00001"], ["cling", "02020"]], "depth": 2, "fit_valid": 4, "fit_pool": 4, "source": "solver"}
+{"id": "nv0487", "board": "v0487", "history": [["spare", "20000"]], "depth": 1, "fit_valid": 245, "fit_pool": 80, "source": "solver"}
+{"id": "nv0488", "board": "v0488", "history": [["loots", "00001"], ["saver", "20022"], ["seder", "21022"]], "depth": 3, "fit_valid": 4, "fit_pool": 2, "source": "wide"}
+{"id": "nv0489", "board": "v0489", "history": [["later", "01010"], ["shade", "20111"]], "depth": 2, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0490", "board": "v0490", "history": [["clear", "01001"], ["drill", "01020"], ["burly", "02222"]], "depth": 3, "fit_valid": 2, "fit_pool": 1, "source": "solver"}
+{"id": "nv0491", "board": "v0491", "history": [["toady", "00200"], ["chams", "20200"]], "depth": 2, "fit_valid": 14, "fit_pool": 9, "source": "wide"}
+{"id": "nv0492", "board": "v0492", "history": [["ankle", "00001"]], "depth": 1, "fit_valid": 1094, "fit_pool": 183, "source": "common"}
+{"id": "nv0493", "board": "v0493", "history": [["react", "01101"], ["table", "11001"], ["steak", "22220"]], "depth": 3, "fit_valid": 2, "fit_pool": 1, "source": "solver"}
+{"id": "nv0494", "board": "v0494", "history": [["bawty", "01000"], ["diazo", "00100"], ["agers", "10211"]], "depth": 3, "fit_valid": 4, "fit_pool": 3, "source": "wide"}
+{"id": "nv0495", "board": "v0495", "history": [["chart", "02000"], ["shone", "22001"]], "depth": 2, "fit_valid": 10, "fit_pool": 4, "source": "solver"}
+{"id": "nv0496", "board": "v0496", "history": [["sumac", "00000"], ["toled", "21000"], ["trigo", "21001"]], "depth": 3, "fit_valid": 4, "fit_pool": 3, "source": "wide"}
+{"id": "nv0497", "board": "v0497", "history": [["chart", "00010"], ["diner", "00121"], ["green", "02222"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0498", "board": "v0498", "history": [["crate", "00000"], ["slimy", "01002"], ["golly", "02222"], ["dolly", "02222"]], "depth": 4, "fit_valid": 4, "fit_pool": 3, "source": "solver"}
+{"id": "nv0499", "board": "v0499", "history": [["heels", "00021"], ["skull", "20020"], ["spilt", "20020"], ["sadly", "20120"]], "depth": 4, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0500", "board": "v0500", "history": [["cater", "01010"], ["slake", "02101"]], "depth": 2, "fit_valid": 9, "fit_pool": 3, "source": "solver"}
+{"id": "nv0501", "board": "v0501", "history": [["deked", "00000"], ["micro", "01000"]], "depth": 2, "fit_valid": 260, "fit_pool": 64, "source": "wide"}
+{"id": "nv0502", "board": "v0502", "history": [["pyxis", "00000"], ["knell", "00000"]], "depth": 2, "fit_valid": 292, "fit_pool": 104, "source": "wide"}
+{"id": "nv0503", "board": "v0503", "history": [["river", "00000"], ["staff", "00200"]], "depth": 2, "fit_valid": 58, "fit_pool": 21, "source": "common"}
+{"id": "nv0504", "board": "v0504", "history": [["cleat", "00202"]], "depth": 1, "fit_valid": 26, "fit_pool": 15, "source": "common"}
+{"id": "nv0505", "board": "v0505", "history": [["mongo", "00100"], ["nieve", "10000"], ["plans", "00210"]], "depth": 3, "fit_valid": 5, "fit_pool": 3, "source": "wide"}
+{"id": "nv0506", "board": "v0506", "history": [["valor", "00000"], ["dummy", "00000"], ["scene", "00100"]], "depth": 3, "fit_valid": 12, "fit_pool": 4, "source": "common"}
+{"id": "nv0507", "board": "v0507", "history": [["gawky", "00022"], ["bulky", "02022"]], "depth": 2, "fit_valid": 12, "fit_pool": 4, "source": "common"}
+{"id": "nv0508", "board": "v0508", "history": [["proof", "00000"], ["again", "00200"]], "depth": 2, "fit_valid": 193, "fit_pool": 70, "source": "common"}
+{"id": "nv0509", "board": "v0509", "history": [["heart", "01001"], ["title", "10022"]], "depth": 2, "fit_valid": 3, "fit_pool": 2, "source": "solver"}
+{"id": "nv0510", "board": "v0510", "history": [["trade", "01210"], ["board", "00222"], ["award", "00222"]], "depth": 3, "fit_valid": 5, "fit_pool": 1, "source": "solver"}
+{"id": "nv0511", "board": "v0511", "history": [["trace", "22000"], ["trout", "22012"]], "depth": 2, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0512", "board": "v0512", "history": [["cater", "02010"], ["gable", "02102"]], "depth": 2, "fit_valid": 4, "fit_pool": 1, "source": "solver"}
+{"id": "nv0513", "board": "v0513", "history": [["bingo", "00001"], ["covey", "01010"], ["smoke", "00202"], ["epode", "21202"]], "depth": 4, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0514", "board": "v0514", "history": [["crock", "01020"], ["perch", "02120"]], "depth": 2, "fit_valid": 1, "fit_pool": 1, "source": "common"}
+{"id": "nv0515", "board": "v0515", "history": [["clump", "00000"]], "depth": 1, "fit_valid": 3029, "fit_pool": 651, "source": "common"}
+{"id": "nv0516", "board": "v0516", "history": [["unfix", "10000"], ["gusty", "02000"]], "depth": 2, "fit_valid": 93, "fit_pool": 17, "source": "wide"}
+{"id": "nv0517", "board": "v0517", "history": [["circa", "00001"]], "depth": 1, "fit_valid": 1456, "fit_pool": 319, "source": "common"}
+{"id": "nv0518", "board": "v0518", "history": [["goops", "00000"], ["theme", "20002"], ["titre", "20002"]], "depth": 3, "fit_valid": 5, "fit_pool": 1, "source": "wide"}
+{"id": "nv0519", "board": "v0519", "history": [["train", "21002"]], "depth": 1, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0520", "board": "v0520", "history": [["valve", "00101"], ["field", "00220"]], "depth": 2, "fit_valid": 24, "fit_pool": 7, "source": "common"}
+{"id": "nv0521", "board": "v0521", "history": [["stale", "01000"], ["point", "01001"]], "depth": 2, "fit_valid": 17, "fit_pool": 7, "source": "solver"}
+{"id": "nv0522", "board": "v0522", "history": [["trace", "00102"]], "depth": 1, "fit_valid": 99, "fit_pool": 42, "source": "solver"}
+{"id": "nv0523", "board": "v0523", "history": [["depth", "00100"], ["pulis", "10000"]], "depth": 2, "fit_valid": 10, "fit_pool": 2, "source": "wide"}
+{"id": "nv0524", "board": "v0524", "history": [["filet", "00110"], ["ample", "00112"]], "depth": 2, "fit_valid": 7, "fit_pool": 2, "source": "wide"}
+{"id": "nv0525", "board": "v0525", "history": [["braes", "02000"], ["vrouw", "02000"], ["trick", "02200"], ["iring", "02201"]], "depth": 4, "fit_valid": 4, "fit_pool": 2, "source": "wide"}
+{"id": "nv0526", "board": "v0526", "history": [["quark", "00110"], ["layer", "11012"]], "depth": 2, "fit_valid": 3, "fit_pool": 1, "source": "common"}
+{"id": "nv0527", "board": "v0527", "history": [["rainy", "00000"], ["ledge", "00000"]], "depth": 2, "fit_valid": 264, "fit_pool": 49, "source": "common"}
+{"id": "nv0528", "board": "v0528", "history": [["pygmy", "00000"], ["colds", "00000"], ["quern", "00001"], ["ninth", "10011"]], "depth": 4, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0529", "board": "v0529", "history": [["slate", "10001"]], "depth": 1, "fit_valid": 460, "fit_pool": 14, "source": "common"}
+{"id": "nv0530", "board": "v0530", "history": [["react", "00102"], ["daunt", "01002"]], "depth": 2, "fit_valid": 15, "fit_pool": 5, "source": "solver"}
+{"id": "nv0531", "board": "v0531", "history": [["blush", "00010"]], "depth": 1, "fit_valid": 1815, "fit_pool": 183, "source": "common"}
+{"id": "nv0532", "board": "v0532", "history": [["pearl", "00000"], ["hoist", "02010"]], "depth": 2, "fit_valid": 92, "fit_pool": 6, "source": "solver"}
+{"id": "nv0533", "board": "v0533", "history": [["crate", "00100"], ["salon", "01012"]], "depth": 2, "fit_valid": 7, "fit_pool": 1, "source": "solver"}
+{"id": "nv0534", "board": "v0534", "history": [["clown", "00000"], ["fifty", "00002"]], "depth": 2, "fit_valid": 167, "fit_pool": 61, "source": "common"}
+{"id": "nv0535", "board": "v0535", "history": [["cater", "00100"], ["hoist", "02202"]], "depth": 2, "fit_valid": 2, "fit_pool": 2, "source": "solver"}
+{"id": "nv0536", "board": "v0536", "history": [["spiel", "20200"], ["shift", "20201"], ["stick", "22200"]], "depth": 3, "fit_valid": 3, "fit_pool": 1, "source": "common"}
+{"id": "nv0537", "board": "v0537", "history": [["entry", "00010"], ["primp", "02100"]], "depth": 2, "fit_valid": 18, "fit_pool": 3, "source": "common"}
+{"id": "nv0538", "board": "v0538", "history": [["naled", "11011"]], "depth": 1, "fit_valid": 5, "fit_pool": 1, "source": "wide"}
+{"id": "nv0539", "board": "v0539", "history": [["least", "11000"], ["bleed", "21100"]], "depth": 2, "fit_valid": 7, "fit_pool": 3, "source": "solver"}
+{"id": "nv0540", "board": "v0540", "history": [["cates", "00000"], ["primp", "00200"], ["inion", "01200"]], "depth": 3, "fit_valid": 8, "fit_pool": 5, "source": "wide"}
+{"id": "nv0541", "board": "v0541", "history": [["needy", "00000"], ["throb", "00020"], ["gloom", "11120"]], "depth": 3, "fit_valid": 4, "fit_pool": 1, "source": "common"}
+{"id": "nv0542", "board": "v0542", "history": [["ocean", "11000"]], "depth": 1, "fit_valid": 165, "fit_pool": 41, "source": "common"}
+{"id": "nv0543", "board": "v0543", "history": [["crane", "00001"], ["sleet", "01200"]], "depth": 2, "fit_valid": 11, "fit_pool": 5, "source": "solver"}
+{"id": "nv0544", "board": "v0544", "history": [["serve", "01202"]], "depth": 1, "fit_valid": 5, "fit_pool": 3, "source": "common"}
+{"id": "nv0545", "board": "v0545", "history": [["abyss", "20000"], ["adage", "22000"]], "depth": 2, "fit_valid": 7, "fit_pool": 4, "source": "common"}
+{"id": "nv0546", "board": "v0546", "history": [["spiel", "00200"]], "depth": 1, "fit_valid": 133, "fit_pool": 45, "source": "wide"}
+{"id": "nv0547", "board": "v0547", "history": [["trade", "00002"], ["slice", "10002"], ["moose", "02222"]], "depth": 3, "fit_valid": 2, "fit_pool": 2, "source": "solver"}
+{"id": "nv0548", "board": "v0548", "history": [["train", "21000"]], "depth": 1, "fit_valid": 48, "fit_pool": 12, "source": "solver"}
+{"id": "nv0549", "board": "v0549", "history": [["horns", "01101"], ["frost", "01211"]], "depth": 2, "fit_valid": 5, "fit_pool": 4, "source": "wide"}
+{"id": "nv0550", "board": "v0550", "history": [["grace", "00000"], ["shunt", "00111"], ["unity", "11022"]], "depth": 3, "fit_valid": 2, "fit_pool": 1, "source": "common"}
+{"id": "nv0551", "board": "v0551", "history": [["every", "20100"], ["easel", "22020"]], "depth": 2, "fit_valid": 1, "fit_pool": 1, "source": "common"}
+{"id": "nv0552", "board": "v0552", "history": [["swift", "10000"], ["posse", "00101"], ["usher", "11010"]], "depth": 3, "fit_valid": 15, "fit_pool": 1, "source": "common"}
+{"id": "nv0553", "board": "v0553", "history": [["oared", "10000"], ["stool", "11100"], ["toits", "12201"], ["hoist", "02222"]], "depth": 4, "fit_valid": 3, "fit_pool": 2, "source": "wide"}
+{"id": "nv0554", "board": "v0554", "history": [["slate", "00010"]], "depth": 1, "fit_valid": 189, "fit_pool": 77, "source": "solver"}
+{"id": "nv0555", "board": "v0555", "history": [["react", "01201"]], "depth": 1, "fit_valid": 23, "fit_pool": 10, "source": "solver"}
+{"id": "nv0556", "board": "v0556", "history": [["pearl", "00020"], ["short", "01020"]], "depth": 2, "fit_valid": 2, "fit_pool": 1, "source": "solver"}
+{"id": "nv0557", "board": "v0557", "history": [["trace", "01002"]], "depth": 1, "fit_valid": 79, "fit_pool": 33, "source": "solver"}
+{"id": "nv0558", "board": "v0558", "history": [["swine", "01220"]], "depth": 1, "fit_valid": 2, "fit_pool": 1, "source": "common"}
+{"id": "nv0559", "board": "v0559", "history": [["adage", "00000"], ["strip", "20200"], ["shrub", "20210"]], "depth": 3, "fit_valid": 3, "fit_pool": 1, "source": "common"}
+{"id": "nv0560", "board": "v0560", "history": [["reest", "01010"], ["goxes", "10011"]], "depth": 2, "fit_valid": 3, "fit_pool": 2, "source": "wide"}
+{"id": "nv0561", "board": "v0561", "history": [["mourn", "00110"], ["ruche", "12102"], ["curie", "22202"], ["curve", "22202"]], "depth": 4, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0562", "board": "v0562", "history": [["dried", "00000"], ["gumbo", "01001"], ["clout", "10110"]], "depth": 3, "fit_valid": 4, "fit_pool": 2, "source": "common"}
+{"id": "nv0563", "board": "v0563", "history": [["tower", "00010"], ["veals", "01101"]], "depth": 2, "fit_valid": 23, "fit_pool": 11, "source": "wide"}
+{"id": "nv0564", "board": "v0564", "history": [["found", "00100"], ["quick", "02000"], ["purse", "02101"]], "depth": 3, "fit_valid": 8, "fit_pool": 2, "source": "common"}
+{"id": "nv0565", "board": "v0565", "history": [["vivid", "00000"]], "depth": 1, "fit_valid": 4855, "fit_pool": 1151, "source": "common"}
+{"id": "nv0566", "board": "v0566", "history": [["adult", "10020"], ["villa", "00021"], ["marls", "02220"]], "depth": 3, "fit_valid": 4, "fit_pool": 1, "source": "wide"}
+{"id": "nv0567", "board": "v0567", "history": [["fatly", "01000"], ["arced", "11010"]], "depth": 2, "fit_valid": 44, "fit_pool": 10, "source": "wide"}
+{"id": "nv0568", "board": "v0568", "history": [["snare", "00101"], ["faced", "01010"], ["obeah", "00220"], ["apeak", "00220"], ["ileal", "02220"]], "depth": 5, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0569", "board": "v0569", "history": [["stake", "22000"], ["stony", "22000"]], "depth": 2, "fit_valid": 16, "fit_pool": 8, "source": "common"}
+{"id": "nv0570", "board": "v0570", "history": [["trace", "10100"], ["saint", "01002"]], "depth": 2, "fit_valid": 12, "fit_pool": 7, "source": "solver"}
+{"id": "nv0571", "board": "v0571", "history": [["chair", "02010"]], "depth": 1, "fit_valid": 46, "fit_pool": 12, "source": "common"}
+{"id": "nv0572", "board": "v0572", "history": [["junks", "00001"], ["chose", "00010"]], "depth": 2, "fit_valid": 109, "fit_pool": 42, "source": "wide"}
+{"id": "nv0573", "board": "v0573", "history": [["stale", "22000"]], "depth": 1, "fit_valid": 49, "fit_pool": 25, "source": "solver"}
+{"id": "nv0574", "board": "v0574", "history": [["whews", "00000"]], "depth": 1, "fit_valid": 1811, "fit_pool": 574, "source": "wide"}
+{"id": "nv0575", "board": "v0575", "history": [["stunt", "01000"], ["thief", "20110"]], "depth": 2, "fit_valid": 9, "fit_pool": 1, "source": "common"}
+{"id": "nv0576", "board": "v0576", "history": [["baron", "00020"], ["gloom", "00220"]], "depth": 2, "fit_valid": 14, "fit_pool": 10, "source": "common"}
+{"id": "nv0577", "board": "v0577", "history": [["berth", "01000"], ["palea", "20010"]], "depth": 2, "fit_valid": 11, "fit_pool": 5, "source": "wide"}
+{"id": "nv0578", "board": "v0578", "history": [["pleat", "20000"]], "depth": 1, "fit_valid": 110, "fit_pool": 27, "source": "solver"}
+{"id": "nv0579", "board": "v0579", "history": [["schul", "20000"], ["saved", "21010"], ["sears", "21200"], ["skate", "20222"], ["state", "20222"]], "depth": 5, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0580", "board": "v0580", "history": [["chart", "00000"], ["sidle", "01010"]], "depth": 2, "fit_valid": 20, "fit_pool": 7, "source": "solver"}
+{"id": "nv0581", "board": "v0581", "history": [["heart", "01010"], ["diner", "10011"], ["credo", "22120"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0582", "board": "v0582", "history": [["crate", "00000"], ["slimy", "01100"], ["lingo", "11012"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0583", "board": "v0583", "history": [["allow", "00000"]], "depth": 1, "fit_valid": 2173, "fit_pool": 518, "source": "common"}
+{"id": "nv0584", "board": "v0584", "history": [["porky", "00100"], ["creel", "01021"], ["riled", "20220"]], "depth": 3, "fit_valid": 3, "fit_pool": 1, "source": "wide"}
+{"id": "nv0585", "board": "v0585", "history": [["kitty", "00002"], ["gully", "02002"], ["rummy", "02202"], ["bumpy", "02222"]], "depth": 4, "fit_valid": 3, "fit_pool": 2, "source": "common"}
+{"id": "nv0586", "board": "v0586", "history": [["barer", "01010"], ["plate", "00222"]], "depth": 2, "fit_valid": 6, "fit_pool": 2, "source": "wide"}
+{"id": "nv0587", "board": "v0587", "history": [["yills", "02000"], ["pitch", "12000"], ["wiped", "02220"]], "depth": 3, "fit_valid": 3, "fit_pool": 2, "source": "wide"}
+{"id": "nv0588", "board": "v0588", "history": [["breed", "00000"]], "depth": 1, "fit_valid": 2555, "fit_pool": 547, "source": "common"}
+{"id": "nv0589", "board": "v0589", "history": [["lurch", "10000"], ["bless", "01000"], ["polyp", "01200"], ["talon", "00220"]], "depth": 4, "fit_valid": 1, "fit_pool": 1, "source": "common"}
+{"id": "nv0590", "board": "v0590", "history": [["zoned", "00110"], ["negus", "11001"]], "depth": 2, "fit_valid": 26, "fit_pool": 11, "source": "wide"}
+{"id": "nv0591", "board": "v0591", "history": [["ships", "00100"], ["windy", "01200"]], "depth": 2, "fit_valid": 29, "fit_pool": 6, "source": "wide"}
+{"id": "nv0592", "board": "v0592", "history": [["pearl", "00001"]], "depth": 1, "fit_valid": 436, "fit_pool": 113, "source": "solver"}
+{"id": "nv0593", "board": "v0593", "history": [["stare", "00110"]], "depth": 1, "fit_valid": 189, "fit_pool": 55, "source": "solver"}
+{"id": "nv0594", "board": "v0594", "history": [["heart", "00011"], ["tumor", "21001"], ["truck", "22202"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0595", "board": "v0595", "history": [["baggy", "00000"]], "depth": 1, "fit_valid": 3327, "fit_pool": 765, "source": "common"}
+{"id": "nv0596", "board": "v0596", "history": [["snack", "00100"], ["tarot", "21000"]], "depth": 2, "fit_valid": 11, "fit_pool": 1, "source": "common"}
+{"id": "nv0597", "board": "v0597", "history": [["crane", "10002"], ["scope", "21002"]], "depth": 2, "fit_valid": 2, "fit_pool": 1, "source": "solver"}
+{"id": "nv0598", "board": "v0598", "history": [["crate", "01100"], ["rayon", "11022"]], "depth": 2, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0599", "board": "v0599", "history": [["oiled", "00012"]], "depth": 1, "fit_valid": 22, "fit_pool": 11, "source": "wide"}
+{"id": "nv0600", "board": "v0600", "history": [["crane", "00001"], ["sleet", "00102"], ["debit", "01012"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0601", "board": "v0601", "history": [["alert", "10110"], ["carve", "01102"], ["drake", "02202"]], "depth": 3, "fit_valid": 7, "fit_pool": 4, "source": "solver"}
+{"id": "nv0602", "board": "v0602", "history": [["stale", "20001"], ["sheen", "20122"]], "depth": 2, "fit_valid": 2, "fit_pool": 1, "source": "solver"}
+{"id": "nv0603", "board": "v0603", "history": [["oddly", "00020"]], "depth": 1, "fit_valid": 265, "fit_pool": 61, "source": "common"}
+{"id": "nv0604", "board": "v0604", "history": [["sixth", "00000"], ["amber", "02220"]], "depth": 2, "fit_valid": 2, "fit_pool": 1, "source": "common"}
+{"id": "nv0605", "board": "v0605", "history": [["slate", "00010"], ["count", "00002"], ["drift", "00102"]], "depth": 3, "fit_valid": 7, "fit_pool": 2, "source": "solver"}
+{"id": "nv0606", "board": "v0606", "history": [["train", "00100"]], "depth": 1, "fit_valid": 802, "fit_pool": 126, "source": "solver"}
+{"id": "nv0607", "board": "v0607", "history": [["could", "02010"]], "depth": 1, "fit_valid": 149, "fit_pool": 28, "source": "common"}
+{"id": "nv0608", "board": "v0608", "history": [["slate", "00200"], ["brain", "02201"]], "depth": 2, "fit_valid": 10, "fit_pool": 6, "source": "common"}
+{"id": "nv0609", "board": "v0609", "history": [["wedge", "00000"], ["march", "00100"]], "depth": 2, "fit_valid": 170, "fit_pool": 53, "source": "common"}
+{"id": "nv0610", "board": "v0610", "history": [["neeps", "00010"]], "depth": 1, "fit_valid": 200, "fit_pool": 70, "source": "wide"}
+{"id": "nv0611", "board": "v0611", "history": [["least", "01000"], ["diner", "10011"], ["credo", "22120"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0612", "board": "v0612", "history": [["spare", "10101"], ["asset", "10220"]], "depth": 2, "fit_valid": 5, "fit_pool": 1, "source": "solver"}
+{"id": "nv0613", "board": "v0613", "history": [["shoat", "00001"]], "depth": 1, "fit_valid": 204, "fit_pool": 72, "source": "wide"}
+{"id": "nv0614", "board": "v0614", "history": [["chart", "10001"], ["topic", "20022"]], "depth": 2, "fit_valid": 2, "fit_pool": 1, "source": "solver"}
+{"id": "nv0615", "board": "v0615", "history": [["monks", "00110"], ["inker", "01101"], ["crank", "02222"], ["frank", "02222"]], "depth": 4, "fit_valid": 4, "fit_pool": 2, "source": "wide"}
+{"id": "nv0616", "board": "v0616", "history": [["aster", "00010"], ["neigh", "11000"]], "depth": 2, "fit_valid": 23, "fit_pool": 13, "source": "wide"}
+{"id": "nv0617", "board": "v0617", "history": [["irked", "01000"]], "depth": 1, "fit_valid": 536, "fit_pool": 145, "source": "wide"}
+{"id": "nv0618", "board": "v0618", "history": [["madly", "00010"], ["color", "00100"], ["level", "11000"], ["bless", "02100"]], "depth": 4, "fit_valid": 6, "fit_pool": 3, "source": "common"}
+{"id": "nv0619", "board": "v0619", "history": [["forts", "10000"], ["cliff", "01020"]], "depth": 2, "fit_valid": 2, "fit_pool": 1, "source": "wide"}
+{"id": "nv0620", "board": "v0620", "history": [["train", "00010"], ["slice", "00201"]], "depth": 2, "fit_valid": 6, "fit_pool": 2, "source": "solver"}
+{"id": "nv0621", "board": "v0621", "history": [["fords", "01000"], ["epoxy", "00100"], ["junco", "02002"]], "depth": 3, "fit_valid": 4, "fit_pool": 1, "source": "wide"}
+{"id": "nv0622", "board": "v0622", "history": [["puppy", "00000"]], "depth": 1, "fit_valid": 5050, "fit_pool": 1131, "source": "wide"}
+{"id": "nv0623", "board": "v0623", "history": [["hulks", "00100"]], "depth": 1, "fit_valid": 666, "fit_pool": 257, "source": "wide"}
+{"id": "nv0624", "board": "v0624", "history": [["probe", "01000"], ["swarm", "00110"]], "depth": 2, "fit_valid": 88, "fit_pool": 19, "source": "common"}
+{"id": "nv0625", "board": "v0625", "history": [["drank", "00020"], ["joint", "00220"]], "depth": 2, "fit_valid": 38, "fit_pool": 12, "source": "common"}
+{"id": "nv0626", "board": "v0626", "history": [["soggy", "20000"], ["scrap", "20100"], ["skier", "20022"], ["sneer", "20222"]], "depth": 4, "fit_valid": 3, "fit_pool": 2, "source": "common"}
+{"id": "nv0627", "board": "v0627", "history": [["sieve", "00200"], ["upend", "01200"]], "depth": 2, "fit_valid": 9, "fit_pool": 4, "source": "common"}
+{"id": "nv0628", "board": "v0628", "history": [["verse", "00122"], ["rinse", "10022"], ["arose", "02222"]], "depth": 3, "fit_valid": 2, "fit_pool": 1, "source": "common"}
+{"id": "nv0629", "board": "v0629", "history": [["crane", "00011"]], "depth": 1, "fit_valid": 239, "fit_pool": 49, "source": "solver"}
+{"id": "nv0630", "board": "v0630", "history": [["train", "11200"]], "depth": 1, "fit_valid": 17, "fit_pool": 10, "source": "solver"}
+{"id": "nv0631", "board": "v0631", "history": [["crazy", "01200"], ["aware", "00221"]], "depth": 2, "fit_valid": 18, "fit_pool": 5, "source": "common"}
+{"id": "nv0632", "board": "v0632", "history": [["lyart", "00000"]], "depth": 1, "fit_valid": 1384, "fit_pool": 232, "source": "wide"}
+{"id": "nv0633", "board": "v0633", "history": [["stare", "20000"], ["slink", "22220"]], "depth": 2, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0634", "board": "v0634", "history": [["flied", "00010"], ["mercy", "01110"], ["crone", "21202"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0635", "board": "v0635", "history": [["share", "00100"], ["talon", "11000"]], "depth": 2, "fit_valid": 10, "fit_pool": 3, "source": "solver"}
+{"id": "nv0636", "board": "v0636", "history": [["rioja", "11000"]], "depth": 1, "fit_valid": 212, "fit_pool": 76, "source": "wide"}
+{"id": "nv0637", "board": "v0637", "history": [["trade", "10202"]], "depth": 1, "fit_valid": 19, "fit_pool": 10, "source": "solver"}
+{"id": "nv0638", "board": "v0638", "history": [["mossy", "00000"], ["augur", "00100"], ["gleek", "10100"], ["binge", "01121"]], "depth": 4, "fit_valid": 3, "fit_pool": 3, "source": "wide"}
+{"id": "nv0639", "board": "v0639", "history": [["stood", "22200"], ["storm", "22220"]], "depth": 2, "fit_valid": 3, "fit_pool": 3, "source": "common"}
+{"id": "nv0640", "board": "v0640", "history": [["meson", "00010"], ["croci", "00120"]], "depth": 2, "fit_valid": 8, "fit_pool": 5, "source": "wide"}
+{"id": "nv0641", "board": "v0641", "history": [["forgo", "02001"]], "depth": 1, "fit_valid": 141, "fit_pool": 18, "source": "wide"}
+{"id": "nv0642", "board": "v0642", "history": [["chart", "00220"]], "depth": 1, "fit_valid": 69, "fit_pool": 22, "source": "solver"}
+{"id": "nv0643", "board": "v0643", "history": [["brawl", "01000"], ["inter", "00001"], ["rocky", "10102"]], "depth": 3, "fit_valid": 3, "fit_pool": 2, "source": "common"}
+{"id": "nv0644", "board": "v0644", "history": [["fyces", "00020"]], "depth": 1, "fit_valid": 700, "fit_pool": 163, "source": "wide"}
+{"id": "nv0645", "board": "v0645", "history": [["chart", "00211"]], "depth": 1, "fit_valid": 27, "fit_pool": 8, "source": "solver"}
+{"id": "nv0646", "board": "v0646", "history": [["chimb", "00200"], ["irids", "00201"]], "depth": 2, "fit_valid": 67, "fit_pool": 31, "source": "wide"}
+{"id": "nv0647", "board": "v0647", "history": [["react", "11000"]], "depth": 1, "fit_valid": 375, "fit_pool": 108, "source": "solver"}
+{"id": "nv0648", "board": "v0648", "history": [["later", "00011"]], "depth": 1, "fit_valid": 305, "fit_pool": 87, "source": "solver"}
+{"id": "nv0649", "board": "v0649", "history": [["crate", "00100"]], "depth": 1, "fit_valid": 751, "fit_pool": 99, "source": "solver"}
+{"id": "nv0650", "board": "v0650", "history": [["ridge", "00000"], ["banjo", "00001"], ["lowly", "02002"]], "depth": 3, "fit_valid": 29, "fit_pool": 8, "source": "common"}
+{"id": "nv0651", "board": "v0651", "history": [["later", "10100"], ["flout", "02012"]], "depth": 2, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0652", "board": "v0652", "history": [["soars", "20000"], ["sulci", "20101"], ["smile", "20220"], ["swill", "20222"]], "depth": 4, "fit_valid": 4, "fit_pool": 3, "source": "wide"}
+{"id": "nv0653", "board": "v0653", "history": [["vocal", "00010"]], "depth": 1, "fit_valid": 1407, "fit_pool": 271, "source": "wide"}
+{"id": "nv0654", "board": "v0654", "history": [["spare", "00001"], ["fleet", "10021"]], "depth": 2, "fit_valid": 2, "fit_pool": 2, "source": "solver"}
+{"id": "nv0655", "board": "v0655", "history": [["trace", "10000"], ["hoist", "00212"]], "depth": 2, "fit_valid": 7, "fit_pool": 3, "source": "solver"}
+{"id": "nv0656", "board": "v0656", "history": [["stare", "10102"], ["lapse", "02122"]], "depth": 2, "fit_valid": 3, "fit_pool": 2, "source": "solver"}
+{"id": "nv0657", "board": "v0657", "history": [["trade", "00000"], ["slink", "10000"]], "depth": 2, "fit_valid": 102, "fit_pool": 14, "source": "solver"}
+{"id": "nv0658", "board": "v0658", "history": [["sandy", "20000"], ["shift", "20001"], ["stole", "22200"], ["stock", "22200"], ["storm", "22200"]], "depth": 5, "fit_valid": 7, "fit_pool": 1, "source": "common"}
+{"id": "nv0659", "board": "v0659", "history": [["beech", "00011"], ["itchy", "01110"]], "depth": 2, "fit_valid": 5, "fit_pool": 2, "source": "common"}
+{"id": "nv0660", "board": "v0660", "history": [["later", "01001"], ["acorn", "10020"]], "depth": 2, "fit_valid": 31, "fit_pool": 9, "source": "solver"}
+{"id": "nv0661", "board": "v0661", "history": [["react", "20000"]], "depth": 1, "fit_valid": 50, "fit_pool": 14, "source": "solver"}
+{"id": "nv0662", "board": "v0662", "history": [["train", "01100"], ["laser", "11012"]], "depth": 2, "fit_valid": 3, "fit_pool": 1, "source": "solver"}
+{"id": "nv0663", "board": "v0663", "history": [["dried", "01002"]], "depth": 1, "fit_valid": 17, "fit_pool": 10, "source": "wide"}
+{"id": "nv0664", "board": "v0664", "history": [["trace", "10000"], ["hoist", "01011"]], "depth": 2, "fit_valid": 22, "fit_pool": 6, "source": "solver"}
+{"id": "nv0665", "board": "v0665", "history": [["score", "00000"]], "depth": 1, "fit_valid": 737, "fit_pool": 216, "source": "common"}
+{"id": "nv0666", "board": "v0666", "history": [["urine", "00102"]], "depth": 1, "fit_valid": 63, "fit_pool": 13, "source": "common"}
+{"id": "nv0667", "board": "v0667", "history": [["stale", "10000"], ["corps", "02002"]], "depth": 2, "fit_valid": 78, "fit_pool": 2, "source": "solver"}
+{"id": "nv0668", "board": "v0668", "history": [["crate", "10002"]], "depth": 1, "fit_valid": 35, "fit_pool": 18, "source": "solver"}
+{"id": "nv0669", "board": "v0669", "history": [["round", "00001"], ["daily", "10002"]], "depth": 2, "fit_valid": 6, "fit_pool": 1, "source": "common"}
+{"id": "nv0670", "board": "v0670", "history": [["chart", "00021"], ["metro", "00121"]], "depth": 2, "fit_valid": 3, "fit_pool": 2, "source": "solver"}
+{"id": "nv0671", "board": "v0671", "history": [["silky", "01002"], ["dairy", "00212"]], "depth": 2, "fit_valid": 6, "fit_pool": 3, "source": "common"}
+{"id": "nv0672", "board": "v0672", "history": [["lyric", "00000"]], "depth": 1, "fit_valid": 1848, "fit_pool": 302, "source": "common"}
+{"id": "nv0673", "board": "v0673", "history": [["nerts", "00100"]], "depth": 1, "fit_valid": 299, "fit_pool": 119, "source": "wide"}
+{"id": "nv0674", "board": "v0674", "history": [["slate", "00000"], ["round", "00021"]], "depth": 2, "fit_valid": 2, "fit_pool": 1, "source": "solver"}
+{"id": "nv0675", "board": "v0675", "history": [["crane", "00000"]], "depth": 1, "fit_valid": 1036, "fit_pool": 234, "source": "solver"}
+{"id": "nv0676", "board": "v0676", "history": [["jells", "01100"], ["lader", "11012"], ["blear", "02222"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0677", "board": "v0677", "history": [["crate", "10010"]], "depth": 1, "fit_valid": 44, "fit_pool": 22, "source": "solver"}
+{"id": "nv0678", "board": "v0678", "history": [["crone", "00000"]], "depth": 1, "fit_valid": 1237, "fit_pool": 240, "source": "wide"}
+{"id": "nv0679", "board": "v0679", "history": [["spare", "00022"], ["there", "02022"]], "depth": 2, "fit_valid": 2, "fit_pool": 1, "source": "solver"}
+{"id": "nv0680", "board": "v0680", "history": [["check", "00000"], ["swoon", "00000"], ["ruddy", "02002"], ["fully", "02002"]], "depth": 4, "fit_valid": 20, "fit_pool": 11, "source": "common"}
+{"id": "nv0681", "board": "v0681", "history": [["adore", "00002"], ["scene", "00002"]], "depth": 2, "fit_valid": 51, "fit_pool": 16, "source": "common"}
+{"id": "nv0682", "board": "v0682", "history": [["piggy", "00100"]], "depth": 1, "fit_valid": 284, "fit_pool": 74, "source": "common"}
+{"id": "nv0683", "board": "v0683", "history": [["ochry", "00001"]], "depth": 1, "fit_valid": 158, "fit_pool": 11, "source": "wide"}
+{"id": "nv0684", "board": "v0684", "history": [["skunk", "00000"], ["cover", "00022"], ["water", "01022"]], "depth": 3, "fit_valid": 10, "fit_pool": 1, "source": "common"}
+{"id": "nv0685", "board": "v0685", "history": [["boned", "01010"], ["pesos", "01110"]], "depth": 2, "fit_valid": 18, "fit_pool": 14, "source": "wide"}
+{"id": "nv0686", "board": "v0686", "history": [["stage", "00100"]], "depth": 1, "fit_valid": 610, "fit_pool": 140, "source": "common"}
+{"id": "nv0687", "board": "v0687", "history": [["grids", "00000"]], "depth": 1, "fit_valid": 1234, "fit_pool": 395, "source": "wide"}
+{"id": "nv0688", "board": "v0688", "history": [["crane", "00002"], ["slide", "00102"], ["imbue", "10002"]], "depth": 3, "fit_valid": 12, "fit_pool": 1, "source": "solver"}
+{"id": "nv0689", "board": "v0689", "history": [["manor", "00001"], ["rived", "10022"], ["freed", "02222"]], "depth": 3, "fit_valid": 6, "fit_pool": 3, "source": "wide"}
+{"id": "nv0690", "board": "v0690", "history": [["staid", "00000"], ["lobby", "10000"], ["plump", "22200"]], "depth": 3, "fit_valid": 2, "fit_pool": 2, "source": "common"}
+{"id": "nv0691", "board": "v0691", "history": [["feign", "00211"], ["glint", "10220"]], "depth": 2, "fit_valid": 23, "fit_pool": 6, "source": "common"}
+{"id": "nv0692", "board": "v0692", "history": [["preen", "00000"], ["alibi", "10200"], ["faith", "02210"]], "depth": 3, "fit_valid": 3, "fit_pool": 1, "source": "common"}
+{"id": "nv0693", "board": "v0693", "history": [["swipe", "00100"], ["night", "02100"], ["giddy", "22000"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "common"}
+{"id": "nv0694", "board": "v0694", "history": [["slate", "22000"], ["slunk", "22020"]], "depth": 2, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0695", "board": "v0695", "history": [["shush", "00100"], ["outer", "02100"]], "depth": 2, "fit_valid": 24, "fit_pool": 9, "source": "common"}
+{"id": "nv0696", "board": "v0696", "history": [["trace", "10001"], ["spelt", "01101"]], "depth": 2, "fit_valid": 7, "fit_pool": 4, "source": "solver"}
+{"id": "nv0697", "board": "v0697", "history": [["bonks", "00000"], ["hider", "00010"], ["quell", "00210"], ["elegy", "02210"]], "depth": 4, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0698", "board": "v0698", "history": [["clear", "00000"], ["snout", "20002"]], "depth": 2, "fit_valid": 4, "fit_pool": 3, "source": "solver"}
+{"id": "nv0699", "board": "v0699", "history": [["stain", "01001"], ["notch", "10100"]], "depth": 2, "fit_valid": 27, "fit_pool": 10, "source": "common"}
+{"id": "nv0700", "board": "v0700", "history": [["dryly", "00000"], ["stock", "00100"]], "depth": 2, "fit_valid": 122, "fit_pool": 26, "source": "common"}
+{"id": "nv0701", "board": "v0701", "history": [["trace", "02000"]], "depth": 1, "fit_valid": 122, "fit_pool": 48, "source": "solver"}
+{"id": "nv0702", "board": "v0702", "history": [["quilt", "02000"], ["cusso", "02000"]], "depth": 2, "fit_valid": 118, "fit_pool": 35, "source": "wide"}
+{"id": "nv0703", "board": "v0703", "history": [["opine", "10000"], ["stool", "00210"], ["goofy", "02200"], ["coomb", "12210"]], "depth": 4, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0704", "board": "v0704", "history": [["murky", "00100"], ["growl", "12010"]], "depth": 2, "fit_valid": 2, "fit_pool": 1, "source": "common"}
+{"id": "nv0705", "board": "v0705", "history": [["bland", "00201"]], "depth": 1, "fit_valid": 55, "fit_pool": 17, "source": "wide"}
+{"id": "nv0706", "board": "v0706", "history": [["raven", "10002"], ["shorn", "02222"]], "depth": 2, "fit_valid": 1, "fit_pool": 1, "source": "common"}
+{"id": "nv0707", "board": "v0707", "history": [["humid", "10000"], ["share", "22001"], ["sheep", "22200"]], "depth": 3, "fit_valid": 6, "fit_pool": 2, "source": "common"}
+{"id": "nv0708", "board": "v0708", "history": [["appel", "00000"]], "depth": 1, "fit_valid": 1523, "fit_pool": 391, "source": "wide"}
+{"id": "nv0709", "board": "v0709", "history": [["drunk", "10000"], ["video", "00101"]], "depth": 2, "fit_valid": 42, "fit_pool": 10, "source": "common"}
+{"id": "nv0710", "board": "v0710", "history": [["react", "00000"], ["slimy", "20102"]], "depth": 2, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0711", "board": "v0711", "history": [["react", "00000"]], "depth": 1, "fit_valid": 1017, "fit_pool": 213, "source": "solver"}
+{"id": "nv0712", "board": "v0712", "history": [["react", "01200"], ["slake", "20202"], ["shade", "22202"]], "depth": 3, "fit_valid": 3, "fit_pool": 3, "source": "solver"}
+{"id": "nv0713", "board": "v0713", "history": [["serum", "10010"], ["lousy", "00112"], ["dusty", "02202"], ["gushy", "02222"], ["pushy", "02222"]], "depth": 5, "fit_valid": 2, "fit_pool": 1, "source": "common"}
+{"id": "nv0714", "board": "v0714", "history": [["vegan", "00012"], ["bacon", "21002"]], "depth": 2, "fit_valid": 4, "fit_pool": 2, "source": "common"}
+{"id": "nv0715", "board": "v0715", "history": [["stale", "00020"]], "depth": 1, "fit_valid": 77, "fit_pool": 35, "source": "solver"}
+{"id": "nv0716", "board": "v0716", "history": [["noble", "00001"], ["famed", "01010"]], "depth": 2, "fit_valid": 108, "fit_pool": 28, "source": "common"}
+{"id": "nv0717", "board": "v0717", "history": [["gogos", "00001"], ["missy", "00100"], ["swept", "20001"]], "depth": 3, "fit_valid": 15, "fit_pool": 10, "source": "wide"}
+{"id": "nv0718", "board": "v0718", "history": [["slice", "00200"], ["whiff", "00200"]], "depth": 2, "fit_valid": 87, "fit_pool": 27, "source": "common"}
+{"id": "nv0719", "board": "v0719", "history": [["torts", "00000"], ["haiku", "21000"]], "depth": 2, "fit_valid": 8, "fit_pool": 4, "source": "wide"}
+{"id": "nv0720", "board": "v0720", "history": [["limbo", "00000"]], "depth": 1, "fit_valid": 2225, "fit_pool": 515, "source": "common"}
+{"id": "nv0721", "board": "v0721", "history": [["dolly", "11000"]], "depth": 1, "fit_valid": 94, "fit_pool": 30, "source": "common"}
+{"id": "nv0722", "board": "v0722", "history": [["obole", "01020"], ["brill", "20220"], ["built", "22220"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0723", "board": "v0723", "history": [["alert", "10120"]], "depth": 1, "fit_valid": 34, "fit_pool": 11, "source": "solver"}
+{"id": "nv0724", "board": "v0724", "history": [["occur", "00001"], ["spree", "01121"]], "depth": 2, "fit_valid": 5, "fit_pool": 2, "source": "common"}
+{"id": "nv0725", "board": "v0725", "history": [["trade", "00000"]], "depth": 1, "fit_valid": 1088, "fit_pool": 239, "source": "solver"}
+{"id": "nv0726", "board": "v0726", "history": [["spare", "10000"], ["moist", "00220"]], "depth": 2, "fit_valid": 5, "fit_pool": 2, "source": "solver"}
+{"id": "nv0727", "board": "v0727", "history": [["spare", "00020"]], "depth": 1, "fit_valid": 63, "fit_pool": 21, "source": "solver"}
+{"id": "nv0728", "board": "v0728", "history": [["pearl", "01101"]], "depth": 1, "fit_valid": 113, "fit_pool": 31, "source": "solver"}
+{"id": "nv0729", "board": "v0729", "history": [["lithe", "10001"]], "depth": 1, "fit_valid": 305, "fit_pool": 67, "source": "common"}
+{"id": "nv0730", "board": "v0730", "history": [["yolks", "01000"], ["biome", "01100"]], "depth": 2, "fit_valid": 38, "fit_pool": 11, "source": "wide"}
+{"id": "nv0731", "board": "v0731", "history": [["chart", "00100"], ["laden", "01001"]], "depth": 2, "fit_valid": 42, "fit_pool": 4, "source": "solver"}
+{"id": "nv0732", "board": "v0732", "history": [["trace", "01001"], ["risen", "11010"]], "depth": 2, "fit_valid": 6, "fit_pool": 2, "source": "solver"}
+{"id": "nv0733", "board": "v0733", "history": [["visit", "00100"], ["blush", "00120"]], "depth": 2, "fit_valid": 9, "fit_pool": 4, "source": "common"}
+{"id": "nv0734", "board": "v0734", "history": [["stole", "01001"]], "depth": 1, "fit_valid": 246, "fit_pool": 90, "source": "common"}
+{"id": "nv0735", "board": "v0735", "history": [["adoze", "00100"], ["vouch", "01100"], ["sumos", "02220"]], "depth": 3, "fit_valid": 2, "fit_pool": 2, "source": "wide"}
+{"id": "nv0736", "board": "v0736", "history": [["react", "00202"], ["slant", "00222"]], "depth": 2, "fit_valid": 3, "fit_pool": 1, "source": "solver"}
+{"id": "nv0737", "board": "v0737", "history": [["poser", "20000"], ["plain", "22001"]], "depth": 2, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0738", "board": "v0738", "history": [["above", "11000"]], "depth": 1, "fit_valid": 183, "fit_pool": 31, "source": "common"}
+{"id": "nv0739", "board": "v0739", "history": [["trait", "01200"], ["pearl", "02220"], ["weary", "02220"]], "depth": 3, "fit_valid": 11, "fit_pool": 2, "source": "common"}
+{"id": "nv0740", "board": "v0740", "history": [["erase", "00210"]], "depth": 1, "fit_valid": 210, "fit_pool": 35, "source": "common"}
+{"id": "nv0741", "board": "v0741", "history": [["crate", "00002"], ["snide", "20002"], ["spoke", "20202"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0742", "board": "v0742", "history": [["scout", "00100"]], "depth": 1, "fit_valid": 560, "fit_pool": 161, "source": "common"}
+{"id": "nv0743", "board": "v0743", "history": [["learn", "00201"], ["viand", "00220"]], "depth": 2, "fit_valid": 31, "fit_pool": 7, "source": "wide"}
+{"id": "nv0744", "board": "v0744", "history": [["sweat", "20000"], ["shirk", "20200"], ["spill", "20210"], ["sling", "22200"]], "depth": 4, "fit_valid": 2, "fit_pool": 1, "source": "common"}
+{"id": "nv0745", "board": "v0745", "history": [["stare", "00201"]], "depth": 1, "fit_valid": 23, "fit_pool": 7, "source": "solver"}
+{"id": "nv0746", "board": "v0746", "history": [["fraud", "00000"]], "depth": 1, "fit_valid": 1934, "fit_pool": 405, "source": "wide"}
+{"id": "nv0747", "board": "v0747", "history": [["jalop", "02100"], ["hazel", "02011"], ["early", "12010"]], "depth": 3, "fit_valid": 3, "fit_pool": 1, "source": "wide"}
+{"id": "nv0748", "board": "v0748", "history": [["alert", "00000"]], "depth": 1, "fit_valid": 859, "fit_pool": 175, "source": "solver"}
+{"id": "nv0749", "board": "v0749", "history": [["trade", "01202"], ["scare", "00222"], ["blare", "02222"], ["flare", "02222"]], "depth": 4, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0750", "board": "v0750", "history": [["stare", "20001"]], "depth": 1, "fit_valid": 114, "fit_pool": 18, "source": "solver"}
+{"id": "nv0751", "board": "v0751", "history": [["plica", "12000"], ["blype", "02010"], ["flump", "02202"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0752", "board": "v0752", "history": [["slate", "00200"], ["drain", "01200"]], "depth": 2, "fit_valid": 9, "fit_pool": 5, "source": "solver"}
+{"id": "nv0753", "board": "v0753", "history": [["spite", "00002"], ["bulge", "10002"]], "depth": 2, "fit_valid": 9, "fit_pool": 3, "source": "common"}
+{"id": "nv0754", "board": "v0754", "history": [["ratio", "00020"]], "depth": 1, "fit_valid": 123, "fit_pool": 24, "source": "common"}
+{"id": "nv0755", "board": "v0755", "history": [["sabir", "00010"]], "depth": 1, "fit_valid": 452, "fit_pool": 159, "source": "wide"}
+{"id": "nv0756", "board": "v0756", "history": [["trace", "10201"], ["least", "11202"]], "depth": 2, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0757", "board": "v0757", "history": [["speak", "20000"], ["sloth", "22000"], ["slugs", "22000"], ["slily", "22202"]], "depth": 4, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0758", "board": "v0758", "history": [["balmy", "01100"]], "depth": 1, "fit_valid": 375, "fit_pool": 125, "source": "common"}
+{"id": "nv0759", "board": "v0759", "history": [["clear", "01200"]], "depth": 1, "fit_valid": 50, "fit_pool": 16, "source": "solver"}
+{"id": "nv0760", "board": "v0760", "history": [["pearl", "00210"], ["grant", "02200"], ["brash", "22200"]], "depth": 3, "fit_valid": 7, "fit_pool": 2, "source": "solver"}
+{"id": "nv0761", "board": "v0761", "history": [["spean", "20000"]], "depth": 1, "fit_valid": 223, "fit_pool": 70, "source": "wide"}
+{"id": "nv0762", "board": "v0762", "history": [["penal", "01211"]], "depth": 1, "fit_valid": 2, "fit_pool": 1, "source": "common"}
+{"id": "nv0763", "board": "v0763", "history": [["tibia", "00000"], ["homer", "00010"], ["weeny", "02010"]], "depth": 3, "fit_valid": 11, "fit_pool": 1, "source": "wide"}
+{"id": "nv0764", "board": "v0764", "history": [["arrow", "10000"], ["sated", "02121"]], "depth": 2, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0765", "board": "v0765", "history": [["ghazi", "00000"]], "depth": 1, "fit_valid": 2437, "fit_pool": 554, "source": "wide"}
+{"id": "nv0766", "board": "v0766", "history": [["trade", "01000"], ["curry", "22202"]], "depth": 2, "fit_valid": 2, "fit_pool": 2, "source": "solver"}
+{"id": "nv0767", "board": "v0767", "history": [["aback", "00000"], ["jiffy", "00000"], ["renew", "01010"], ["suede", "01122"]], "depth": 4, "fit_valid": 3, "fit_pool": 2, "source": "common"}
+{"id": "nv0768", "board": "v0768", "history": [["bribe", "00201"], ["chief", "00210"], ["deign", "22200"]], "depth": 3, "fit_valid": 4, "fit_pool": 1, "source": "common"}
+{"id": "nv0769", "board": "v0769", "history": [["crate", "00011"], ["sleet", "00102"]], "depth": 2, "fit_valid": 13, "fit_pool": 7, "source": "solver"}
+{"id": "nv0770", "board": "v0770", "history": [["renig", "11000"], ["tuber", "10021"], ["strep", "22220"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0771", "board": "v0771", "history": [["clear", "01100"]], "depth": 1, "fit_valid": 307, "fit_pool": 62, "source": "solver"}
+{"id": "nv0772", "board": "v0772", "history": [["blots", "01100"]], "depth": 1, "fit_valid": 173, "fit_pool": 51, "source": "wide"}
+{"id": "nv0773", "board": "v0773", "history": [["yanks", "00000"], ["elver", "00000"], ["motto", "11000"]], "depth": 3, "fit_valid": 8, "fit_pool": 3, "source": "wide"}
+{"id": "nv0774", "board": "v0774", "history": [["spare", "10011"], ["miser", "00111"], ["crest", "02220"]], "depth": 3, "fit_valid": 2, "fit_pool": 2, "source": "solver"}
+{"id": "nv0775", "board": "v0775", "history": [["borty", "00100"], ["crawl", "01200"], ["reave", "10200"]], "depth": 3, "fit_valid": 23, "fit_pool": 5, "source": "wide"}
+{"id": "nv0776", "board": "v0776", "history": [["crate", "00012"]], "depth": 1, "fit_valid": 49, "fit_pool": 15, "source": "solver"}
+{"id": "nv0777", "board": "v0777", "history": [["youth", "00010"], ["latke", "00101"], ["tress", "10210"], ["steep", "21220"]], "depth": 4, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0778", "board": "v0778", "history": [["alert", "01010"], ["drill", "01020"]], "depth": 2, "fit_valid": 11, "fit_pool": 3, "source": "solver"}
+{"id": "nv0779", "board": "v0779", "history": [["digit", "10001"], ["trend", "10102"]], "depth": 2, "fit_valid": 18, "fit_pool": 4, "source": "common"}
+{"id": "nv0780", "board": "v0780", "history": [["klutz", "00000"], ["rehab", "11000"]], "depth": 2, "fit_valid": 221, "fit_pool": 66, "source": "common"}
+{"id": "nv0781", "board": "v0781", "history": [["ember", "01000"], ["humid", "02201"]], "depth": 2, "fit_valid": 6, "fit_pool": 2, "source": "common"}
+{"id": "nv0782", "board": "v0782", "history": [["vases", "02100"], ["karst", "02022"], ["maist", "02222"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0783", "board": "v0783", "history": [["share", "00110"]], "depth": 1, "fit_valid": 214, "fit_pool": 60, "source": "solver"}
+{"id": "nv0784", "board": "v0784", "history": [["antra", "00000"], ["cowls", "01000"], ["kebob", "00010"], ["gizmo", "01011"]], "depth": 4, "fit_valid": 3, "fit_pool": 1, "source": "wide"}
+{"id": "nv0785", "board": "v0785", "history": [["heart", "11002"]], "depth": 1, "fit_valid": 5, "fit_pool": 4, "source": "solver"}
+{"id": "nv0786", "board": "v0786", "history": [["serum", "00210"], ["burly", "02202"]], "depth": 2, "fit_valid": 8, "fit_pool": 4, "source": "common"}
+{"id": "nv0787", "board": "v0787", "history": [["colds", "01000"], ["proof", "00020"], ["eikon", "00021"]], "depth": 3, "fit_valid": 4, "fit_pool": 1, "source": "wide"}
+{"id": "nv0788", "board": "v0788", "history": [["stare", "01020"]], "depth": 1, "fit_valid": 15, "fit_pool": 6, "source": "solver"}
+{"id": "nv0789", "board": "v0789", "history": [["trick", "10010"], ["cleft", "10002"]], "depth": 2, "fit_valid": 8, "fit_pool": 5, "source": "common"}
+{"id": "nv0790", "board": "v0790", "history": [["pearl", "01111"], ["laser", "11012"]], "depth": 2, "fit_valid": 2, "fit_pool": 1, "source": "solver"}
+{"id": "nv0791", "board": "v0791", "history": [["heart", "11020"]], "depth": 1, "fit_valid": 7, "fit_pool": 3, "source": "solver"}
+{"id": "nv0792", "board": "v0792", "history": [["scale", "01010"], ["nicol", "01101"], ["lytic", "10011"]], "depth": 3, "fit_valid": 4, "fit_pool": 4, "source": "wide"}
+{"id": "nv0793", "board": "v0793", "history": [["lapel", "10000"], ["flock", "02000"], ["glitz", "02010"], ["blurt", "22202"]], "depth": 4, "fit_valid": 1, "fit_pool": 1, "source": "common"}
+{"id": "nv0794", "board": "v0794", "history": [["crane", "01100"], ["tarry", "01100"]], "depth": 2, "fit_valid": 25, "fit_pool": 6, "source": "solver"}
+{"id": "nv0795", "board": "v0795", "history": [["pearl", "00001"], ["cling", "01101"]], "depth": 2, "fit_valid": 10, "fit_pool": 2, "source": "solver"}
+{"id": "nv0796", "board": "v0796", "history": [["stare", "00011"]], "depth": 1, "fit_valid": 332, "fit_pool": 93, "source": "solver"}
+{"id": "nv0797", "board": "v0797", "history": [["feint", "11201"]], "depth": 1, "fit_valid": 1, "fit_pool": 1, "source": "common"}
+{"id": "nv0798", "board": "v0798", "history": [["alloy", "20000"]], "depth": 1, "fit_valid": 253, "fit_pool": 43, "source": "common"}
+{"id": "nv0799", "board": "v0799", "history": [["jibbs", "01100"]], "depth": 1, "fit_valid": 61, "fit_pool": 23, "source": "wide"}
+{"id": "nv0800", "board": "v0800", "history": [["chart", "02001"], ["theme", "22100"]], "depth": 2, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0801", "board": "v0801", "history": [["react", "01000"], ["sidle", "00012"]], "depth": 2, "fit_valid": 18, "fit_pool": 7, "source": "solver"}
+{"id": "nv0802", "board": "v0802", "history": [["kerne", "00000"], ["gloss", "01000"], ["lipid", "10220"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0803", "board": "v0803", "history": [["share", "22011"]], "depth": 1, "fit_valid": 6, "fit_pool": 2, "source": "solver"}
+{"id": "nv0804", "board": "v0804", "history": [["stale", "20202"], ["spare", "20222"], ["scare", "20222"]], "depth": 3, "fit_valid": 3, "fit_pool": 2, "source": "solver"}
+{"id": "nv0805", "board": "v0805", "history": [["stale", "01000"], ["point", "00102"]], "depth": 2, "fit_valid": 15, "fit_pool": 6, "source": "solver"}
+{"id": "nv0806", "board": "v0806", "history": [["unsew", "01120"]], "depth": 1, "fit_valid": 63, "fit_pool": 4, "source": "wide"}
+{"id": "nv0807", "board": "v0807", "history": [["brisk", "10000"], ["coomb", "00011"], ["amble", "21210"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0808", "board": "v0808", "history": [["priss", "00210"], ["stink", "22200"]], "depth": 2, "fit_valid": 8, "fit_pool": 3, "source": "wide"}
+{"id": "nv0809", "board": "v0809", "history": [["train", "10211"]], "depth": 1, "fit_valid": 2, "fit_pool": 1, "source": "solver"}
+{"id": "nv0810", "board": "v0810", "history": [["hollo", "00100"], ["click", "01100"]], "depth": 2, "fit_valid": 125, "fit_pool": 30, "source": "wide"}
+{"id": "nv0811", "board": "v0811", "history": [["chart", "10202"], ["enact", "01212"]], "depth": 2, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0812", "board": "v0812", "history": [["great", "02011"], ["trash", "22200"], ["track", "22200"]], "depth": 3, "fit_valid": 5, "fit_pool": 4, "source": "common"}
+{"id": "nv0813", "board": "v0813", "history": [["waver", "00000"]], "depth": 1, "fit_valid": 1651, "fit_pool": 393, "source": "common"}
+{"id": "nv0814", "board": "v0814", "history": [["trout", "00000"], ["bless", "20010"], ["basin", "22220"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "common"}
+{"id": "nv0815", "board": "v0815", "history": [["alert", "02100"], ["slide", "02002"], ["clove", "02202"]], "depth": 3, "fit_valid": 4, "fit_pool": 2, "source": "solver"}
+{"id": "nv0816", "board": "v0816", "history": [["pilaw", "00000"], ["emend", "00010"]], "depth": 2, "fit_valid": 102, "fit_pool": 20, "source": "wide"}
+{"id": "nv0817", "board": "v0817", "history": [["whirl", "00002"], ["fetal", "01012"]], "depth": 2, "fit_valid": 11, "fit_pool": 9, "source": "common"}
+{"id": "nv0818", "board": "v0818", "history": [["share", "10100"]], "depth": 1, "fit_valid": 399, "fit_pool": 21, "source": "solver"}
+{"id": "nv0819", "board": "v0819", "history": [["creak", "00100"], ["house", "02022"], ["poise", "02022"], ["moose", "02222"], ["loose", "02222"], ["noose", "02222"]], "depth": 6, "fit_valid": 1, "fit_pool": 1, "source": "common"}
+{"id": "nv0820", "board": "v0820", "history": [["trade", "10010"], ["ditto", "10101"]], "depth": 2, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0821", "board": "v0821", "history": [["leapt", "02200"], ["weave", "02200"]], "depth": 2, "fit_valid": 43, "fit_pool": 8, "source": "common"}
+{"id": "nv0822", "board": "v0822", "history": [["cater", "00001"], ["round", "11000"], ["groom", "02222"]], "depth": 3, "fit_valid": 2, "fit_pool": 1, "source": "solver"}
+{"id": "nv0823", "board": "v0823", "history": [["scape", "00001"], ["whelm", "02100"]], "depth": 2, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0824", "board": "v0824", "history": [["amble", "01000"], ["muddy", "11000"], ["thump", "10222"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "common"}
+{"id": "nv0825", "board": "v0825", "history": [["least", "00000"], ["round", "10000"], ["crimp", "02220"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0826", "board": "v0826", "history": [["angel", "20001"]], "depth": 1, "fit_valid": 51, "fit_pool": 18, "source": "wide"}
+{"id": "nv0827", "board": "v0827", "history": [["madam", "00000"], ["berry", "01020"], ["store", "01021"]], "depth": 3, "fit_valid": 5, "fit_pool": 3, "source": "common"}
+{"id": "nv0828", "board": "v0828", "history": [["pearl", "02200"]], "depth": 1, "fit_valid": 51, "fit_pool": 15, "source": "solver"}
+{"id": "nv0829", "board": "v0829", "history": [["pearl", "20001"], ["polyp", "20100"], ["pluck", "22202"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0830", "board": "v0830", "history": [["haste", "01001"], ["axled", "10110"], ["cecal", "02011"]], "depth": 3, "fit_valid": 10, "fit_pool": 4, "source": "wide"}
+{"id": "nv0831", "board": "v0831", "history": [["curst", "00120"]], "depth": 1, "fit_valid": 34, "fit_pool": 17, "source": "wide"}
+{"id": "nv0832", "board": "v0832", "history": [["amnia", "00000"]], "depth": 1, "fit_valid": 2289, "fit_pool": 525, "source": "wide"}
+{"id": "nv0833", "board": "v0833", "history": [["liner", "00011"], ["eyras", "10110"]], "depth": 2, "fit_valid": 57, "fit_pool": 30, "source": "wide"}
+{"id": "nv0834", "board": "v0834", "history": [["spell", "00100"], ["force", "00021"]], "depth": 2, "fit_valid": 17, "fit_pool": 8, "source": "common"}
+{"id": "nv0835", "board": "v0835", "history": [["mooch", "00200"], ["quota", "00210"], ["story", "22200"]], "depth": 3, "fit_valid": 11, "fit_pool": 4, "source": "common"}
+{"id": "nv0836", "board": "v0836", "history": [["quits", "00000"]], "depth": 1, "fit_valid": 1869, "fit_pool": 606, "source": "wide"}
+{"id": "nv0837", "board": "v0837", "history": [["mayed", "00020"], ["prier", "01022"]], "depth": 2, "fit_valid": 12, "fit_pool": 2, "source": "wide"}
+{"id": "nv0838", "board": "v0838", "history": [["align", "11100"], ["rials", "02110"], ["pilaw", "02120"], ["vital", "02122"]], "depth": 4, "fit_valid": 2, "fit_pool": 1, "source": "wide"}
+{"id": "nv0839", "board": "v0839", "history": [["affix", "00010"], ["snide", "00210"], ["drill", "10220"]], "depth": 3, "fit_valid": 3, "fit_pool": 3, "source": "common"}
+{"id": "nv0840", "board": "v0840", "history": [["train", "00100"], ["lapse", "12000"]], "depth": 2, "fit_valid": 33, "fit_pool": 4, "source": "solver"}
+{"id": "nv0841", "board": "v0841", "history": [["unbar", "22002"]], "depth": 1, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0842", "board": "v0842", "history": [["react", "10100"]], "depth": 1, "fit_valid": 273, "fit_pool": 46, "source": "solver"}
+{"id": "nv0843", "board": "v0843", "history": [["gaffe", "00100"]], "depth": 1, "fit_valid": 137, "fit_pool": 48, "source": "common"}
+{"id": "nv0844", "board": "v0844", "history": [["slate", "10000"], ["corps", "00101"]], "depth": 2, "fit_valid": 8, "fit_pool": 4, "source": "solver"}
+{"id": "nv0845", "board": "v0845", "history": [["vista", "10001"], ["leave", "00210"]], "depth": 2, "fit_valid": 1, "fit_pool": 1, "source": "common"}
+{"id": "nv0846", "board": "v0846", "history": [["pleat", "00110"], ["baker", "01021"]], "depth": 2, "fit_valid": 11, "fit_pool": 2, "source": "common"}
+{"id": "nv0847", "board": "v0847", "history": [["train", "10200"]], "depth": 1, "fit_valid": 91, "fit_pool": 32, "source": "solver"}
+{"id": "nv0848", "board": "v0848", "history": [["pearl", "12000"], ["depot", "12201"]], "depth": 2, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0849", "board": "v0849", "history": [["crane", "00220"], ["stank", "01222"]], "depth": 2, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0850", "board": "v0850", "history": [["crane", "00020"], ["slung", "20020"], ["stink", "20220"]], "depth": 3, "fit_valid": 4, "fit_pool": 1, "source": "solver"}
+{"id": "nv0851", "board": "v0851", "history": [["trade", "00011"]], "depth": 1, "fit_valid": 305, "fit_pool": 35, "source": "solver"}
+{"id": "nv0852", "board": "v0852", "history": [["crate", "00101"], ["laden", "12020"]], "depth": 2, "fit_valid": 17, "fit_pool": 4, "source": "solver"}
+{"id": "nv0853", "board": "v0853", "history": [["glims", "00000"]], "depth": 1, "fit_valid": 1601, "fit_pool": 504, "source": "wide"}
+{"id": "nv0854", "board": "v0854", "history": [["trade", "01001"]], "depth": 1, "fit_valid": 394, "fit_pool": 83, "source": "solver"}
+{"id": "nv0855", "board": "v0855", "history": [["guild", "11000"]], "depth": 1, "fit_valid": 50, "fit_pool": 17, "source": "common"}
+{"id": "nv0856", "board": "v0856", "history": [["train", "01100"], ["laser", "01021"]], "depth": 2, "fit_valid": 4, "fit_pool": 1, "source": "solver"}
+{"id": "nv0857", "board": "v0857", "history": [["pearl", "01001"]], "depth": 1, "fit_valid": 274, "fit_pool": 63, "source": "solver"}
+{"id": "nv0858", "board": "v0858", "history": [["rhino", "00100"], ["basic", "00010"], ["fizzy", "02000"], ["pique", "02002"]], "depth": 4, "fit_valid": 7, "fit_pool": 1, "source": "common"}
+{"id": "nv0859", "board": "v0859", "history": [["noted", "00011"], ["judge", "00101"]], "depth": 2, "fit_valid": 74, "fit_pool": 16, "source": "common"}
+{"id": "nv0860", "board": "v0860", "history": [["omber", "00010"], ["slept", "01200"], ["knell", "00202"], ["uveal", "00222"]], "depth": 4, "fit_valid": 2, "fit_pool": 1, "source": "wide"}
+{"id": "nv0861", "board": "v0861", "history": [["fibre", "00000"], ["lalls", "01001"], ["smack", "20200"], ["shawn", "22200"]], "depth": 4, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0862", "board": "v0862", "history": [["pleat", "02100"], ["oldie", "02002"]], "depth": 2, "fit_valid": 5, "fit_pool": 1, "source": "solver"}
+{"id": "nv0863", "board": "v0863", "history": [["least", "11200"]], "depth": 1, "fit_valid": 21, "fit_pool": 13, "source": "solver"}
+{"id": "nv0864", "board": "v0864", "history": [["modus", "01000"], ["probe", "01200"]], "depth": 2, "fit_valid": 13, "fit_pool": 7, "source": "wide"}
+{"id": "nv0865", "board": "v0865", "history": [["moper", "01001"], ["frows", "01100"], ["guiro", "00021"]], "depth": 3, "fit_valid": 2, "fit_pool": 1, "source": "wide"}
+{"id": "nv0866", "board": "v0866", "history": [["larch", "01100"]], "depth": 1, "fit_valid": 351, "fit_pool": 103, "source": "wide"}
+{"id": "nv0867", "board": "v0867", "history": [["blimy", "00002"], ["gawsy", "00002"], ["envoy", "01002"], ["funny", "02222"], ["punny", "02222"], ["tunny", "02222"]], "depth": 6, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0868", "board": "v0868", "history": [["earns", "00000"], ["jugum", "00100"]], "depth": 2, "fit_valid": 22, "fit_pool": 8, "source": "wide"}
+{"id": "nv0869", "board": "v0869", "history": [["hylas", "10010"], ["whack", "01110"], ["cache", "02220"], ["nacho", "02222"]], "depth": 4, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0870", "board": "v0870", "history": [["coups", "00000"], ["remix", "01000"]], "depth": 2, "fit_valid": 188, "fit_pool": 65, "source": "wide"}
+{"id": "nv0871", "board": "v0871", "history": [["momma", "00000"]], "depth": 1, "fit_valid": 2726, "fit_pool": 685, "source": "common"}
+{"id": "nv0872", "board": "v0872", "history": [["crane", "02202"], ["grade", "22202"]], "depth": 2, "fit_valid": 4, "fit_pool": 4, "source": "solver"}
+{"id": "nv0873", "board": "v0873", "history": [["pisco", "10001"], ["doped", "01100"]], "depth": 2, "fit_valid": 15, "fit_pool": 5, "source": "wide"}
+{"id": "nv0874", "board": "v0874", "history": [["clear", "10010"]], "depth": 1, "fit_valid": 107, "fit_pool": 29, "source": "solver"}
+{"id": "nv0875", "board": "v0875", "history": [["least", "10100"], ["molar", "10110"]], "depth": 2, "fit_valid": 7, "fit_pool": 2, "source": "solver"}
+{"id": "nv0876", "board": "v0876", "history": [["legal", "10000"]], "depth": 1, "fit_valid": 346, "fit_pool": 98, "source": "common"}
+{"id": "nv0877", "board": "v0877", "history": [["fakes", "01010"], ["chare", "20111"]], "depth": 2, "fit_valid": 4, "fit_pool": 3, "source": "wide"}
+{"id": "nv0878", "board": "v0878", "history": [["tawny", "00010"], ["nerve", "10000"]], "depth": 2, "fit_valid": 173, "fit_pool": 32, "source": "common"}
+{"id": "nv0879", "board": "v0879", "history": [["stale", "01000"]], "depth": 1, "fit_valid": 274, "fit_pool": 109, "source": "solver"}
+{"id": "nv0880", "board": "v0880", "history": [["pleat", "00000"]], "depth": 1, "fit_valid": 1022, "fit_pool": 234, "source": "solver"}
+{"id": "nv0881", "board": "v0881", "history": [["media", "00021"], ["auxin", "10020"]], "depth": 2, "fit_valid": 55, "fit_pool": 14, "source": "wide"}
+{"id": "nv0882", "board": "v0882", "history": [["stamp", "01000"]], "depth": 1, "fit_valid": 533, "fit_pool": 191, "source": "common"}
+{"id": "nv0883", "board": "v0883", "history": [["baals", "12020"], ["cable", "02222"]], "depth": 2, "fit_valid": 3, "fit_pool": 3, "source": "wide"}
+{"id": "nv0884", "board": "v0884", "history": [["train", "00100"], ["lapse", "11001"]], "depth": 2, "fit_valid": 26, "fit_pool": 7, "source": "solver"}
+{"id": "nv0885", "board": "v0885", "history": [["bloom", "21000"]], "depth": 1, "fit_valid": 72, "fit_pool": 16, "source": "wide"}
+{"id": "nv0886", "board": "v0886", "history": [["tajes", "01010"]], "depth": 1, "fit_valid": 297, "fit_pool": 117, "source": "wide"}
+{"id": "nv0887", "board": "v0887", "history": [["heart", "00202"], ["blast", "00212"]], "depth": 2, "fit_valid": 3, "fit_pool": 1, "source": "solver"}
+{"id": "nv0888", "board": "v0888", "history": [["carat", "20120"]], "depth": 1, "fit_valid": 7, "fit_pool": 6, "source": "common"}
+{"id": "nv0889", "board": "v0889", "history": [["allay", "00000"], ["scour", "01110"], ["ounce", "11020"], ["pouch", "02222"]], "depth": 4, "fit_valid": 4, "fit_pool": 3, "source": "common"}
+{"id": "nv0890", "board": "v0890", "history": [["rigor", "02000"]], "depth": 1, "fit_valid": 567, "fit_pool": 94, "source": "common"}
+{"id": "nv0891", "board": "v0891", "history": [["oiled", "01000"]], "depth": 1, "fit_valid": 484, "fit_pool": 106, "source": "wide"}
+{"id": "nv0892", "board": "v0892", "history": [["crane", "00000"], ["hoist", "10102"], ["fight", "02222"], ["light", "02222"], ["might", "02222"]], "depth": 5, "fit_valid": 4, "fit_pool": 1, "source": "solver"}
+{"id": "nv0893", "board": "v0893", "history": [["pleat", "01010"]], "depth": 1, "fit_valid": 236, "fit_pool": 40, "source": "solver"}
+{"id": "nv0894", "board": "v0894", "history": [["chats", "00002"]], "depth": 1, "fit_valid": 1014, "fit_pool": 18, "source": "wide"}
+{"id": "nv0895", "board": "v0895", "history": [["sound", "00000"]], "depth": 1, "fit_valid": 1406, "fit_pool": 465, "source": "common"}
+{"id": "nv0896", "board": "v0896", "history": [["coach", "11000"]], "depth": 1, "fit_valid": 49, "fit_pool": 14, "source": "common"}
+{"id": "nv0897", "board": "v0897", "history": [["north", "00011"], ["thewy", "11100"]], "depth": 2, "fit_valid": 13, "fit_pool": 6, "source": "wide"}
+{"id": "nv0898", "board": "v0898", "history": [["ragis", "00210"]], "depth": 1, "fit_valid": 22, "fit_pool": 8, "source": "wide"}
+{"id": "nv0899", "board": "v0899", "history": [["slake", "11101"], ["laser", "12220"]], "depth": 2, "fit_valid": 1, "fit_pool": 1, "source": "common"}
+{"id": "nv0900", "board": "v0900", "history": [["fuzed", "00010"]], "depth": 1, "fit_valid": 1435, "fit_pool": 409, "source": "wide"}
+{"id": "nv0901", "board": "v0901", "history": [["catch", "00000"], ["lidos", "01000"], ["eerie", "00110"]], "depth": 3, "fit_valid": 18, "fit_pool": 9, "source": "wide"}
+{"id": "nv0902", "board": "v0902", "history": [["cater", "10011"], ["price", "01111"]], "depth": 2, "fit_valid": 2, "fit_pool": 1, "source": "solver"}
+{"id": "nv0903", "board": "v0903", "history": [["envoy", "00020"]], "depth": 1, "fit_valid": 225, "fit_pool": 66, "source": "common"}
+{"id": "nv0904", "board": "v0904", "history": [["valve", "01200"], ["colza", "02201"], ["solan", "02220"], ["molar", "02222"]], "depth": 4, "fit_valid": 2, "fit_pool": 1, "source": "wide"}
+{"id": "nv0905", "board": "v0905", "history": [["beset", "00101"], ["typps", "10001"], ["santo", "20010"], ["shtik", "20102"]], "depth": 4, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0906", "board": "v0906", "history": [["cater", "01001"]], "depth": 1, "fit_valid": 236, "fit_pool": 60, "source": "solver"}
+{"id": "nv0907", "board": "v0907", "history": [["trace", "00002"], ["snide", "01002"]], "depth": 2, "fit_valid": 14, "fit_pool": 5, "source": "solver"}
+{"id": "nv0908", "board": "v0908", "history": [["marry", "22000"], ["males", "22000"], ["mambo", "22002"]], "depth": 3, "fit_valid": 3, "fit_pool": 2, "source": "wide"}
+{"id": "nv0909", "board": "v0909", "history": [["teels", "00020"], ["haply", "00022"], ["cully", "22022"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0910", "board": "v0910", "history": [["pearl", "01000"], ["shine", "20001"]], "depth": 2, "fit_valid": 25, "fit_pool": 1, "source": "solver"}
+{"id": "nv0911", "board": "v0911", "history": [["least", "00110"], ["scram", "11010"]], "depth": 2, "fit_valid": 19, "fit_pool": 1, "source": "solver"}
+{"id": "nv0912", "board": "v0912", "history": [["clear", "01220"]], "depth": 1, "fit_valid": 6, "fit_pool": 2, "source": "solver"}
+{"id": "nv0913", "board": "v0913", "history": [["liken", "00000"], ["swamp", "00000"], ["brood", "01000"]], "depth": 3, "fit_valid": 10, "fit_pool": 4, "source": "common"}
+{"id": "nv0914", "board": "v0914", "history": [["trued", "00000"], ["imams", "00000"], ["block", "01110"]], "depth": 3, "fit_valid": 5, "fit_pool": 1, "source": "wide"}
+{"id": "nv0915", "board": "v0915", "history": [["skeps", "00010"], ["pardy", "20000"], ["puton", "21010"]], "depth": 3, "fit_valid": 3, "fit_pool": 1, "source": "wide"}
+{"id": "nv0916", "board": "v0916", "history": [["whiny", "00000"], ["spots", "01100"], ["kopek", "02100"], ["compo", "02010"], ["pouff", "22000"]], "depth": 5, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0917", "board": "v0917", "history": [["haulm", "00100"], ["gutty", "02100"], ["quoit", "02021"], ["tupik", "22020"]], "depth": 4, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0918", "board": "v0918", "history": [["train", "01000"]], "depth": 1, "fit_valid": 563, "fit_pool": 136, "source": "solver"}
+{"id": "nv0919", "board": "v0919", "history": [["pleat", "10000"]], "depth": 1, "fit_valid": 148, "fit_pool": 33, "source": "solver"}
+{"id": "nv0920", "board": "v0920", "history": [["crane", "00000"], ["hoist", "10102"]], "depth": 2, "fit_valid": 7, "fit_pool": 4, "source": "solver"}
+{"id": "nv0921", "board": "v0921", "history": [["least", "00100"]], "depth": 1, "fit_valid": 461, "fit_pool": 105, "source": "solver"}
+{"id": "nv0922", "board": "v0922", "history": [["chasm", "00200"], ["gland", "01200"], ["brawl", "00201"]], "depth": 3, "fit_valid": 9, "fit_pool": 6, "source": "common"}
+{"id": "nv0923", "board": "v0923", "history": [["keeps", "00001"], ["toast", "00210"], ["asana", "01200"], ["small", "20200"]], "depth": 4, "fit_valid": 7, "fit_pool": 3, "source": "wide"}
+{"id": "nv0924", "board": "v0924", "history": [["later", "01001"], ["acorn", "10010"], ["brash", "22200"]], "depth": 3, "fit_valid": 6, "fit_pool": 1, "source": "solver"}
+{"id": "nv0925", "board": "v0925", "history": [["flock", "10000"], ["reifs", "00221"]], "depth": 2, "fit_valid": 5, "fit_pool": 4, "source": "wide"}
+{"id": "nv0926", "board": "v0926", "history": [["snide", "10200"], ["hoist", "00220"], ["bliss", "00220"], ["prism", "02220"]], "depth": 4, "fit_valid": 1, "fit_pool": 1, "source": "common"}
+{"id": "nv0927", "board": "v0927", "history": [["guile", "00001"], ["newsy", "01000"], ["eject", "10012"], ["covet", "20022"]], "depth": 4, "fit_valid": 2, "fit_pool": 1, "source": "common"}
+{"id": "nv0928", "board": "v0928", "history": [["awful", "00000"]], "depth": 1, "fit_valid": 2404, "fit_pool": 515, "source": "common"}
+{"id": "nv0929", "board": "v0929", "history": [["matzo", "00000"], ["hurls", "00200"], ["nervy", "02220"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0930", "board": "v0930", "history": [["slurp", "20000"]], "depth": 1, "fit_valid": 393, "fit_pool": 96, "source": "common"}
+{"id": "nv0931", "board": "v0931", "history": [["clift", "00001"], ["suety", "02010"]], "depth": 2, "fit_valid": 7, "fit_pool": 3, "source": "wide"}
+{"id": "nv0932", "board": "v0932", "history": [["index", "00000"], ["taboo", "20010"]], "depth": 2, "fit_valid": 28, "fit_pool": 6, "source": "common"}
+{"id": "nv0933", "board": "v0933", "history": [["alert", "20000"], ["axiom", "20020"]], "depth": 2, "fit_valid": 5, "fit_pool": 1, "source": "solver"}
+{"id": "nv0934", "board": "v0934", "history": [["tsked", "20000"], ["touch", "20000"], ["twixt", "20100"]], "depth": 3, "fit_valid": 10, "fit_pool": 5, "source": "wide"}
+{"id": "nv0935", "board": "v0935", "history": [["trade", "00001"], ["wheel", "02201"]], "depth": 2, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0936", "board": "v0936", "history": [["stair", "22000"]], "depth": 1, "fit_valid": 48, "fit_pool": 21, "source": "common"}
+{"id": "nv0937", "board": "v0937", "history": [["finds", "00000"], ["ouzel", "00011"], ["blame", "02111"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0938", "board": "v0938", "history": [["least", "00011"], ["storm", "22001"]], "depth": 2, "fit_valid": 4, "fit_pool": 1, "source": "solver"}
+{"id": "nv0939", "board": "v0939", "history": [["repay", "00000"], ["motto", "00020"], ["fifth", "02022"]], "depth": 3, "fit_valid": 3, "fit_pool": 3, "source": "common"}
+{"id": "nv0940", "board": "v0940", "history": [["trade", "20201"]], "depth": 1, "fit_valid": 6, "fit_pool": 1, "source": "solver"}
+{"id": "nv0941", "board": "v0941", "history": [["sauna", "01000"], ["friar", "00020"], ["byway", "00020"], ["petal", "01021"]], "depth": 4, "fit_valid": 1, "fit_pool": 1, "source": "common"}
+{"id": "nv0942", "board": "v0942", "history": [["ruler", "00000"], ["mooch", "02000"], ["toxin", "02000"]], "depth": 3, "fit_valid": 35, "fit_pool": 7, "source": "common"}
+{"id": "nv0943", "board": "v0943", "history": [["slate", "00001"]], "depth": 1, "fit_valid": 592, "fit_pool": 138, "source": "solver"}
+{"id": "nv0944", "board": "v0944", "history": [["share", "01000"]], "depth": 1, "fit_valid": 127, "fit_pool": 56, "source": "solver"}
+{"id": "nv0945", "board": "v0945", "history": [["cater", "00011"], ["pride", "21101"]], "depth": 2, "fit_valid": 3, "fit_pool": 1, "source": "solver"}
+{"id": "nv0946", "board": "v0946", "history": [["ulcer", "00001"]], "depth": 1, "fit_valid": 693, "fit_pool": 177, "source": "common"}
+{"id": "nv0947", "board": "v0947", "history": [["heart", "01100"], ["angle", "10002"]], "depth": 2, "fit_valid": 26, "fit_pool": 8, "source": "solver"}
+{"id": "nv0948", "board": "v0948", "history": [["dally", "00200"]], "depth": 1, "fit_valid": 186, "fit_pool": 24, "source": "common"}
+{"id": "nv0949", "board": "v0949", "history": [["kecks", "00000"], ["glazy", "00002"], ["noddy", "00002"], ["turfy", "02202"]], "depth": 4, "fit_valid": 3, "fit_pool": 1, "source": "wide"}
+{"id": "nv0950", "board": "v0950", "history": [["mojos", "00001"]], "depth": 1, "fit_valid": 863, "fit_pool": 357, "source": "wide"}
+{"id": "nv0951", "board": "v0951", "history": [["acold", "01002"], ["mucid", "00102"]], "depth": 2, "fit_valid": 3, "fit_pool": 1, "source": "wide"}
+{"id": "nv0952", "board": "v0952", "history": [["bothy", "00110"]], "depth": 1, "fit_valid": 141, "fit_pool": 53, "source": "wide"}
+{"id": "nv0953", "board": "v0953", "history": [["gazar", "10000"]], "depth": 1, "fit_valid": 264, "fit_pool": 76, "source": "wide"}
+{"id": "nv0954", "board": "v0954", "history": [["stove", "00000"], ["dryly", "00010"], ["final", "00011"], ["llama", "02110"]], "depth": 4, "fit_valid": 3, "fit_pool": 1, "source": "common"}
+{"id": "nv0955", "board": "v0955", "history": [["cater", "00010"], ["snide", "00022"]], "depth": 2, "fit_valid": 6, "fit_pool": 2, "source": "solver"}
+{"id": "nv0956", "board": "v0956", "history": [["dojos", "02001"]], "depth": 1, "fit_valid": 97, "fit_pool": 32, "source": "wide"}
+{"id": "nv0957", "board": "v0957", "history": [["share", "02220"]], "depth": 1, "fit_valid": 8, "fit_pool": 3, "source": "solver"}
+{"id": "nv0958", "board": "v0958", "history": [["cedar", "01001"], ["puree", "10102"]], "depth": 2, "fit_valid": 6, "fit_pool": 4, "source": "common"}
+{"id": "nv0959", "board": "v0959", "history": [["poach", "00001"]], "depth": 1, "fit_valid": 248, "fit_pool": 63, "source": "common"}
+{"id": "nv0960", "board": "v0960", "history": [["snook", "00000"], ["graft", "01100"]], "depth": 2, "fit_valid": 199, "fit_pool": 38, "source": "wide"}
+{"id": "nv0961", "board": "v0961", "history": [["foggy", "00000"], ["brine", "02020"], ["drank", "02222"]], "depth": 3, "fit_valid": 3, "fit_pool": 2, "source": "common"}
+{"id": "nv0962", "board": "v0962", "history": [["chart", "00000"], ["sidle", "20101"]], "depth": 2, "fit_valid": 12, "fit_pool": 3, "source": "solver"}
+{"id": "nv0963", "board": "v0963", "history": [["crate", "02200"]], "depth": 1, "fit_valid": 72, "fit_pool": 24, "source": "solver"}
+{"id": "nv0964", "board": "v0964", "history": [["guile", "00022"], ["ladle", "02022"], ["cable", "02222"]], "depth": 3, "fit_valid": 3, "fit_pool": 2, "source": "common"}
+{"id": "nv0965", "board": "v0965", "history": [["snowy", "00002"], ["catty", "00002"], ["fuzzy", "02002"], ["pudgy", "02002"]], "depth": 4, "fit_valid": 17, "fit_pool": 9, "source": "common"}
+{"id": "nv0966", "board": "v0966", "history": [["jumbo", "00001"]], "depth": 1, "fit_valid": 1553, "fit_pool": 349, "source": "common"}
+{"id": "nv0967", "board": "v0967", "history": [["brush", "00010"], ["sedan", "20010"], ["salty", "21002"]], "depth": 3, "fit_valid": 3, "fit_pool": 1, "source": "common"}
+{"id": "nv0968", "board": "v0968", "history": [["organ", "10010"]], "depth": 1, "fit_valid": 182, "fit_pool": 39, "source": "wide"}
+{"id": "nv0969", "board": "v0969", "history": [["woofs", "02010"]], "depth": 1, "fit_valid": 31, "fit_pool": 15, "source": "wide"}
+{"id": "nv0970", "board": "v0970", "history": [["clear", "00111"], ["trade", "01102"]], "depth": 2, "fit_valid": 29, "fit_pool": 4, "source": "solver"}
+{"id": "nv0971", "board": "v0971", "history": [["pearl", "10110"], ["raspy", "11010"]], "depth": 2, "fit_valid": 2, "fit_pool": 1, "source": "solver"}
+{"id": "nv0972", "board": "v0972", "history": [["dopey", "00000"], ["stick", "01010"]], "depth": 2, "fit_valid": 6, "fit_pool": 5, "source": "common"}
+{"id": "nv0973", "board": "v0973", "history": [["nervy", "01000"]], "depth": 1, "fit_valid": 1184, "fit_pool": 274, "source": "wide"}
+{"id": "nv0974", "board": "v0974", "history": [["later", "10001"], ["world", "00220"]], "depth": 2, "fit_valid": 15, "fit_pool": 3, "source": "solver"}
+{"id": "nv0975", "board": "v0975", "history": [["brass", "00120"], ["lapse", "02122"]], "depth": 2, "fit_valid": 2, "fit_pool": 1, "source": "common"}
+{"id": "nv0976", "board": "v0976", "history": [["ethic", "00101"], ["mulch", "20011"]], "depth": 2, "fit_valid": 3, "fit_pool": 1, "source": "common"}
+{"id": "nv0977", "board": "v0977", "history": [["worth", "00020"], ["butte", "02220"], ["gutta", "02220"], ["putty", "02222"]], "depth": 4, "fit_valid": 4, "fit_pool": 1, "source": "wide"}
+{"id": "nv0978", "board": "v0978", "history": [["clear", "20110"]], "depth": 1, "fit_valid": 33, "fit_pool": 11, "source": "solver"}
+{"id": "nv0979", "board": "v0979", "history": [["manor", "01020"]], "depth": 1, "fit_valid": 19, "fit_pool": 6, "source": "common"}
+{"id": "nv0980", "board": "v0980", "history": [["tutti", "00001"], ["brine", "00100"], ["silks", "02000"], ["dippy", "02100"]], "depth": 4, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0981", "board": "v0981", "history": [["agony", "10000"]], "depth": 1, "fit_valid": 1569, "fit_pool": 331, "source": "common"}
+{"id": "nv0982", "board": "v0982", "history": [["schul", "01100"], ["chock", "01020"], ["perch", "02022"], ["fetch", "02122"]], "depth": 4, "fit_valid": 2, "fit_pool": 1, "source": "wide"}
+{"id": "nv0983", "board": "v0983", "history": [["bring", "01000"], ["furor", "00100"], ["spark", "00210"], ["ready", "22200"], ["realm", "22200"], ["reach", "22220"]], "depth": 6, "fit_valid": 1, "fit_pool": 1, "source": "common"}
+{"id": "nv0984", "board": "v0984", "history": [["runic", "00001"]], "depth": 1, "fit_valid": 453, "fit_pool": 111, "source": "wide"}
+{"id": "nv0985", "board": "v0985", "history": [["bread", "00110"], ["valve", "01101"]], "depth": 2, "fit_valid": 35, "fit_pool": 8, "source": "common"}
+{"id": "nv0986", "board": "v0986", "history": [["twigs", "00010"], ["pygmy", "00100"], ["befog", "00001"]], "depth": 3, "fit_valid": 14, "fit_pool": 4, "source": "wide"}
+{"id": "nv0987", "board": "v0987", "history": [["heart", "02212"]], "depth": 1, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0988", "board": "v0988", "history": [["tasty", "00100"]], "depth": 1, "fit_valid": 1558, "fit_pool": 185, "source": "wide"}
+{"id": "nv0989", "board": "v0989", "history": [["model", "00000"], ["habit", "00001"], ["putty", "01100"], ["stuff", "22200"]], "depth": 4, "fit_valid": 4, "fit_pool": 3, "source": "common"}
+{"id": "nv0990", "board": "v0990", "history": [["canal", "01001"], ["slave", "02100"]], "depth": 2, "fit_valid": 19, "fit_pool": 9, "source": "common"}
+{"id": "nv0991", "board": "v0991", "history": [["jetty", "00000"]], "depth": 1, "fit_valid": 2724, "fit_pool": 534, "source": "common"}
+{"id": "nv0992", "board": "v0992", "history": [["react", "01100"], ["angel", "10111"], ["gable", "21011"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0993", "board": "v0993", "history": [["savor", "00010"]], "depth": 1, "fit_valid": 566, "fit_pool": 151, "source": "common"}
+{"id": "nv0994", "board": "v0994", "history": [["laith", "00000"]], "depth": 1, "fit_valid": 1546, "fit_pool": 322, "source": "wide"}
+{"id": "nv0995", "board": "v0995", "history": [["metis", "01010"], ["oiler", "01010"]], "depth": 2, "fit_valid": 23, "fit_pool": 10, "source": "wide"}
+{"id": "nv0996", "board": "v0996", "history": [["cruet", "10201"]], "depth": 1, "fit_valid": 4, "fit_pool": 2, "source": "wide"}
+{"id": "nv0997", "board": "v0997", "history": [["asdic", "00000"], ["punky", "02000"], ["jumbo", "02010"], ["bugle", "22112"]], "depth": 4, "fit_valid": 1, "fit_pool": 1, "source": "wide"}
+{"id": "nv0998", "board": "v0998", "history": [["trace", "02001"], ["drier", "02020"], ["green", "02222"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv0999", "board": "v0999", "history": [["spare", "10010"], ["crust", "02020"], ["brisk", "02222"]], "depth": 3, "fit_valid": 1, "fit_pool": 1, "source": "solver"}
+{"id": "nv1000", "board": "v1000", "history": [["hours", "12000"], ["nohow", "02110"], ["pooch", "02222"]], "depth": 3, "fit_valid": 2, "fit_pool": 1, "source": "wide"}

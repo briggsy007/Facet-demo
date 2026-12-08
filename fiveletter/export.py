@@ -1,4 +1,4 @@
-"""Turn a boards file, or a referee or word-check file, into upload rows for Facet.
+"""Turn a boards file, or a referee, word-check, reader or proposer file, into upload rows for Facet.
 
     python -I fiveletter/export.py fiveletter/data/hidden.boards.jsonl --format pairs > rows.jsonl
     python -I fiveletter/export.py fiveletter/data/train.boards.jsonl --format rows --limit 500 --out rows.jsonl
@@ -21,6 +21,19 @@ the referee and the word check take --format spaced, hyphen or plain. A referee
 row's input is game.render_referee(guess, word) and its output its marks as
 five digits; a word-check row's input is game.render_wordcheck(letters) and
 its output yes or no. Their rules text is game.TEAM_INSTRUCTIONS[task][format].
+
+--task reader or proposer takes the split team's rows (see split_rows.py).
+A Reader row's input is the board, game.render(history, board), and its
+output the notes, game.notes(history, wording, words), for a format such as
+pairs-notes (game.READER_FORMATS). A Proposer row's input is
+game.render_proposer(notes, tried, fix) and its output the target words of
+the format's variant, for a format such as notes-list-random
+(game.PROPOSER_FORMATS). Their rules text is game.READER_INSTRUCTIONS[format]
+or game.PROPOSER_INSTRUCTIONS[format].
+
+    python -I fiveletter/export.py fiveletter/data/reader.train.jsonl --task reader --format pairs-notes --out rows.jsonl
+    python -I fiveletter/export.py fiveletter/data/proposer.train.jsonl --task proposer --format notes-list-random --out rows.jsonl
+    python -I fiveletter/export.py --instructions --task proposer --format notes-one-solver --out rules.txt
 
 Writes LF line ends to standard output, or to --out. In Windows PowerShell 5,
 `>` rewrites the bytes as UTF-16, so use --out there.
@@ -96,14 +109,82 @@ def export_team_rows(rows, task, fmt, limit=None):
     return out
 
 
+SPLIT_EXPORT_TASKS = game.SPLIT_TASKS
+ALL_TASKS = TASKS + SPLIT_EXPORT_TASKS
+TASK_FORMATS = {"board": game.FORMATS, "referee": game.TEAM_FORMATS, "wordcheck": game.TEAM_FORMATS,
+                "reader": game.READER_FORMATS, "proposer": game.PROPOSER_FORMATS}
+_TARGET_OUTPUT = {
+    "list-random": lambda r: " ".join(r["random"]),
+    "list-az": lambda r: " ".join(r["az"]),
+    "one-random": lambda r: r["random"][0],
+    "one-solver": lambda r: r["solver"],
+}
+
+
+def _check_proposer_row(r, key):
+    """Raise ValueError when a Proposer row breaks a rule its labels depend on."""
+    history = r["history"]
+    tried = r["tried"]
+    for x in tried:
+        if game.fits(x, history):
+            raise ValueError(f"row {key!r}: tried word {x!r} fits the board")
+    for field in ("random", "az"):
+        if not r[field]:
+            raise ValueError(f"row {key!r}: {field} is empty")
+    for x in r["random"] + r["az"] + [r["solver"]]:
+        if not game.fits(x, history):
+            raise ValueError(f"row {key!r}: target {x!r} does not fit the board")
+        if x in tried:
+            raise ValueError(f"row {key!r}: target {x!r} was already tried")
+    if len(set(r["random"])) != len(r["random"]):
+        raise ValueError(f"row {key!r}: random has a repeated word")
+    if r["az"] != sorted(r["az"]):
+        raise ValueError(f"row {key!r}: az is not in a to z order")
+    if r["fix"] is not None and r["fix"] not in tried:
+        raise ValueError(f"row {key!r}: fix word {r['fix']!r} is not in tried")
+
+
+def export_split_rows(rows, task, fmt, limit=None):
+    """Upload rows for the first limit Reader or Proposer rows (all when limit is None)."""
+    if task not in game.SPLIT_TASKS:
+        raise ValueError(f"unknown task {task!r}; use one of {game.SPLIT_TASKS}")
+    if fmt not in TASK_FORMATS[task]:
+        raise ValueError(f"unknown format {fmt!r} for {task}; use one of {TASK_FORMATS[task]}")
+    if task == "reader":
+        board, wording, words = game.reader_format_parts(fmt)
+    else:
+        wording, words, target = game.proposer_format_parts(fmt)
+    if limit is not None:
+        rows = rows[:limit]
+    seen = set()
+    out = []
+    for r in rows:
+        key = str(r["id"])
+        if key in seen:
+            raise ValueError(f"row id {key!r} appears twice")
+        seen.add(key)
+        notes = game.notes(r["history"], wording, words)
+        if task == "reader":
+            out.append({"id": r["id"], "input": game.render(r["history"], board), "output": notes})
+        else:
+            _check_proposer_row(r, key)
+            out.append({"id": r["id"], "input": game.render_proposer(notes, r["tried"], r["fix"]),
+                        "output": _TARGET_OUTPUT[target](r)})
+    return out
+
+
 def instructions(task, fmt):
     """The rules text a model gets for a task and format."""
     if task == "board":
         if fmt not in game.FORMATS:
             raise ValueError(f"unknown format {fmt!r} for board; use one of {game.FORMATS}")
         return game.INSTRUCTIONS[fmt]
+    if task in game.SPLIT_TASKS:
+        if fmt not in TASK_FORMATS[task]:
+            raise ValueError(f"unknown format {fmt!r} for {task}; use one of {TASK_FORMATS[task]}")
+        return game.READER_INSTRUCTIONS[fmt] if task == "reader" else game.PROPOSER_INSTRUCTIONS[fmt]
     if task not in game.TEAM_TASKS:
-        raise ValueError(f"unknown task {task!r}; use one of {TASKS}")
+        raise ValueError(f"unknown task {task!r}; use one of {ALL_TASKS}")
     if fmt not in game.TEAM_FORMATS:
         raise ValueError(f"unknown format {fmt!r} for {task}; use one of {game.TEAM_FORMATS}")
     return game.TEAM_INSTRUCTIONS[task][fmt]
@@ -114,12 +195,16 @@ def to_jsonl(rows):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Turn a boards, referee or word-check file into upload rows for Facet.")
+    ap = argparse.ArgumentParser(description="Turn a boards, referee, word-check, reader or proposer file "
+                                             "into upload rows for Facet.")
     ap.add_argument("boards", nargs="?", help="a rows file, e.g. fiveletter/data/hidden.boards.jsonl")
-    ap.add_argument("--task", default="board", choices=TASKS,
-                    help="what the file holds: board (the default), referee or wordcheck")
-    ap.add_argument("--format", required=True, choices=game.FORMATS + game.TEAM_FORMATS,
-                    help="the input format: pairs, split or rows for boards; spaced, hyphen or plain for the others")
+    ap.add_argument("--task", default="board", choices=ALL_TASKS,
+                    help="what the file holds: board (the default), referee, wordcheck, reader or proposer")
+    ap.add_argument("--format", required=True,
+                    choices=game.FORMATS + game.TEAM_FORMATS + game.READER_FORMATS + game.PROPOSER_FORMATS,
+                    help="the input format: pairs, split or rows for boards; spaced, hyphen or plain for the "
+                         "referee and the word check; a name of game.READER_FORMATS or game.PROPOSER_FORMATS "
+                         "for the reader and the proposer")
     ap.add_argument("--limit", type=int, help="keep only the first N boards")
     ap.add_argument("--out", help="write here instead of standard output")
     ap.add_argument("--instructions", action="store_true",
@@ -127,7 +212,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     if args.limit is not None and args.limit < 0:
         ap.error("--limit must be 0 or more")
-    allowed = game.FORMATS if args.task == "board" else game.TEAM_FORMATS
+    allowed = TASK_FORMATS[args.task]
     if args.format not in allowed:
         ap.error(f"--task {args.task} takes --format {', '.join(allowed)}")
     if args.instructions:
@@ -138,6 +223,9 @@ def main(argv=None):
         ap.error("give a boards file, or --instructions")
     elif args.task == "board":
         data = to_jsonl(export_rows(read_boards(args.boards), args.format, args.limit)).encode("utf-8")
+    elif args.task in game.SPLIT_TASKS:
+        rows = export_split_rows(read_boards(args.boards), args.task, args.format, args.limit)
+        data = to_jsonl(rows).encode("utf-8")
     else:
         rows = export_team_rows(read_boards(args.boards), args.task, args.format, args.limit)
         data = to_jsonl(rows).encode("utf-8")

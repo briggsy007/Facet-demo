@@ -1,0 +1,304 @@
+{
+  "seeds": {
+    "reader": {
+      "train": 91
+    },
+    "proposer": {
+      "train": 92,
+      "valid": 93,
+      "hidden": 94
+    }
+  },
+  "reader": {
+    "train_rule": "every train board of depth 3 or more, then the empty board, then shallower boards in shuffled order, to 12000 rows; then shuffled",
+    "files": {
+      "reader.train.jsonl": {
+        "rows": 12000,
+        "sha256": "b4189f21209d17c33c2e91f4b47306326fd5d906b88b209693a61002cee8141e",
+        "by_depth": {
+          "0": 1,
+          "1": 2279,
+          "2": 2980,
+          "3": 4494,
+          "4": 1643,
+          "5": 460,
+          "6": 108,
+          "7": 28,
+          "8": 5,
+          "9": 2
+        },
+        "by_fit_valid": {
+          "1": 2529,
+          "2-5": 3869,
+          "6-20": 2275,
+          "21-100": 1531,
+          "over 100": 1796
+        }
+      },
+      "reader.valid.jsonl": {
+        "rows": 1000,
+        "sha256": "405cec553b06723625d98627a4c3c10b4e29a708298dea58525ed1d3f08cdb81",
+        "by_depth": {
+          "0": 1,
+          "1": 372,
+          "2": 330,
+          "3": 203,
+          "4": 72,
+          "5": 17,
+          "6": 4,
+          "7": 1
+        },
+        "by_fit_valid": {
+          "1": 139,
+          "2-5": 212,
+          "6-20": 198,
+          "21-100": 174,
+          "over 100": 277
+        }
+      },
+      "reader.hidden.jsonl": {
+        "rows": 300,
+        "sha256": "9e2307472d522065023818eac22dfb1123d9a29d000c37b83503e23c012abed9",
+        "by_depth": {
+          "1": 115,
+          "2": 100,
+          "3": 62,
+          "4": 16,
+          "5": 7
+        },
+        "by_fit_valid": {
+          "1": 41,
+          "2-5": 55,
+          "6-20": 58,
+          "21-100": 56,
+          "over 100": 90
+        }
+      }
+    }
+  },
+  "proposer": {
+    "mix": {
+      "first": 0.4,
+      "tried": 0.4,
+      "repair": 0.2
+    },
+    "tried_kinds": {
+      "near": 0.6,
+      "keep": 0.3,
+      "nonword": 0.1
+    },
+    "fix_kinds": {
+      "near": 0.7,
+      "keep": 0.2,
+      "nonword": 0.1
+    },
+    "tried_max": 16,
+    "list": 8,
+    "weight": "1 + (fit_valid <= 5) + (depth >= 3)",
+    "split_blocked_runs_sha256": "48eb1ff1e663f33bbae6d83b9d8f14e52c7d4cb5e4f63ca9190dfee98089e699",
+    "files": {
+      "proposer.train.jsonl": {
+        "rows": 20000,
+        "sha256": "c55c9e0fb45804fceedc612e4435a9dd21a6d442f65853c1deca0cf1ca3550f8",
+        "by_kind": {
+          "first": 8000,
+          "tried": 8000,
+          "repair": 4000
+        },
+        "by_depth": {
+          "0": 1,
+          "1": 4033,
+          "2": 6229,
+          "3": 6394,
+          "4": 2426,
+          "5": 714,
+          "6": 152,
+          "7": 43,
+          "8": 4,
+          "9": 4
+        },
+        "by_fit_valid": {
+          "1": 4340,
+          "2-5": 7124,
+          "6-20": 3074,
+          "21-100": 2462,
+          "over 100": 3000
+        },
+        "tight_share": 0.5732,
+        "deep_share": 0.4869,
+        "by_tried_kind": {
+          "near": 55834,
+          "keep": 20105,
+          "nonword": 10033,
+          "random": 15635
+        },
+        "by_fix_kind": {
+          "near": 2597,
+          "keep": 467,
+          "nonword": 814,
+          "random": 122
+        },
+        "by_fix_adds": {
+          "0": 1883,
+          "1": 1745,
+          "2": 332,
+          "3": 38,
+          "4": 2
+        },
+        "target_cover": {
+          "list-random": {
+            "min": 10,
+            "p5": 19,
+            "median": 34,
+            "max": 77,
+            "never": 0
+          },
+          "list-az": {
+            "min": 1,
+            "p5": 9,
+            "median": 26,
+            "max": 343,
+            "never": 0
+          },
+          "one-random": {
+            "min": 0,
+            "p5": 2,
+            "median": 9,
+            "max": 29,
+            "never": 13
+          },
+          "one-solver": {
+            "min": 0,
+            "p5": 0,
+            "median": 9,
+            "max": 142,
+            "never": 133
+          }
+        }
+      },
+      "proposer.valid.jsonl": {
+        "rows": 1000,
+        "sha256": "b3087e70c8606b6b709d01857d11d3632aa5d9943530acf9846e85960da16b08",
+        "by_kind": {
+          "first": 1000
+        },
+        "by_depth": {
+          "0": 1,
+          "1": 372,
+          "2": 330,
+          "3": 203,
+          "4": 72,
+          "5": 17,
+          "6": 4,
+          "7": 1
+        },
+        "by_fit_valid": {
+          "1": 139,
+          "2-5": 212,
+          "6-20": 198,
+          "21-100": 174,
+          "over 100": 277
+        },
+        "tight_share": 0.351,
+        "deep_share": 0.297,
+        "by_tried_kind": {},
+        "by_fix_kind": {},
+        "by_fix_adds": {},
+        "target_cover": {
+          "list-random": {
+            "min": 0,
+            "p5": 0,
+            "median": 2,
+            "max": 12,
+            "never": 243
+          },
+          "list-az": {
+            "min": 0,
+            "p5": 0,
+            "median": 1,
+            "max": 31,
+            "never": 635
+          },
+          "one-random": {
+            "min": 0,
+            "p5": 0,
+            "median": 0,
+            "max": 7,
+            "never": 1378
+          },
+          "one-solver": {
+            "min": 0,
+            "p5": 0,
+            "median": 0,
+            "max": 14,
+            "never": 1488
+          }
+        }
+      },
+      "proposer.hidden.jsonl": {
+        "rows": 300,
+        "sha256": "ed73ff4904d92633fbf3347083c1f2c29bc0b8ba6233e5cf4f7a7486ab69df0a",
+        "by_kind": {
+          "first": 300
+        },
+        "by_depth": {
+          "1": 115,
+          "2": 100,
+          "3": 62,
+          "4": 16,
+          "5": 7
+        },
+        "by_fit_valid": {
+          "1": 41,
+          "2-5": 55,
+          "6-20": 58,
+          "21-100": 56,
+          "over 100": 90
+        },
+        "tight_share": 0.32,
+        "deep_share": 0.2833,
+        "by_tried_kind": {},
+        "by_fix_kind": {},
+        "by_fix_adds": {},
+        "target_cover": {
+          "list-random": {
+            "min": 0,
+            "p5": 0,
+            "median": 1,
+            "max": 5,
+            "never": 963
+          },
+          "list-az": {
+            "min": 0,
+            "p5": 0,
+            "median": 0,
+            "max": 9,
+            "never": 1159
+          },
+          "one-random": {
+            "min": 0,
+            "p5": 0,
+            "median": 0,
+            "max": 2,
+            "never": 1740
+          },
+          "one-solver": {
+            "min": 0,
+            "p5": 0,
+            "median": 0,
+            "max": 5,
+            "never": 1758
+          }
+        }
+      }
+    }
+  },
+  "inputs": {
+    "words/valid.txt": "7e61927ebc2212faf51e8b050cf9d852dea3cfeb46d20a36fa3f46c9cd31e29d",
+    "words/pool.txt": "18de1557cb8eb96ab95e83bbe8fae21b32974ff030ba71b9c37cc3a054f97d58",
+    "words/hold.sha256": "005be42f984f077dbbf1f3306c34290d0148f878074b45f89239f1a2eab90cf7",
+    "data/train.boards.jsonl": "7098e23cede4bc81388fe04c997e6ef6a6604c35b830efedddb77702182bcd8a",
+    "data/valid.boards.jsonl": "b3815e36e7ec73ce06652bcef99ec933ebd1922c974e990b206fa4ab612de948",
+    "data/hidden.boards.jsonl": "f09e6d41add38940bbb8dd45db4c6611c6465b1aff35743961a4c2109b30a0e5"
+  }
+}

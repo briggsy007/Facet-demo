@@ -110,12 +110,13 @@ grader error counts as not valid. It prints one JSON object with:
 | `make_rows.py` | Plays games and writes the boards files and `data/manifest.json`. |
 | `build_grader.py` | Writes `grader.py` from `game.py` and `words/valid.txt`. |
 | `grader.py` | The code grader (generated; do not edit by hand). |
-| `export.py` | Turns a boards, referee or word-check file (`--task board`, `referee` or `wordcheck`) into upload rows `{"id", "input", "output"}` in one format, or prints the rules text with `--instructions`. |
+| `export.py` | Turns a boards, referee, word-check, Reader or Proposer file (`--task board`, `referee`, `wordcheck`, `reader` or `proposer`) into upload rows `{"id", "input", "output"}` in one format, or prints the rules text with `--instructions`. |
 | `score.py` | Scores a predictions file with `grader.py`. |
 | `pilot_local.py` | Fine-tunes a small open model on the training boards on your own GPU and scores it. Needs `torch`, `transformers` and `peft`. |
 | `team_rows.py` | Writes the referee and word-check rows and `data/team_manifest.json`. See [A team of Models](#a-team-of-models). |
-| `train_local.py` | Trains one Model of the team (player, referee or word check) on your own GPU and scores it. Needs `torch`, `transformers` and `peft`. |
-| `team.py` | The team's loop: a player proposes, a referee and a word check check. Runs on local adapters, an OpenAI-compatible endpoint, or fake Models. |
+| `split_rows.py` | Writes the Reader and Proposer rows and `data/split_manifest.json`. See [Splitting the player](#splitting-the-player-a-reader-and-a-proposer). |
+| `train_local.py` | Trains one Model (player, referee, word check, Reader or Proposer) on your own GPU and scores it. Needs `torch`, `transformers` and `peft`. |
+| `team.py` | The team's loop: a player proposes, a referee and a word check check; or, in the split teams, a Reader writes notes, a Proposer lists words and the referee and word check pick the move. Runs on local adapters, an OpenAI-compatible endpoint, or fake Models. |
 | `test_*.py` | Unit tests (`unittest`) for each script and for the committed data. |
 | `words/` | The word lists and `prepare.py`, which rebuilds them. See [`words/README.md`](words/README.md). |
 | `data/train.boards.jsonl` | 20,000 training boards. |
@@ -124,6 +125,8 @@ grader error counts as not valid. It prints one JSON object with:
 | `data/manifest.json` | The seeds, the counts, the sha256 of every data file and word list, and the solver's statistics. |
 | `data/referee.*.jsonl`, `data/wordcheck.*.jsonl` | The referee's and the word check's rows: train, valid and hidden. See [Rows](#rows). |
 | `data/team_manifest.json` | The seeds, the counts by kind, the mark patterns and the sha256 of every team data file and its inputs. |
+| `data/reader.*.jsonl`, `data/proposer.*.jsonl` | The Reader's and the Proposer's rows: train, valid and hidden. See [The split rows](#the-split-rows). |
+| `data/split_manifest.json` | The seeds, the counts by kind, depth and fit, how often each pool word is a target, and the sha256 of every split data file and its inputs. |
 | `NOTICE.md` | Credits for the word lists. |
 
 `runs/`, where the pilot, `train_local.py` and `team.py` write, is git-ignored.
@@ -234,6 +237,7 @@ python -I fiveletter/words/prepare.py     # the word lists (downloads about 3.7 
 python -I fiveletter/build_grader.py      # grader.py
 python -I fiveletter/make_rows.py         # data/*.boards.jsonl and data/manifest.json (about 2 minutes)
 python -I fiveletter/team_rows.py         # data/referee.*.jsonl, data/wordcheck.*.jsonl, data/team_manifest.json (about 40 seconds)
+python -I fiveletter/split_rows.py        # data/reader.*.jsonl, data/proposer.*.jsonl, data/split_manifest.json (about 3 minutes)
 ```
 
 The seeds are fixed in the code, so a rebuild gives the same bytes. To check that the committed files
@@ -244,9 +248,10 @@ python -I fiveletter/words/prepare.py --check
 python -I fiveletter/build_grader.py --check
 python -I fiveletter/make_rows.py --check
 python -I fiveletter/team_rows.py --check
+python -I fiveletter/split_rows.py --check   # about 3 minutes
 ```
 
-Run the tests (about 30 seconds):
+Run the tests (about 3 minutes):
 
 ```sh
 python -I -m unittest discover -s fiveletter -p "test_*.py"
@@ -502,6 +507,264 @@ With the word check at 0.95 as well:
 
 In this simulation the player's candidates are drawn independently. A real player's mistakes are
 likely to repeat across its candidates on a hard board, so a real team would gain less.
+
+## Splitting the player: a Reader and a Proposer
+
+The player has to do two things in one call: read every mark on the board, and know a common word
+that fits all of them. The split teams give each of those jobs its own Model and keep the two
+checkers:
+
+| Model | Reads | Writes |
+|---|---|---|
+| Reader | the board | short notes that hold everything the board says |
+| Proposer | the notes and the words already rejected | up to 8 common words that fit the notes, or one word |
+| referee | one guess and one word | the five marks, as before: the final check of each word against the original board |
+| word check | five letters | `yes` or `no`, as before: it only orders the words that passed the referee |
+
+**No results are measured yet.** The rows, the training code and the loop are built and tested on
+the CPU, with fake Models; no Reader or Proposer has been trained beyond a short smoke test, and no
+split team has a result.
+
+### The Reader: board in, notes out
+
+The Reader reads the board in `pairs` (or `split`) and writes the notes. For the example board:
+
+```
+l1u0n0a0r0 o1l2i0v0e2
+```
+
+it writes:
+
+```
+lunar olive | _ l _ _ e | has o | spot 1 not l o | out u n a r i v
+```
+
+The notes are parts joined by ` | `, in this order:
+
+- the guesses, oldest first;
+- the five spots: the letter marked 2 there, or `_`;
+- `has`, then each letter the word needs that is not in a spot yet, once per copy (`has -` for none);
+- `spot N not`, then the letters of the word that cannot be in open spot N (only spots that have some);
+- `only N x`, for each letter marked 0 beside copies of it marked 2 or 1: the word has exactly N
+  copies of x;
+- `out`, then the letters not in the word (`out -` for none).
+
+Inside a part, letters go in the order they first appear on the board. An empty board gives
+`_ _ _ _ _ | has - | out -`. A word fits the notes exactly when it fits the board: the notes lose
+nothing. `game.notes(history)` writes them, and the tests check, on every board in `data/`, that
+the words of `valid.txt` that fit the notes are the words that fit the board.
+
+The notes come in four forms. `notes` is the one above; `notes-bare` leaves out the guesses at the
+front. `regex` writes the same facts as one pattern per spot, letters in a to z order:
+
+```
+lunar olive | ^[^ailnoruv]l[^ainruv][^ainruv]e$ has o
+```
+
+and `regex-bare` leaves out the guesses. The Reader's format names the board format and the form:
+`pairs-notes` (the default), `pairs-regex-bare`, `split-notes` and so on, 8 in all
+(`game.READER_FORMATS`).
+
+### The Proposer: notes in, words out
+
+The Proposer reads the notes and the words already rejected:
+
+```
+lunar olive | _ l _ _ e | has o | spot 1 not l o | out u n a r i v | tried -
+```
+
+and lists common words that fit, one space between them:
+
+```
+globe slope close elope
+```
+
+When the words it listed were all rejected, it is asked again with them after `tried`. It can also
+be asked to repair one rejected word: `fix` gives that word whole and spelled out, and the Proposer
+keeps its letters that the notes still need, in the spots where the word has them:
+
+```
+lunar olive | _ l _ _ e | has o | spot 1 not l o | out u n a r i v | fix whole w h o l e | tried alone whole
+```
+
+A tried word is never a right answer. The Proposer's format names the notes form it reads and what
+it writes, 16 formats in all (`game.PROPOSER_FORMATS`):
+
+| Target | Writes |
+|---|---|
+| `list-random` | up to 8 words that fit, in a random order |
+| `list-az` | the first 8 words that fit, in a to z order |
+| `one-random` | one word that fits, drawn at random |
+| `one-solver` | our solver's move (on a repair row, the solver's choice among the words that keep the fix letters) |
+
+So `notes-list-random` (the default) reads `notes` and writes a random list, and
+`regex-bare-one-solver` reads `regex-bare` and writes one word. The words are always words of
+`pool.txt`, never held words.
+
+Each new format has its own rules text, `game.READER_INSTRUCTIONS[format]` or
+`game.PROPOSER_INSTRUCTIONS[format]`, which explains the parts and shows the example board:
+
+```sh
+python -I fiveletter/export.py --instructions --task reader --format pairs-notes --out rules-reader.txt
+python -I fiveletter/export.py --instructions --task proposer --format notes-list-random --out rules-proposer.txt
+```
+
+### The split loop
+
+`--team reader+proposer+referee` or `reader+proposer+referee+wordcheck`. For each board:
+
+1. The Reader writes the notes, once (greedy).
+2. The Proposer is asked once, greedily, with `tried -`.
+3. Its words are checked in order. The referee is asked once per guess on the original board,
+   newest guess first, and its answer is compared with the board's marks as text. A word stops at
+   the first answer that differs.
+4. Without the word check, the first word that passes is the move. With it, each passing word is
+   put to the word check at once, and the first `yes` is the move; if it says `no` to every passing
+   word of that answer, the first passing word is the move. The word check orders, and never vetoes.
+5. If no word passed: one retry (`--retries 1`), with every rejected word after `tried`, sampled at
+   `--temperature` with seed 1, 2, ...; then up to 4 repairs (`--repairs 4`), each with the next
+   rejected word as `fix`, greedy by default (`--repair-temperature 0`). Each answer is checked as
+   in steps 3 and 4.
+6. At most `--max-proposer-calls 6` Proposer calls a board. If nothing passed, the move falls back
+   to the first word of the first answer, and the fallback is recorded.
+
+On the example board, say the Proposer first lists `whole probe alone`. The referee rejects whole
+(olive against whole gives `11002`, the board shows `12002`), then probe and alone. The retry asks
+with `tried whole probe alone` and gets `slope globe`; slope passes both guesses and is the move.
+
+The fix word is whichever word was rejected next, real or not: the loop cannot tell a real word
+from a made-up one without looking it up.
+
+### The core rule
+
+While a split team plays a move, code may join Model text with fixed separators, add the words
+already rejected, spell a word with spaces, compare two strings, split a list on spaces, drop
+repeats, count, and keep Model answers by input. It may not work out a mark or the notes, look a
+word up in any list, filter or rank words by their letters, or edit a Model's answer. The Models do
+all of that. The scoring afterwards uses the real rules.
+
+`test_split_team.py` checks this: it records a fake run, then plays it again with every rule
+function, `score.load_grader` and every word list made to fail, and it pins the exact set of names
+the playing code uses, so a rule reached by another name fails the test too.
+
+### Gold-notes test mode
+
+`--gold-notes` breaks the core rule on purpose: code writes the notes in place of the Reader, so the
+Proposer can be tested alone, on notes that are always right. Its `summary.json` says so in
+`test_mode`, and the run folder ends in `-gold`. **A gold-notes result is not a team result.** The
+Proposer's training and validation rows also hold gold notes, the notes code writes from the board.
+
+### The split rows
+
+`split_rows.py` writes the rows from the boards files. It makes no new boards, and every row keeps
+the split of its board.
+
+| File | Rows | What |
+|---|---|---|
+| `reader.train.jsonl` | 12,000 | every training board with 3 guesses or more (6,740), the empty board, and shallower boards drawn at random |
+| `reader.valid.jsonl`, `reader.hidden.jsonl` | 1,000 and 300 | every validation and hidden board, in file order |
+| `proposer.train.jsonl` | 20,000 | 8,000 `first`, 8,000 `tried` and 4,000 `repair` rows |
+| `proposer.valid.jsonl`, `proposer.hidden.jsonl` | 1,000 and 300 | every validation and hidden board, `first`, in file order |
+
+A Proposer row holds the board and the targets of every variant at once; `export.py` writes the
+input and the output for one format:
+
+    {"id": "pt00152", "board": "t16753", "kind": "tried", "history": [["trade", "10201"], ["least", "02202"]], "tried": ["react", "meats"], "tried_kinds": ["near", "near"], "fix": null, "fix_kind": null, "fix_adds": 0, "random": ["meant"], "az": ["meant"], "solver": "meant", "targets": 1, "depth": 2, "fit_valid": 2, "fit_pool": 1}
+
+`random`, `az` and `solver` are the targets of the four variants (`one-random` takes the first word
+of `random`), and `targets` is how many pool words were right answers. In `notes-list-random`,
+`export.py` writes it as:
+
+    {"id": "pt00152", "input": "trade least | _ e a _ t | has - | spot 1 not t | out r d l s | tried react meats", "output": "meant"}
+
+The three kinds of Proposer row (training boards are drawn more often when few words fit them or
+they have 3 guesses or more):
+
+- `first`: nothing tried yet.
+- `tried`: 1 to 16 words already rejected. A rejected word is a `near` word (a real word that fits
+  every guess but one), a `keep` word (a real word that keeps every letter marked 2 and does not
+  fit), a `nonword` (a one-letter change of a pool word that fits, not in `valid.txt`), or, when
+  none of the kind drawn is left, a `random` real word that does not fit.
+- `repair`: a word to fix, plus up to 15 other rejected words. The targets are the pool words that
+  fit the board and keep the fix word's letters that the notes still need, in its spots. On a board
+  with nothing in `has`, the fix word adds no letter and the targets are every pool word that fits.
+
+No tried word fits the board. No target, tried word or fix word is a held word. The made-up
+strings follow the rules of the team rows: not in `valid.txt`, never one letter from a held word,
+shaped like a word, and free of the blocked letter runs: those of `team_rows.py`, and more kept in
+`split_rows.py`, also as digests.
+
+The empty board is in both `reader.train` and `reader.valid`, and its Proposer input is in both
+`proposer.train` and `proposer.valid`, as the boards files allow. It is 1 of the 1,000 validation
+rows, and every pool word fits it. The scores give it its own line (`by_depth` and
+`recall_by_depth`, depth 0).
+
+```sh
+python -I fiveletter/split_rows.py            # write the files (about 3 minutes)
+python -I fiveletter/split_rows.py --check    # fail if a committed file differs from a rebuild
+python -I fiveletter/export.py fiveletter/data/reader.train.jsonl --task reader --format pairs-notes --out reader.jsonl
+python -I fiveletter/export.py fiveletter/data/proposer.train.jsonl --task proposer --format notes-list-random --out proposer.jsonl
+```
+
+### Training the Reader and the Proposer
+
+`train_local.py` takes `--task reader` and `--task proposer`, with the same base, LoRA settings and
+training loop as the other tasks. The Reader trains 4 rows a pass by default, as its rows are
+longer (`--batch`); the effective batch stays 16. Decoding is held to each output shape: the
+Reader writes only the characters of `game.READER_CHARS`, never a space first, last or twice in a
+row, at most 128 new tokens; the Proposer writes `^[a-z]{5}( [a-z]{5}){0,7}$` for a list and
+`^[a-z]{5}$` for one word. These two shapes read each token's decoded text, so they can write
+spaces.
+
+```sh
+python fiveletter/train_local.py --task reader --format pairs-notes --no-train --eval-rows 50   # the untrained base
+python fiveletter/train_local.py --task reader --format pairs-notes --rows 2000
+python fiveletter/train_local.py --task proposer --format notes-list-random --rows 2000
+python fiveletter/train_local.py --task proposer --format notes-one-solver --rows 2000
+```
+
+Each run writes to `fiveletter/runs/<task>-<format>-<rows>/`, the adapter in `adapter/`.
+Without `--rows`, the Reader trains on 10,000 rows and the Proposer on 11,000.
+
+The Reader's `score.json` has the share of notes exactly right with its Wilson interval, and, by
+the words of `valid.txt` each side lets through, how often the notes were too strict (they rule out
+a word that fits the board), too loose (they let one through that does not), or unreadable; by
+depth and by `fit_valid`. The Proposer's has recall (some listed word is a real word that fits the
+board), overall and on tight boards (at most 5 words of `valid.txt` fit), by depth and by
+`fit_valid`; whether the first word is valid; and, for the first word and all words, how often they
+are real, pool words, made up, or obey the fixed letters, the needed letters and the banned spots.
+
+### Running the split team
+
+Run without `-I`, with the referee's and the word check's adapters from the team above:
+
+```sh
+# Gold-notes test mode: the Proposer alone, on notes code writes. Not a team result.
+python fiveletter/team.py --backend local --team reader+proposer+referee+wordcheck --gold-notes \
+    --boards valid --limit 300 --proposer-format notes-list-random \
+    --proposer-adapter fiveletter/runs/proposer-notes-list-random-2000/adapter \
+    --referee-adapter fiveletter/runs/referee-spaced-8000/adapter \
+    --wordcheck-adapter fiveletter/runs/wordcheck-spaced-6000/adapter
+
+# The whole split team.
+python fiveletter/team.py --backend local --team reader+proposer+referee+wordcheck \
+    --boards valid --limit 300 --reader-format pairs-notes --proposer-format notes-list-random \
+    --reader-adapter fiveletter/runs/reader-pairs-notes-10000/adapter \
+    --proposer-adapter fiveletter/runs/proposer-notes-list-random-2000/adapter \
+    --referee-adapter fiveletter/runs/referee-spaced-8000/adapter \
+    --wordcheck-adapter fiveletter/runs/wordcheck-spaced-6000/adapter
+
+# Fake Models, no GPU.
+python -I fiveletter/team.py --simulate --team reader+proposer+referee --limit 300
+```
+
+The Reader and the Proposer must use the same notes form (`pairs-notes` with `notes-...`,
+`split-regex-bare` with `regex-bare-...`). `--backend endpoint` takes `--reader-model` and
+`--proposer-model` as well. The run folder holds the same four files as the player's team. The
+summary adds recall (some listed word was valid) within the call budget, how many words were
+checked and how many Proposer calls were used per move, the Reader's notes against the gold notes,
+and why each failed move failed: the notes were wrong, no valid word was proposed, the referee
+rejected every valid word or passed a bad one, or the move was a non-word.
 
 Not affiliated with or endorsed by the compilers of ENABLE or 12dicts, Peter Norvig, Alibaba's Qwen
 team or Anthropic.

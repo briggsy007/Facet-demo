@@ -5,12 +5,24 @@
     python fiveletter/train_local.py --task wordcheck --format spaced --rows 6000
     python fiveletter/train_local.py --task player --format pairs --rows 2000
     python fiveletter/train_local.py --task referee --format spaced --rows 8000 --eval-file hidden
+    python fiveletter/train_local.py --task reader --format pairs-notes --rows 2000
+    python fiveletter/train_local.py --task proposer --format notes-list-random --rows 2000
 
 The team has three Models, each for one narrow task:
   player     the board -> one five-letter word
   referee    one guess and one candidate word -> the five marks the guess
              would get if the candidate were the secret word
   wordcheck  five letters -> yes or no: is this a real English word
+
+The split team (see game.py) replaces the player with two Models:
+  reader     the board -> short notes that hold everything the board says
+  proposer   the notes and the words already tried -> a list of common words
+             that fit the notes (or one word, by format)
+Their formats name two things at once: the Reader's is <board>-<notes form>
+(pairs-notes, split-regex-bare, ...), the Proposer's <notes form>-<target>
+(notes-list-random, regex-one-solver, ...). The Proposer's training input is
+always the notes code computes from the board (gold notes). No results are
+measured yet for either.
 
 This is pilot_local.py made generic: the same base, tokenizer, LoRA settings
 and training loop, for any of the three tasks. Run it with the Python that
@@ -31,7 +43,8 @@ text export.py writes), the assistant message is its output. Loss is on the
 output and the end-of-turn token only. AdamW, learning rate 2e-4, a short
 warmup, then a linear decay to zero; an effective batch of 16 through
 gradient accumulation; bf16 autocast when the GPU supports it; activation
-checkpointing, so 8 rows a pass fit on a 4 GB card. The training rows are the
+checkpointing, so 8 rows a pass fit on a 4 GB card (4 for the reader, whose
+rows are longer). The training rows are the
 first --rows rows of the task's training file after a shuffle with a fixed
 seed. Thinking is off: the chat template's generation prompt already closes
 an empty thinking block.
@@ -41,20 +54,35 @@ with schema-constrained output would do it:
   player     ^[a-z]{5}$
   referee    ^[012]{5}$
   wordcheck  exactly yes or no
+  reader     characters of game.READER_CHARS only, no space first or last
+             and never two in a row, at most game.READER_MAX_TOKENS tokens
+  proposer   ^[a-z]{5}( [a-z]{5}){0,7}$ for the list targets, ^[a-z]{5}$
+             for the one-word targets
 Each shape is a small automaton over characters (Shape below). From it, one
-table per task gives the tokens allowed next for each state, built once from
+table per shape gives the tokens allowed next for each state, built once from
 the vocabulary: a token is allowed when every character of its text leads on
 from the state, and the end-of-turn token only where the output may end. So
 every output has the right shape, and the score measures only whether it is
-right.
+right. The old shapes read the tokenizer's raw piece strings, where a space
+is a marker character, so no piece with a space is ever allowed. The reader
+and proposer shapes must write spaces, so they read each token's decoded text
+instead (" globe" for the piece that starts with the space marker).
+
+The reader is scored by score_reader: exact notes, and, by the words of
+valid.txt each side lets through, notes too strict (they rule out a word
+that fits the board) or too loose (they let through one that does not). The
+proposer is scored by score_proposer: recall (some listed word is a real
+word that fits the board), the first word, and how often the words obey the
+fixed letters, the needed letters and the banned spots of the notes.
 
 Writes into --out (default fiveletter/runs/<task>-<format>-<rows>, with
 -hidden added when scoring the hidden rows):
   predictions.jsonl  one {"id", "output"} per eval row, in file order
   score.json         the task's scores plus run facts (rows, epochs, steps,
                      seconds, tokens per row, peak GPU memory). The player is
-                     scored by score.py; the referee and the word check by
-                     score_referee and score_wordcheck below.
+                     scored by score.py; the referee, the word check, the
+                     reader and the proposer by score_referee,
+                     score_wordcheck, score_reader and score_proposer below.
   log.txt            everything this script printed
   adapter/           the trained LoRA (on by default; --no-save-adapter to skip).
                      team.py loads it with --<task>-adapter.
@@ -86,15 +114,28 @@ REPO = "halfspacelabs/facet-massive-qwen3.5-0.8b"  # tokenizer, chat template, L
 BASE = "Qwen/Qwen3.5-0.8B"
 DATA = os.path.join(HERE, "data")
 
+WORDS = os.path.join(HERE, "words")
+
 TASKS = ("player", "referee", "wordcheck")
-TASK_FORMATS = {"player": game.FORMATS, "referee": game.TEAM_FORMATS, "wordcheck": game.TEAM_FORMATS}
-DEFAULT_ROWS = {"player": 2000, "referee": 8000, "wordcheck": 6000}
+SPLIT_TASKS = game.SPLIT_TASKS  # reader, proposer
+ALL_TASKS = TASKS + SPLIT_TASKS
+TASK_FORMATS = {"player": game.FORMATS, "referee": game.TEAM_FORMATS, "wordcheck": game.TEAM_FORMATS,
+                "reader": game.READER_FORMATS, "proposer": game.PROPOSER_FORMATS}
+DEFAULT_ROWS = {"player": 2000, "referee": 8000, "wordcheck": 6000, "reader": 10000, "proposer": 11000}
+# Training rows per forward pass. The Reader's rows are about twice the
+# player's tokens (its rules text is longer), so 8 of them do not fit on a
+# 4 GB card; 4 do. The effective batch stays EFFECTIVE_BATCH either way.
+DEFAULT_BATCH = {"player": 8, "referee": 8, "wordcheck": 8, "reader": 4, "proposer": 8}
 FILES = {
     "player": {"train": "train.boards.jsonl", "valid": "valid.boards.jsonl", "hidden": "hidden.boards.jsonl"},
     "referee": {"train": "referee.train.jsonl", "valid": "referee.valid.jsonl", "hidden": "referee.hidden.jsonl"},
     "wordcheck": {"train": "wordcheck.train.jsonl", "valid": "wordcheck.valid.jsonl",
                   "hidden": "wordcheck.hidden.jsonl"},
+    "reader": {"train": "reader.train.jsonl", "valid": "reader.valid.jsonl", "hidden": "reader.hidden.jsonl"},
+    "proposer": {"train": "proposer.train.jsonl", "valid": "proposer.valid.jsonl",
+                 "hidden": "proposer.hidden.jsonl"},
 }
+TIGHT = 5  # a board is tight when at most this many valid.txt words fit it
 EVAL_FILES = ("valid", "hidden")
 BASE_ADAPTER = "base"  # the adapter name that means the plain base, with no LoRA
 
@@ -112,6 +153,11 @@ class Shape:
     states[s] maps a character to the state it leads to. The output starts in
     state 0 and may end in any state of accept. The automaton has no loops, so
     every output is short.
+
+    decoded says what the token table is built over: False (the old shapes)
+    for the tokenizer's raw piece strings, True for each token's decoded
+    text, which a shape with spaces needs. max_tokens is the most new tokens
+    a generate call writes, the end-of-turn token included.
     """
 
     def __init__(self, name, states, accept):
@@ -120,6 +166,8 @@ class Shape:
         self.accept = frozenset(accept)
         self.alphabet = frozenset(c for s in self.states for c in s)
         self.max_chars = self._longest(0, set())
+        self.decoded = False
+        self.max_tokens = self.max_chars + 1
 
     def _longest(self, s, path):
         if s in path:
@@ -147,6 +195,23 @@ class Shape:
             accept.add(s)
         return cls(name, states, accept)
 
+    @classmethod
+    def word_list(cls, name, max_words):
+        """1 to max_words words of five lowercase letters, one space between: ^[a-z]{5}( [a-z]{5}){0,max_words-1}$.
+
+        Six states per word: five letters, then the state after the fifth
+        letter, where the output may end or a space starts the next word.
+        """
+        states, accept = [], set()
+        for _ in range(max_words):
+            if states:
+                states[-1][" "] = len(states)
+            for _ in range(game.SIZE):
+                states.append({c: len(states) + 1 for c in game.LETTERS})
+            states.append({})
+            accept.add(len(states) - 1)
+        return cls(name, states, accept)
+
     def walk(self, text, state=0):
         """The state after text, from state; None when text cannot follow."""
         for c in text:
@@ -161,9 +226,13 @@ class Shape:
     def table(self, pieces):
         """For each state, {token id: next state} for every token whose text can follow.
 
-        pieces[t] is the text of token t. The tokenizer's own piece strings will
-        do: in a byte-level vocabulary a letter or a digit is itself, and a
-        piece with a space marker or any other character is never allowed.
+        pieces[t] is the text of token t. For a shape with no space the
+        tokenizer's own piece strings will do: in a byte-level vocabulary a
+        letter or a digit is itself, and a piece with a space marker or any
+        other character is never allowed. A shape with spaces needs the
+        decoded texts (LocalModel.token_texts). A text with a character
+        outside the shape's alphabet, such as the replacement character "\\ufffd"
+        of a piece that holds part of a multi-byte letter, is never allowed.
         """
         out = [{} for _ in self.states]
         for t, p in enumerate(pieces):
@@ -205,11 +274,62 @@ class Shape:
         return s
 
 
+class CharsetShape(Shape):
+    """Any text of the given characters, at most max_chars long: no space first
+    or last, and never two spaces in a row.
+
+    Three states: 0 at the start, 1 after any other character (the output may
+    end here), 2 after a space. Unlike Shape it loops, so the length is held
+    by max_tokens in generate and checked by matches; an output cut off at
+    max_tokens may not match.
+    """
+
+    def __init__(self, name, chars, max_chars, max_tokens):
+        rest = {c: 1 for c in chars if c != " "}
+        self.name = name
+        self.states = [dict(rest), {**rest, **({" ": 2} if " " in chars else {})}, dict(rest)]
+        self.accept = frozenset({1})
+        self.alphabet = frozenset(chars)
+        self.max_chars = max_chars
+        self.decoded = False
+        self.max_tokens = max_tokens
+
+    def matches(self, text):
+        return isinstance(text, str) and 0 < len(text) <= self.max_chars and self.walk(text) in self.accept
+
+
+def _decoded(shape, max_tokens=None):
+    """The shape, with its token table built over decoded token texts."""
+    shape.decoded = True
+    if max_tokens is not None:
+        shape.max_tokens = max_tokens
+    return shape
+
+
 SHAPES = {
     "player": Shape.spots("five lowercase letters", [game.LETTERS] * game.SIZE),
     "referee": Shape.spots("five marks", ["012"] * game.SIZE),
     "wordcheck": Shape.choice("yes or no", game.WORDCHECK_ANSWERS),
+    "reader": _decoded(CharsetShape("notes", game.READER_CHARS, game.READER_MAX_CHARS, game.READER_MAX_TOKENS)),
+    "proposer-list": _decoded(Shape.word_list(f"up to {game.PROPOSER_LIST} words", game.PROPOSER_LIST),
+                              game.PROPOSER_MAX_TOKENS),
+    "proposer-one": _decoded(Shape.spots("one word", [game.LETTERS] * game.SIZE)),
 }
+
+
+def shape_key(task, fmt):
+    """The SHAPES key for a task and format: the task itself for player, referee
+    and wordcheck; "reader"; "proposer-list" or "proposer-one" by the
+    Proposer format's target."""
+    if task == "reader":
+        game.reader_format_parts(fmt)
+        return "reader"
+    if task == "proposer":
+        target = game.proposer_format_parts(fmt)[2]
+        return "proposer-list" if target.startswith("list") else "proposer-one"
+    if task in TASKS:
+        return task
+    raise ValueError(f"unknown task {task!r}; use one of {ALL_TASKS}")
 
 
 def rules(task, fmt):
@@ -218,8 +338,8 @@ def rules(task, fmt):
 
 
 def check_task_format(task, fmt):
-    if task not in TASKS:
-        raise ValueError(f"unknown task {task!r}; use one of {TASKS}")
+    if task not in ALL_TASKS:
+        raise ValueError(f"unknown task {task!r}; use one of {ALL_TASKS}")
     if fmt not in TASK_FORMATS[task]:
         raise ValueError(f"task {task} takes format {', '.join(TASK_FORMATS[task])}, not {fmt!r}")
 
@@ -234,6 +354,8 @@ def upload_rows(task, fmt, rows):
     check_task_format(task, fmt)
     if task == "player":
         return export.export_rows(rows, fmt)
+    if task in SPLIT_TASKS:
+        return export.export_split_rows(rows, task, fmt)
     return export.export_team_rows(rows, task, fmt)
 
 
@@ -357,6 +479,232 @@ def score_wordcheck(rows, outputs):
     }
 
 
+# Scoring the reader and the proposer. Standard library only. Both use the
+# real rules (game.fits, game.facts, the word lists): scoring comes after the
+# Model wrote its answer, so it may.
+
+def _int_history(row):
+    """The row's history with int marks, as make_rows.Lexicon.fitting needs."""
+    return [(g, tuple(int(m) for m in ms)) for g, ms in row["history"]]
+
+
+def _depth(row):
+    return row.get("depth", len(row["history"]))
+
+
+def _bin_keys(groups):
+    names = [name for name, _, _ in scoring.BINS] + ["other"]
+    return [k for k in names if k in groups]
+
+
+def _rate(k, n):
+    return {"rows": k, "share": _share(k, n), "wilson95": scoring.wilson(k, n)}
+
+
+def score_reader(rows, outputs, fmt, lexicon, pool):
+    """Scores of Reader outputs against rows {"id", "history", "depth", "fit_valid", ...}.
+
+    lexicon is a make_rows.Lexicon over valid.txt, pool a set of pool words.
+    A row is right when the output is exactly the gold notes,
+    game.notes(history) in the format's wording, with or without the guess
+    words. An output that is not notes in either wording (game.parse_notes
+    raises) is unreadable: wrong, and neither too strict nor too loose. For
+    the rest, A is the valid.txt words the output's notes let through and B
+    the words that fit the board: too_strict when B - A is not empty (the
+    notes rule out a word that fits), too_loose when A - B is not empty (a
+    row can be both), strict_pool when a pool word is ruled out, and
+    same_words_not_exact when A == B but the text differs from the gold.
+    words_wrong: with words, the notes' guess words are not the board's
+    guesses (none is right only on the empty board); bare, the notes have
+    guess words at all.
+    """
+    if len(rows) != len(outputs):
+        raise ValueError("one output per row")
+    _, wording, words = game.reader_format_parts(fmt)
+    n = len(rows)
+    right = unreadable = same = words_wrong = strict = loose = strict_pool = 0
+    by_depth, by_fit = {}, {}
+    chars = []
+    for r, out in zip(rows, outputs):
+        history = _int_history(r)
+        exact = out == game.notes(history, wording, words)
+        right += exact
+        if isinstance(out, str):
+            chars.append(len(out))
+        too_strict = False
+        try:
+            parsed = game.parse_notes(out)
+        except ValueError:
+            parsed = None
+            unreadable += 1
+        if parsed is not None:
+            a = set(game.fitting_by_notes(parsed, lexicon))
+            b = set(lexicon.fitting(history))
+            too_strict = bool(b - a)
+            strict += too_strict
+            loose += bool(a - b)
+            strict_pool += bool((b - a) & pool)
+            same += a == b and not exact
+            guesses = tuple(g for g, _ in history)
+            words_wrong += (parsed["words"] != (guesses or None)) if words else parsed["words"] is not None
+        for groups, key in ((by_depth, _depth(r)), (by_fit, scoring.fit_bin(r.get("fit_valid")))):
+            g = groups.setdefault(key, [0, 0, 0])
+            g[0] += 1
+            g[1] += exact
+            g[2] += too_strict
+
+    def table(groups, keys):
+        return {str(k): {"rows": groups[k][0], "right": groups[k][1], "share": _share(groups[k][1], groups[k][0]),
+                         "too_strict": groups[k][2]} for k in keys}
+
+    return {
+        "task": "reader",
+        "format": fmt,
+        "rows": n,
+        "right": right,
+        "share": _share(right, n),
+        "wilson95": scoring.wilson(right, n),
+        "wrong": n - right,
+        "unreadable": unreadable,
+        "same_words_not_exact": same,
+        "words_wrong": words_wrong,
+        "too_strict": _rate(strict, n),
+        "too_loose": _rate(loose, n),
+        "strict_pool": {"rows": strict_pool, "share": _share(strict_pool, n)},
+        "by_depth": table(by_depth, sorted(by_depth)),
+        "by_fit_valid": table(by_fit, _bin_keys(by_fit)),
+        "chars": {"mean": round(sum(chars) / len(chars), 1) if chars else None, "max": max(chars, default=None)},
+    }
+
+
+PROPOSER_WORD_FACTS = ("pool", "real", "nonword", "obeys", "fixed", "has", "bans", "fits", "valid")
+
+
+def _word_facts(word, history, parsed, valid, pool):
+    """What one listed word is: in the pool, real (in valid.txt), obeys the
+    three rules of the notes (and each one), fits the board, valid (real and fits)."""
+    obeys = game.obeys_notes(word, parsed)
+    real = word in valid
+    fits = game.fits(word, history)
+    return {"pool": word in pool, "real": real, "nonword": not real, "obeys": all(obeys.values()), **obeys,
+            "fits": fits, "valid": real and fits}
+
+
+def _keeps(word, pattern):
+    return all(c is None or word[i] == c for i, c in enumerate(pattern))
+
+
+def _counts(counts, n):
+    return {k: {"count": counts[k], "share": _share(counts[k], n)} for k in PROPOSER_WORD_FACTS}
+
+
+def score_proposer(rows, outputs, fmt, valid, pool):
+    """Scores of Proposer outputs against rows {"id", "history", "tried", "fix", "depth", "fit_valid", ...}.
+
+    valid and pool are sets of words. The listed words are
+    game.split_words(output). Each listed word is checked against the gold
+    facts of the board (game.facts): pool, real (in valid.txt), nonword,
+    obeys (all three of game.obeys_notes: fixed letters, needed letters,
+    banned spots) and each rule, fits (game.fits), valid (real and fits),
+    tried_hit (a word of the row's tried list), keeps_fix (on a row with a
+    fix word, the word keeps the letters of game.repair_pattern).
+    first_word counts the first listed word of each row, with shares over
+    all rows (a row with no word counts only in none); all_words counts every
+    listed word, with shares over all listed words (keeps_fix over the words
+    of rows with a fix). Recall is the share of rows where some listed word
+    is valid; tight rows have at most TIGHT valid words that fit.
+    """
+    if len(rows) != len(outputs):
+        raise ValueError("one output per row")
+    shape = SHAPES[shape_key("proposer", fmt)]
+    n = len(rows)
+    first = dict.fromkeys(PROPOSER_WORD_FACTS, 0)
+    every = dict.fromkeys(PROPOSER_WORD_FACTS, 0)
+    none = words = tried_hit = keeps_fix = fix_words = off_shape = repeats = 0
+    tightness = {"tight": [0, 0], "wide": [0, 0]}  # words, words that obey
+    recall, recall_tight, first_valid = [0, 0], [0, 0], 0
+    by_depth, by_fit = {}, {}
+    for r, out in zip(rows, outputs):
+        off_shape += not shape.matches(out)
+        raw = [w for w in out.split(" ") if re.fullmatch(r"[a-z]{5}", w)] if isinstance(out, str) else []
+        listed = game.split_words(out)
+        repeats += len(raw) != len(listed)
+        history = _int_history(r)
+        parsed = game.facts(history)
+        tried = set(r.get("tried") or ())
+        pattern = game.repair_pattern(parsed, r["fix"]) if r.get("fix") else None
+        tight = isinstance(r.get("fit_valid"), int) and r["fit_valid"] <= TIGHT
+        any_valid = False
+        for k, w in enumerate(listed):
+            f = _word_facts(w, history, parsed, valid, pool)
+            for key in PROPOSER_WORD_FACTS:
+                every[key] += f[key]
+                if k == 0:
+                    first[key] += f[key]
+            first_valid += k == 0 and f["valid"]
+            words += 1
+            tried_hit += w in tried
+            if pattern is not None:
+                fix_words += 1
+                keeps_fix += _keeps(w, pattern)
+            t = tightness["tight" if tight else "wide"]
+            t[0] += 1
+            t[1] += f["obeys"]
+            any_valid = any_valid or f["valid"]
+        none += not listed
+        recall[0] += 1
+        recall[1] += any_valid
+        if tight:
+            recall_tight[0] += 1
+            recall_tight[1] += any_valid
+        for groups, key in ((by_depth, _depth(r)), (by_fit, scoring.fit_bin(r.get("fit_valid")))):
+            g = groups.setdefault(key, [0, 0])
+            g[0] += 1
+            g[1] += any_valid
+
+    def recall_block(k_n):
+        n_rows, k = k_n
+        return {"rows": n_rows, "boards_with_valid": k, "share": _share(k, n_rows),
+                "wilson95": scoring.wilson(k, n_rows)}
+
+    def table(groups, keys):
+        return {str(k): {"rows": groups[k][0], "share": _share(groups[k][1], groups[k][0])} for k in keys}
+
+    return {
+        "task": "proposer",
+        "format": fmt,
+        "rows": n,
+        "off_shape": off_shape,
+        "first_word": {"rows": n, "none": none, **_counts(first, n)},
+        "all_words": {"words": words, **_counts(every, words),
+                      "tried_hit": {"count": tried_hit, "share": _share(tried_hit, words)},
+                      "keeps_fix": {"count": keeps_fix, "words": fix_words, "share": _share(keeps_fix, fix_words)}},
+        "obeys_by_tightness": {k: {"words": v[0], "share": _share(v[1], v[0])} for k, v in tightness.items()},
+        "recall": recall_block(recall),
+        "recall_tight": recall_block(recall_tight),
+        "recall_by_depth": table(by_depth, sorted(by_depth)),
+        "recall_by_fit_valid": table(by_fit, _bin_keys(by_fit)),
+        "first_word_valid": {"rows": n, "valid": first_valid, "share": _share(first_valid, n),
+                             "wilson95": scoring.wilson(first_valid, n)},
+        "distinct_per_list": _share(words, n),
+        "lists_with_repeats": repeats,
+    }
+
+
+_word_lists = {}
+
+
+def word_lists(words_dir=WORDS):
+    """(make_rows.Lexicon over valid.txt, set of valid words, set of pool words), loaded once per folder."""
+    if words_dir not in _word_lists:
+        import make_rows
+        import solver
+        valid = solver.read_words(os.path.join(words_dir, "valid.txt"))
+        pool = solver.read_words(os.path.join(words_dir, "pool.txt"))
+        _word_lists[words_dir] = (make_rows.Lexicon(valid), frozenset(valid), frozenset(pool))
+    return _word_lists[words_dir]
+
+
 # The model on this machine. torch is imported here, only when a model loads.
 
 class Log:
@@ -432,8 +780,18 @@ class LocalModel:
         self.targets = [t for t in targets if t in linear]
 
         self.pieces = tok.convert_ids_to_tokens(list(range(len(tok))))
+        self._texts = None
         self.vocab = self.base.get_output_embeddings().weight.shape[0]
         self._tensors = {}
+
+    def token_texts(self):
+        """The decoded text of each token, built once: " globe" for the piece that
+        starts with the space marker; "�" where a piece holds only part of a
+        multi-byte character."""
+        if self._texts is None:
+            convert = self.tok.convert_tokens_to_string
+            self._texts = [None if p is None else convert([p]) for p in self.pieces]
+        return self._texts
 
     def prompt_ids(self, system, user):
         text = self.tok.apply_chat_template(
@@ -489,15 +847,17 @@ class LocalModel:
         return contextlib.nullcontext()
 
     def shape_tensors(self, task):
-        """(next state, allowed) tensors for a task's shape, built once.
+        """(next state, allowed) tensors for a shape, built once.
 
-        The last state is "done": the end-of-turn token was written, and only
-        it or padding may follow (for rows of a batch that finished early).
+        task is a key of SHAPES: shape_key(task, format), which for the
+        player, the referee and the word check is the task's own name. The
+        last state is "done": the end-of-turn token was written, and only it
+        or padding may follow (for rows of a batch that finished early).
         """
         if task in self._tensors:
             return self._tensors[task]
         torch, shape = self.torch, SHAPES[task]
-        table = shape.table(self.pieces)
+        table = shape.table(self.token_texts() if shape.decoded else self.pieces)
         done = len(shape.states)
         nxt = torch.full((done + 1, self.vocab), done, dtype=torch.long)
         allowed = torch.zeros((done + 1, self.vocab), dtype=torch.bool)
@@ -532,9 +892,10 @@ class LocalModel:
     def generate(self, task, prompts, adapter=None, temperature=0.0, seed=None, n=1):
         """For each prompt (a list of token ids), n outputs as (text, output tokens).
 
-        temperature 0 decodes greedily; above 0 it samples n outputs at that
-        temperature with top_p 1 and no top-k, from torch's generator seeded
-        with seed.
+        task is a key of SHAPES (shape_key(task, format)); the output is held
+        to that shape and to its max_tokens new tokens. temperature 0 decodes
+        greedily; above 0 it samples n outputs at that temperature with top_p
+        1 and no top-k, from torch's generator seeded with seed.
         """
         from transformers import LogitsProcessorList
         torch, tok = self.torch, self.tok
@@ -558,7 +919,7 @@ class LocalModel:
         with self._context(adapter), torch.no_grad(), \
                 torch.autocast(self.device, dtype=torch.bfloat16, enabled=self.bf16):
             gen = self.model.generate(
-                input_ids=ids, attention_mask=mask, max_new_tokens=SHAPES[task].max_chars + 1,
+                input_ids=ids, attention_mask=mask, max_new_tokens=SHAPES[task].max_tokens,
                 eos_token_id=self.end_id, pad_token_id=tok.pad_token_id,
                 logits_processor=LogitsProcessorList([self.processor(task, width)]), **sample)
         out = []
@@ -683,6 +1044,12 @@ def score_outputs(task, fmt, eval_rows, outputs):
         return scoring.score(eval_rows, lines, fmt, scoring.load_grader())
     if task == "referee":
         return score_referee(eval_rows, outputs)
+    if task == "reader":
+        lexicon, _, pool = word_lists()
+        return score_reader(eval_rows, outputs, fmt, lexicon, pool)
+    if task == "proposer":
+        _, valid, pool = word_lists()
+        return score_proposer(eval_rows, outputs, fmt, valid, pool)
     return score_wordcheck(eval_rows, outputs)
 
 
@@ -690,15 +1057,27 @@ def headline(task, result):
     if task == "player":
         return (f"share valid: {result['valid']}/{result['rows']} = {result['share']} "
                 f"(95% {result['wilson95']}); matches solver {result['matches_solver']}")
+    if task == "reader":
+        return (f"exact: {result['right']}/{result['rows']} = {result['share']} (95% {result['wilson95']}); "
+                f"too strict {result['too_strict']['rows']}, too loose {result['too_loose']['rows']}")
+    if task == "proposer":
+        rc, fw = result["recall"], result["first_word_valid"]
+        return (f"recall: {rc['boards_with_valid']}/{rc['rows']} = {rc['share']} (95% {rc['wilson95']}); "
+                f"first word valid {fw['valid']}/{fw['rows']} = {fw['share']}")
     return f"share right: {result['right']}/{result['rows']} = {result['share']} (95% {result['wilson95']})"
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Train one Model of the team locally and score it.")
-    ap.add_argument("--task", required=True, choices=TASKS, help="player, referee or wordcheck")
-    ap.add_argument("--format", required=True, choices=game.FORMATS + game.TEAM_FORMATS,
-                    help="pairs, split or rows for the player; spaced, hyphen or plain for the others")
-    ap.add_argument("--rows", type=int, help="training rows (default: player 2000, referee 8000, wordcheck 6000)")
+    ap.add_argument("--task", required=True, choices=ALL_TASKS,
+                    help="player, referee, wordcheck, reader or proposer")
+    ap.add_argument("--format", required=True,
+                    choices=game.FORMATS + game.TEAM_FORMATS + game.READER_FORMATS + game.PROPOSER_FORMATS,
+                    help="pairs, split or rows for the player; spaced, hyphen or plain for the referee and the "
+                         "word check; <board>-<notes form> for the reader, such as pairs-notes; "
+                         "<notes form>-<target> for the proposer, such as notes-list-random")
+    ap.add_argument("--rows", type=int, help="training rows (default: player 2000, referee 8000, wordcheck 6000, "
+                                             "reader 10000, proposer 11000)")
     ap.add_argument("--epochs", type=int, default=2, help="passes over the training rows (default 2)")
     ap.add_argument("--eval-rows", type=int, default=0, help="score the first M eval rows (default: all)")
     ap.add_argument("--eval-file", default="valid", choices=EVAL_FILES, help="rows to score")
@@ -707,7 +1086,8 @@ def main(argv=None):
     ap.add_argument("--save-adapter", dest="save_adapter", action="store_true", default=True,
                     help="save the trained LoRA under OUT/adapter (the default)")
     ap.add_argument("--no-save-adapter", dest="save_adapter", action="store_false", help="do not save the LoRA")
-    ap.add_argument("--batch", type=int, default=8, help="training rows per forward pass (default 8)")
+    ap.add_argument("--batch", type=int,
+                    help="training rows per forward pass (default 8; 4 for the reader, whose rows are longer)")
     ap.add_argument("--eval-batch", type=int, default=32, help="at most this many rows per generate call (default 32)")
     ap.add_argument("--eval-tokens", type=int, default=4096,
                     help="at most about this many prompt tokens per generate call (default 4096)")
@@ -715,6 +1095,8 @@ def main(argv=None):
     ap.add_argument("--no-grad-checkpoint", dest="grad_checkpoint", action="store_false",
                     help="keep all activations in training: faster, but about 1.2 GB per row on this model")
     args = ap.parse_args(argv)
+    if args.batch is None:
+        args.batch = DEFAULT_BATCH[args.task]
     if args.format not in TASK_FORMATS[args.task]:
         ap.error(f"--task {args.task} takes --format {', '.join(TASK_FORMATS[args.task])}")
     rows = 0 if args.no_train else (args.rows if args.rows is not None else DEFAULT_ROWS[args.task])
@@ -739,6 +1121,7 @@ def main(argv=None):
     lm = LocalModel(log, seed=TRAIN_SEED)
     torch = lm.torch
     system = rules(task, fmt)
+    key = shape_key(task, fmt)
 
     eval_text = upload_rows(task, fmt, eval_rows)
     eval_prompts = [lm.prompt_ids(system, r["input"]) for r in eval_text]
@@ -776,14 +1159,14 @@ def main(argv=None):
     if lm.device == "cuda":
         torch.cuda.reset_peak_memory_stats()
     t0 = time.time()
-    outputs, splits = lm.generate_all(task, eval_prompts, eval_batch=args.eval_batch, eval_tokens=args.eval_tokens)
+    outputs, splits = lm.generate_all(key, eval_prompts, eval_batch=args.eval_batch, eval_tokens=args.eval_tokens)
     if splits:
         log(f"{splits} scoring batches ran out of GPU memory and were split; lower --eval-tokens next time")
     score_seconds = time.time() - t0
     peak_score = round(torch.cuda.max_memory_allocated() / 2**20) if lm.device == "cuda" else None
-    off_shape = sum(1 for o in outputs if not SHAPES[task].matches(o))
+    off_shape = sum(1 for o in outputs if not SHAPES[key].matches(o))
     log(f"scored {len(outputs)} rows in {score_seconds:.1f} s ({len(outputs) / score_seconds:.2f} rows/s); "
-        f"{off_shape} outputs not {SHAPES[task].name}")
+        f"{off_shape} outputs not {SHAPES[key].name}")
 
     with open(os.path.join(out, "predictions.jsonl"), "w", encoding="utf-8", newline="\n") as f:
         f.writelines(json.dumps({"id": r["id"], "output": o}, ensure_ascii=False) + "\n"
@@ -811,6 +1194,20 @@ def main(argv=None):
         log("marks right:", result["marks"]["share"], "wrong by spots:", json.dumps(result["wrong_by_spots"]))
         log("by kind:", json.dumps({k: v["share"] for k, v in result["by_kind"].items()}))
         log("by non-zero marks:", json.dumps({k: v["share"] for k, v in result["by_nonzero_marks"].items()}))
+    elif task == "reader":
+        log("unreadable:", result["unreadable"], "same words, not exact:", result["same_words_not_exact"],
+            "words wrong:", result["words_wrong"], "strict on a pool word:", result["strict_pool"]["rows"])
+        log("by depth:", json.dumps({k: v["share"] for k, v in result["by_depth"].items()}))
+        log("by fit_valid:", json.dumps({k: v["share"] for k, v in result["by_fit_valid"].items()}))
+    elif task == "proposer":
+        fw, aw = result["first_word"], result["all_words"]
+        log("first word: obeys", fw["obeys"]["share"], "fits", fw["fits"]["share"], "nonword", fw["nonword"]["share"],
+            "none", fw["none"])
+        log("all words:", aw["words"], "obeys", aw["obeys"]["share"], "valid", aw["valid"]["share"],
+            "nonword", aw["nonword"]["share"], "tried", aw["tried_hit"]["count"],
+            "per list", result["distinct_per_list"])
+        log("recall tight:", result["recall_tight"]["share"],
+            "by depth:", json.dumps({k: v["share"] for k, v in result["recall_by_depth"].items()}))
     else:
         log("confusion (true -> said):", json.dumps(result["confusion"]))
         log("by kind:", json.dumps({k: v["share"] for k, v in result["by_kind"].items()}))

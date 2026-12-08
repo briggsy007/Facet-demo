@@ -19,6 +19,10 @@ A word fits the board when, for every guess on the board, clue(guess, word)
 gives the marks shown. A history is a sequence of (guess, marks) pairs, oldest
 first. Marks may be a tuple of ints or a string of digits such as "12002".
 
+The split team divides the player's move in two. A Reader Model writes short
+notes about the board (notes()), and a Proposer Model reads the notes and lists
+common words that fit them (render_proposer(), split_words()).
+
 Standard library only.
 """
 
@@ -330,3 +334,404 @@ TEAM_INSTRUCTIONS = {
     "referee": {fmt: _referee_instructions(fmt) for fmt in TEAM_FORMATS},
     "wordcheck": {fmt: _wordcheck_instructions(fmt) for fmt in TEAM_FORMATS},
 }
+
+
+# The split: a Reader writes notes about the board, a Proposer lists words that fit the notes.
+#
+# Notes are a fixed function of the board. Code computes them only to make
+# training labels, for scoring, and in team.py's gold-notes test mode; while a
+# team plays, the Reader Model writes them.
+
+NOTE_WORDINGS = ("notes", "regex")
+NOTE_FORMS = ("notes", "notes-bare", "regex", "regex-bare")  # "-bare": no guess words at the front
+READER_BOARDS = ("pairs", "split")
+READER_FORMATS = tuple(f"{b}-{f}" for b in READER_BOARDS for f in NOTE_FORMS)
+PROPOSER_TARGETS = ("list-random", "list-az", "one-random", "one-solver")
+PROPOSER_FORMATS = tuple(f"{f}-{t}" for f in NOTE_FORMS for t in PROPOSER_TARGETS)
+SPLIT_TASKS = ("reader", "proposer")
+PROPOSER_LIST = 8            # the most words in one Proposer answer
+PROPOSER_MAX_TOKENS = 48     # 8 words and 7 spaces is 47 characters
+READER_CHARS = "abcdefghijklmnopqrstuvwxyz0123456789 _-|^$[]."
+# Room for the notes of every board in data/ (at most 9 guesses). With the guess words at
+# the front, the notes of a board with more than about 12 guesses can be longer than this.
+READER_MAX_CHARS = 256
+READER_MAX_TOKENS = 128
+
+
+def notes_form(wording, words):
+    if wording not in NOTE_WORDINGS:
+        raise ValueError(f"unknown wording {wording!r}; use one of {NOTE_WORDINGS}")
+    return wording if words else f"{wording}-bare"
+
+
+def _form_parts(form):
+    if form not in NOTE_FORMS:
+        raise ValueError(f"unknown notes form {form!r}; use one of {NOTE_FORMS}")
+    return form.split("-")[0], not form.endswith("-bare")
+
+
+def reader_format_parts(fmt):
+    """(board format, wording, words) of a Reader format such as "pairs-notes"."""
+    if fmt not in READER_FORMATS:
+        raise ValueError(f"unknown reader format {fmt!r}; use one of {READER_FORMATS}")
+    board, form = fmt.split("-", 1)
+    return (board,) + _form_parts(form)
+
+
+def proposer_format_parts(fmt):
+    """(wording, words, target) of a Proposer format such as "notes-list-random"."""
+    if fmt not in PROPOSER_FORMATS:
+        raise ValueError(f"unknown proposer format {fmt!r}; use one of {PROPOSER_FORMATS}")
+    for t in PROPOSER_TARGETS:
+        if fmt.endswith("-" + t):
+            return _form_parts(fmt[: -len(t) - 1]) + (t,)
+    raise AssertionError("not reached")
+
+
+def facts(history):
+    """What the board says about the secret word, as the parts the notes show.
+
+    Letters keep the order they first appear on the board (oldest guess
+    first, left to right). fixed: the letter marked 2 in each spot, or None.
+    has: each letter the word needs beyond its fixed copies, once per copy.
+    bans: per spot, the letters of the word that cannot be there (never a
+    fixed spot, never an out letter). only: (letter, n) when a guess marks a
+    copy of the letter 0 beside n copies marked 1 or 2, n >= 1: the word has
+    exactly n. out: letters marked 0 with no copy marked 1 or 2 in that guess.
+    """
+    history = [(_check_guess(g), _marks(m)) for g, m in history]
+    order = list(dict.fromkeys("".join(g for g, _ in history)))
+    fixed = [None] * SIZE
+    banned = [set() for _ in range(SIZE)]
+    least = Counter()
+    exact = {}
+    for g, ms in history:
+        pos = Counter()
+        zero = set()
+        for i, (c, m) in enumerate(zip(g, ms)):
+            if m == 2:
+                fixed[i] = c
+                pos[c] += 1
+            else:
+                banned[i].add(c)
+                if m == 1:
+                    pos[c] += 1
+                else:
+                    zero.add(c)
+        for c, n in pos.items():
+            least[c] = max(least[c], n)
+        for c in zero:
+            exact[c] = pos[c]
+    out = tuple(c for c in order if exact.get(c) == 0)
+    fixed_count = Counter(c for c in fixed if c)
+    has = []
+    for c in order:
+        has += [c] * max(0, least[c] - fixed_count[c])
+    bans = tuple(() if fixed[i] else tuple(c for c in order if c in banned[i] and c not in out)
+                 for i in range(SIZE))
+    only = tuple((c, exact[c]) for c in order if exact.get(c, 0) > 0)
+    return {"words": tuple(g for g, _ in history), "fixed": tuple(fixed), "has": tuple(has),
+            "bans": bans, "only": only, "out": out}
+
+
+def render_notes(parsed, wording):
+    """The notes text for facts() or parse_notes() output; words lead when parsed["words"] is not empty."""
+    words = parsed["words"]
+    head = (" ".join(words) + " | ") if words else ""
+    if wording == "notes":
+        parts = [" ".join(c or "_" for c in parsed["fixed"]),
+                 "has " + (" ".join(parsed["has"]) or "-")]
+        for i, b in enumerate(parsed["bans"]):
+            if b:
+                parts.append(f"spot {i + 1} not " + " ".join(b))
+        for c, n in parsed["only"]:
+            parts.append(f"only {n} {c}")
+        parts.append("out " + (" ".join(parsed["out"]) or "-"))
+        return head + " | ".join(parts)
+    if wording == "regex":
+        out = set(parsed["out"])
+        spots = []
+        for i in range(SIZE):
+            if parsed["fixed"][i]:
+                spots.append(parsed["fixed"][i])
+            else:
+                cls = sorted(out | set(parsed["bans"][i]))
+                spots.append("[^" + "".join(cls) + "]" if cls else ".")
+        text = "^" + "".join(spots) + "$"
+        if parsed["has"]:
+            text += " has " + " ".join(sorted(parsed["has"]))
+        for c, n in sorted(parsed["only"]):
+            text += f" only {n} {c}"
+        return head + text
+    raise ValueError(f"unknown wording {wording!r}; use one of {NOTE_WORDINGS}")
+
+
+def notes(history, wording="notes", words=True):
+    """The notes for a board: a word fits the notes exactly when it fits the board."""
+    f = facts(history)
+    if not words:
+        f["words"] = None
+    return render_notes(f, wording)
+
+
+_WORDS = r"[a-z]{5}(?: [a-z]{5})*"
+_NOTES_TEXT = re.compile(
+    r"(?:(?P<words>" + _WORDS + r") \| )?"
+    r"(?P<fixed>[a-z_](?: [a-z_]){4})"
+    r" \| has (?P<has>-|[a-z](?: [a-z])*)"
+    r"(?P<bans>(?: \| spot [1-5] not [a-z](?: [a-z])*)*)"
+    r"(?P<only>(?: \| only [1-9] [a-z])*)"
+    r" \| out (?P<out>-|[a-z](?: [a-z])*)")
+_REGEX_TEXT = re.compile(
+    r"(?:(?P<words>" + _WORDS + r") \| )?"
+    r"\^(?P<spots>(?:[a-z]|\.|\[\^[a-z]+\]){5})\$"
+    r"(?: has (?P<has>[a-z](?: [a-z])*))?"
+    r"(?P<only>(?: only [1-9] [a-z])*)")
+_REGEX_SPOT = re.compile(r"[a-z]|\.|\[\^([a-z]+)\]")
+
+
+def _not_notes(text):
+    return ValueError(f"not notes: {text!r}")
+
+
+def parse_notes(text):
+    """The parts of a notes text in either wording, as facts() gives them, plus "wording".
+
+    words is None when the text has no guess words. Regex wording: out is
+    every letter banned in all open spots that the word does not need, and
+    bans are the rest. ValueError for any other text.
+    """
+    if not isinstance(text, str):
+        raise _not_notes(text)
+    m = _NOTES_TEXT.fullmatch(text)
+    if m:
+        words = tuple(m["words"].split(" ")) if m["words"] else None
+        fixed = tuple(None if c == "_" else c for c in m["fixed"].split(" "))
+        has = () if m["has"] == "-" else tuple(m["has"].split(" "))
+        bans = [()] * SIZE
+        nxt = 0
+        for b in re.finditer(r" \| spot ([1-5]) not ([a-z](?: [a-z])*)", m["bans"]):
+            i = int(b[1]) - 1
+            letters = tuple(b[2].split(" "))
+            if i < nxt or fixed[i] or len(set(letters)) != len(letters):
+                raise _not_notes(text)
+            nxt = i + 1
+            bans[i] = letters
+        only = tuple((o[2], int(o[1])) for o in re.finditer(r" \| only ([1-9]) ([a-z])", m["only"]))
+        out = () if m["out"] == "-" else tuple(m["out"].split(" "))
+        if len(set(out)) != len(out) or len({c for c, _ in only}) != len(only):
+            raise _not_notes(text)
+        return {"wording": "notes", "words": words, "fixed": fixed, "has": has, "bans": tuple(bans),
+                "only": only, "out": out}
+    m = _REGEX_TEXT.fullmatch(text)
+    if m:
+        words = tuple(m["words"].split(" ")) if m["words"] else None
+        spots = list(_REGEX_SPOT.finditer(m["spots"]))
+        fixed = tuple(s[0] if s[0] != "." and not s[1] else None for s in spots)
+        classes = []
+        for s in spots:
+            letters = s[1] or ""
+            if list(letters) != sorted(set(letters)):
+                raise _not_notes(text)
+            classes.append(set(letters))
+        has = tuple(m["has"].split(" ")) if m["has"] else ()
+        only = tuple((o[2], int(o[1])) for o in re.finditer(r" only ([1-9]) ([a-z])", m["only"]))
+        if len({c for c, _ in only}) != len(only):
+            raise _not_notes(text)
+        opens = [i for i in range(SIZE) if fixed[i] is None]
+        common = set.intersection(*[classes[i] for i in opens]) if opens else set()
+        needed = {c for c in fixed if c} | set(has) | {c for c, _ in only}
+        out = tuple(sorted(common - needed))
+        bans = tuple(tuple(sorted(classes[i] - set(out))) for i in range(SIZE))
+        return {"wording": "regex", "words": words, "fixed": fixed, "has": has, "bans": bans,
+                "only": only, "out": out}
+    raise _not_notes(text)
+
+
+def _needed(parsed):
+    need = Counter(c for c in parsed["fixed"] if c)
+    need.update(parsed["has"])
+    return need
+
+
+def _fits_notes(word, parsed, need):
+    fixed, bans = parsed["fixed"], parsed["bans"]
+    for i in range(SIZE):
+        if (fixed[i] and word[i] != fixed[i]) or word[i] in bans[i]:
+            return False
+    for c in parsed["out"]:
+        if c in word:
+            return False
+    for c, n in need.items():
+        if word.count(c) < n:
+            return False
+    for c, n in parsed["only"]:
+        if word.count(c) != n:
+            return False
+    return True
+
+
+def fits_notes(word, parsed):
+    """True when word fits the parsed notes. For training labels, scoring and tests only."""
+    if not (isinstance(word, str) and len(word) == SIZE and all(c in LETTERS for c in word)):
+        return False
+    return _fits_notes(word, parsed, _needed(parsed))
+
+
+def obeys_notes(word, parsed):
+    """The three rules a Proposer answer is scored on: {"fixed", "has", "bans"}, each True or False."""
+    return {
+        "fixed": all(not c or word[i] == c for i, c in enumerate(parsed["fixed"])),
+        "has": all(word.count(c) >= n for c, n in _needed(parsed).items()),
+        "bans": all(word[i] not in parsed["bans"][i] for i in range(SIZE)),
+    }
+
+
+def fitting_by_notes(parsed, lexicon):
+    """The words of a make_rows.Lexicon (or any object with words, at, has) that fit the notes, in list order.
+
+    The letter indexes only narrow the search; fits_notes makes the call.
+    """
+    musts = [lexicon.at[i][c] for i, c in enumerate(parsed["fixed"]) if c]
+    musts += [lexicon.has[c] for c in sorted(set(parsed["has"]) | {c for c, _ in parsed["only"]})]
+    keep = set.intersection(*sorted(musts, key=len)) if musts else set(range(len(lexicon.words)))
+    for i in range(SIZE):
+        for b in parsed["bans"][i]:
+            keep = keep - lexicon.at[i][b]
+    for c in parsed["out"]:
+        keep = keep - lexicon.has[c]
+    need = _needed(parsed)
+    return [w for w in (lexicon.words[n] for n in sorted(keep))
+            if isinstance(w, str) and len(w) == SIZE and all(c in LETTERS for c in w)
+            and _fits_notes(w, parsed, need)]
+
+
+def repair_pattern(parsed, word):
+    """The fixed letters, plus each needed letter where word has it in an allowed open spot.
+
+    Left to right: an open spot takes word's letter when the notes still need
+    a copy of it (in has) and do not ban it there. A tuple of five letters or None.
+    """
+    pattern = list(parsed["fixed"])
+    need = Counter(parsed["has"])
+    for i, c in enumerate(word):
+        if not pattern[i] and need[c] > 0 and c not in parsed["bans"][i] and c not in parsed["out"]:
+            pattern[i] = c
+            need[c] -= 1
+    return tuple(pattern)
+
+
+def render_proposer(notes_text, tried, fix=None):
+    """The Proposer's input: the notes, then " | fix <w> <w spelled>" on a repair, then " | tried ..." or " | tried -"."""
+    text = notes_text
+    if fix is not None:
+        text += f" | fix {fix} {spell(fix, 'spaced')}"
+    return text + " | tried " + (" ".join(tried) if tried else "-")
+
+
+_PROPOSER_TEXT = re.compile(r"(?P<notes>.+?)(?: \| fix (?P<fix>[a-z]{5}) (?P<spelled>[a-z](?: [a-z]){4}))?"
+                            r" \| tried (?P<tried>-|" + _WORDS + r")")
+
+
+def parse_proposer(text):
+    """(notes text, fix word or None, tried list) from a Proposer input; ValueError otherwise."""
+    m = _PROPOSER_TEXT.fullmatch(text) if isinstance(text, str) else None
+    if not m or (m["fix"] and spell(m["fix"], "spaced") != m["spelled"]):
+        raise ValueError(f"not a proposer input: {text!r}")
+    return m["notes"], m["fix"], ([] if m["tried"] == "-" else m["tried"].split(" "))
+
+
+def split_words(text):
+    """The five-letter words of an answer, in order, repeats dropped: split on spaces, keep [a-z]{5} pieces."""
+    if not isinstance(text, str):
+        return []
+    return list(dict.fromkeys(w for w in text.split(" ") if re.fullmatch(r"[a-z]{5}", w)))
+
+
+# The rules text each split Model gets.
+
+_EXAMPLE_TRIED = ["alone", "whole"]
+_EXAMPLE_ANSWER = {"list-random": "globe slope close elope", "list-az": "close elope globe slope",
+                   "one-random": "globe", "one-solver": "slope"}
+
+
+def _how_notes(wording, words):
+    if wording == "notes":
+        return [
+            "Notes are parts joined by \" | \", in this order:",
+            *(["the guesses, oldest first;"] if words else []),
+            "the five spots: the letter marked 2 there, or _;",
+            "has, then each letter the word needs that is not in a spot yet, once per copy (has - for none);",
+            "spot N not, then the letters of the word that cannot be in open spot N (only spots that have some);",
+            "only N x, for each letter marked 0 beside copies marked 2 or 1: the word has exactly N copies of x;",
+            "out, then the letters not in the word (out - for none).",
+            "Inside a part, letters go in the order they first appear on the board.",
+        ]
+    return [
+        ("Notes: the guesses, oldest first, then \" | \", then ^, one item per spot, and $." if words
+         else "Notes: ^, one item per spot, and $.")
+        + " An item is the letter marked 2 there; else [^...] with every "
+        "letter that cannot be there (letters not in the word, and letters of the word ruled out of that spot); "
+        "else . when any letter can be there.",
+        "Then has and each letter the word needs that is not in a spot yet, once per copy, if any.",
+        "Then only N x for each letter marked 0 beside copies marked 2 or 1: the word has exactly N copies of x.",
+        "Letters go in a to z order.",
+    ]
+
+
+def _reader_instructions(fmt):
+    board, wording, words = reader_format_parts(fmt)
+    two, one, zero = SYMBOLS[board]
+    return "\n".join([
+        "Five-letter word game note taker. The input is a board: every guess so far, each letter with a mark:",
+        f"{two} means the letter is in that spot.",
+        f"{one} means the letter is in the word, in another spot.",
+        f"{zero} means the letter is not in the word, or the word has no more copies of it than the copies "
+        f"marked {two} or {one}.",
+        f"{_BOARD_TEXT[board]} An empty board reads {EMPTY_BOARD}.",
+        "Write notes that hold everything the board says: a word fits the notes exactly when it fits the board.",
+        *_how_notes(wording, words),
+        "Examples:",
+        f"{render(EXAMPLE, board)} gives {notes(EXAMPLE, wording, words)}",
+        f"{EMPTY_BOARD} gives {notes([], wording, words)}",
+        "Write the notes only.",
+    ])
+
+
+def _proposer_instructions(fmt):
+    wording, words, target = proposer_format_parts(fmt)
+    if wording == "notes":
+        about = ("The notes are parts joined by \" | \": "
+                 + ("the guesses so far; " if words else "")
+                 + "the five spots, a known letter or _; has: letters the word also needs, once per copy; "
+                 "spot N not: letters that cannot be in spot N; only N x: the word has exactly N copies of x; "
+                 "out: letters not in the word. - means none.")
+    else:
+        about = ("The notes are "
+                 + ("the guesses so far, \" | \", then " if words else "")
+                 + "a pattern from ^ to $, one item per spot: a known letter, [^...] for letters that cannot "
+                 "be there, or . for any letter; then has and letters the word also needs, once per copy; "
+                 "then only N x when the word has exactly N copies of x.")
+    if target.startswith("list"):
+        reply = (f"Reply with up to {PROPOSER_LIST} different common English words of five lowercase letters "
+                 "that fit the notes and were not tried, one space between words"
+                 + (", in a to z order: the first ones that fit." if target == "list-az" else "."))
+    else:
+        reply = "Reply with one common English word of five lowercase letters that fits the notes and was not tried."
+    first = notes(EXAMPLE, wording, words)
+    return "\n".join([
+        "Five-letter word game word finder. The input is notes about the secret word, then the words already tried.",
+        about,
+        "On a repair, fix comes next, with a rejected word written whole and spelled out: keep its letters that "
+        "the notes still need, in the spots where it has them, and find words that fit with them there.",
+        "Last comes tried and every word already rejected, or tried -. Never write a tried word.",
+        reply,
+        "Examples:",
+        f"{render_proposer(first, [])} gives {_EXAMPLE_ANSWER[target]}",
+        f"{render_proposer(first, _EXAMPLE_TRIED, 'whole')} gives {_EXAMPLE_ANSWER[target]}",
+        "Write the words only." if target.startswith("list") else "Write the word only.",
+    ])
+
+
+READER_INSTRUCTIONS = {fmt: _reader_instructions(fmt) for fmt in READER_FORMATS}
+PROPOSER_INSTRUCTIONS = {fmt: _proposer_instructions(fmt) for fmt in PROPOSER_FORMATS}
