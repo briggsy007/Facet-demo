@@ -35,6 +35,15 @@ or game.PROPOSER_INSTRUCTIONS[format].
     python -I fiveletter/export.py fiveletter/data/proposer.train.jsonl --task proposer --format notes-list-random --out rows.jsonl
     python -I fiveletter/export.py --instructions --task proposer --format notes-one-solver --out rules.txt
 
+A spelled format is a board or Proposer format with -spelled after it
+(game.PLAYER_SPELLED_FORMATS, game.PROPOSER_SPELLED_FORMATS): the same rows,
+with each output word written one letter at a time, game.spell_words: "s l o p e"
+for one word, "g l o b e, s l o p e" for a list. Its rules text is
+game.PLAYER_SPELLED_INSTRUCTIONS[format] or game.PROPOSER_SPELLED_INSTRUCTIONS[format].
+
+    python -I fiveletter/export.py fiveletter/data/train.boards.jsonl --format pairs-spelled --out rows.jsonl
+    python -I fiveletter/export.py fiveletter/data/proposer.train.jsonl --task proposer --format notes-list-random-spelled --out rows.jsonl
+
 Writes LF line ends to standard output, or to --out. In Windows PowerShell 5,
 `>` rewrites the bytes as UTF-16, so use --out there.
 
@@ -59,9 +68,14 @@ def read_boards(path):
 
 
 def export_rows(boards, fmt, limit=None):
-    """Upload rows for the first limit boards (all when limit is None)."""
-    if fmt not in game.FORMATS:
-        raise ValueError(f"unknown format {fmt!r}; use one of {game.FORMATS}")
+    """Upload rows for the first limit boards (all when limit is None).
+
+    fmt is a board format, or a spelled player format such as pairs-spelled:
+    the board in its base format, the move spelled ("s l o p e").
+    """
+    board_fmt, spelled = game.spelled_base(fmt)
+    if fmt not in game.FORMATS + game.PLAYER_SPELLED_FORMATS:
+        raise ValueError(f"unknown format {fmt!r}; use one of {game.FORMATS + game.PLAYER_SPELLED_FORMATS}")
     if limit is not None:
         boards = boards[:limit]
     seen = set()
@@ -73,7 +87,8 @@ def export_rows(boards, fmt, limit=None):
         seen.add(key)
         if not isinstance(b.get("move"), str):
             raise ValueError(f"board {key!r} has no move")
-        rows.append({"id": b["id"], "input": game.render(b["history"], fmt), "output": b["move"]})
+        move = game.spell_words([b["move"]]) if spelled else b["move"]
+        rows.append({"id": b["id"], "input": game.render(b["history"], board_fmt), "output": move})
     return rows
 
 
@@ -113,6 +128,15 @@ SPLIT_EXPORT_TASKS = game.SPLIT_TASKS
 ALL_TASKS = TASKS + SPLIT_EXPORT_TASKS
 TASK_FORMATS = {"board": game.FORMATS, "referee": game.TEAM_FORMATS, "wordcheck": game.TEAM_FORMATS,
                 "reader": game.READER_FORMATS, "proposer": game.PROPOSER_FORMATS}
+# The spelled formats: the same rows, the output written one letter at a time.
+SPELLED_TASK_FORMATS = {"board": game.PLAYER_SPELLED_FORMATS, "proposer": game.PROPOSER_SPELLED_FORMATS}
+
+
+def task_formats(task):
+    """Every format a task takes: TASK_FORMATS[task], then its spelled formats."""
+    return TASK_FORMATS[task] + SPELLED_TASK_FORMATS.get(task, ())
+
+
 _TARGET_OUTPUT = {
     "list-random": lambda r: " ".join(r["random"]),
     "list-az": lambda r: " ".join(r["az"]),
@@ -148,8 +172,9 @@ def export_split_rows(rows, task, fmt, limit=None):
     """Upload rows for the first limit Reader or Proposer rows (all when limit is None)."""
     if task not in game.SPLIT_TASKS:
         raise ValueError(f"unknown task {task!r}; use one of {game.SPLIT_TASKS}")
-    if fmt not in TASK_FORMATS[task]:
-        raise ValueError(f"unknown format {fmt!r} for {task}; use one of {TASK_FORMATS[task]}")
+    if fmt not in task_formats(task):
+        raise ValueError(f"unknown format {fmt!r} for {task}; use one of {task_formats(task)}")
+    spelled = game.spelled_base(fmt)[1]
     if task == "reader":
         board, wording, words = game.reader_format_parts(fmt)
     else:
@@ -168,20 +193,27 @@ def export_split_rows(rows, task, fmt, limit=None):
             out.append({"id": r["id"], "input": game.render(r["history"], board), "output": notes})
         else:
             _check_proposer_row(r, key)
+            output = _TARGET_OUTPUT[target](r)
+            if spelled:
+                output = game.spell_words(output.split(" "))
             out.append({"id": r["id"], "input": game.render_proposer(notes, r["tried"], r["fix"]),
-                        "output": _TARGET_OUTPUT[target](r)})
+                        "output": output})
     return out
 
 
 def instructions(task, fmt):
     """The rules text a model gets for a task and format."""
     if task == "board":
+        if fmt in game.PLAYER_SPELLED_FORMATS:
+            return game.PLAYER_SPELLED_INSTRUCTIONS[fmt]
         if fmt not in game.FORMATS:
-            raise ValueError(f"unknown format {fmt!r} for board; use one of {game.FORMATS}")
+            raise ValueError(f"unknown format {fmt!r} for board; use one of {task_formats('board')}")
         return game.INSTRUCTIONS[fmt]
     if task in game.SPLIT_TASKS:
-        if fmt not in TASK_FORMATS[task]:
-            raise ValueError(f"unknown format {fmt!r} for {task}; use one of {TASK_FORMATS[task]}")
+        if fmt not in task_formats(task):
+            raise ValueError(f"unknown format {fmt!r} for {task}; use one of {task_formats(task)}")
+        if fmt in game.PROPOSER_SPELLED_FORMATS:
+            return game.PROPOSER_SPELLED_INSTRUCTIONS[fmt]
         return game.READER_INSTRUCTIONS[fmt] if task == "reader" else game.PROPOSER_INSTRUCTIONS[fmt]
     if task not in game.TEAM_TASKS:
         raise ValueError(f"unknown task {task!r}; use one of {ALL_TASKS}")
@@ -201,10 +233,12 @@ def main(argv=None):
     ap.add_argument("--task", default="board", choices=ALL_TASKS,
                     help="what the file holds: board (the default), referee, wordcheck, reader or proposer")
     ap.add_argument("--format", required=True,
-                    choices=game.FORMATS + game.TEAM_FORMATS + game.READER_FORMATS + game.PROPOSER_FORMATS,
+                    choices=game.FORMATS + game.TEAM_FORMATS + game.READER_FORMATS + game.PROPOSER_FORMATS
+                    + game.PLAYER_SPELLED_FORMATS + game.PROPOSER_SPELLED_FORMATS,
                     help="the input format: pairs, split or rows for boards; spaced, hyphen or plain for the "
                          "referee and the word check; a name of game.READER_FORMATS or game.PROPOSER_FORMATS "
-                         "for the reader and the proposer")
+                         "for the reader and the proposer; a board or proposer format with -spelled after it "
+                         "for the same rows with the output spelled (g l o b e)")
     ap.add_argument("--limit", type=int, help="keep only the first N boards")
     ap.add_argument("--out", help="write here instead of standard output")
     ap.add_argument("--instructions", action="store_true",
@@ -212,7 +246,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     if args.limit is not None and args.limit < 0:
         ap.error("--limit must be 0 or more")
-    allowed = TASK_FORMATS[args.task]
+    allowed = task_formats(args.task)
     if args.format not in allowed:
         ap.error(f"--task {args.task} takes --format {', '.join(allowed)}")
     if args.instructions:

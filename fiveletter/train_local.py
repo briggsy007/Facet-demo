@@ -58,6 +58,10 @@ with schema-constrained output would do it:
              and never two in a row, at most game.READER_MAX_TOKENS tokens
   proposer   ^[a-z]{5}( [a-z]{5}){0,7}$ for the list targets, ^[a-z]{5}$
              for the one-word targets
+  spelled    ^[a-z]( [a-z]){4}$ for one word (the player's -spelled
+             formats and the Proposer's one-word ones), and
+             ^[a-z]( [a-z]){4}(, [a-z]( [a-z]){4}){0,7}$ for a list, one
+             letter per token (SpelledShape)
 Each shape is a small automaton over characters (Shape below). From it, one
 table per shape gives the tokens allowed next for each state, built once from
 the vocabulary: a token is allowed when every character of its text leads on
@@ -74,6 +78,17 @@ that fits the board) or too loose (they let through one that does not). The
 proposer is scored by score_proposer: recall (some listed word is a real
 word that fits the board), the first word, and how often the words obey the
 fixed letters, the needed letters and the banned spots of the notes.
+
+A spelled format (pairs-spelled, notes-list-random-spelled, ...) trains on
+the same rows with the answer written one letter per token: "g l o b e", or
+"g l o b e, s l o p e" for a list. A model writes a plain word as one or two
+whole tokens, so it cannot see its letters; spelled, each letter is a token
+it wrote. Scoring turns the spelled answer back into plain words
+(game.unspell) and scores them with exactly the plain format's code; an
+answer not in the spelled shape counts as off shape.
+
+    python fiveletter/train_local.py --task proposer --format notes-one-random-spelled --rows 2000
+    python fiveletter/train_local.py --task player --format pairs-spelled --rows 2000
 
 Writes into --out (default fiveletter/runs/<task>-<format>-<rows>, with
 -hidden added when scoring the hidden rows):
@@ -121,6 +136,8 @@ SPLIT_TASKS = game.SPLIT_TASKS  # reader, proposer
 ALL_TASKS = TASKS + SPLIT_TASKS
 TASK_FORMATS = {"player": game.FORMATS, "referee": game.TEAM_FORMATS, "wordcheck": game.TEAM_FORMATS,
                 "reader": game.READER_FORMATS, "proposer": game.PROPOSER_FORMATS}
+# The spelled formats: the same rows, the answer written one letter per token ("g l o b e").
+SPELLED_TASK_FORMATS = {"player": game.PLAYER_SPELLED_FORMATS, "proposer": game.PROPOSER_SPELLED_FORMATS}
 DEFAULT_ROWS = {"player": 2000, "referee": 8000, "wordcheck": 6000, "reader": 10000, "proposer": 11000}
 # Training rows per forward pass. The Reader's rows are about twice the
 # player's tokens (its rules text is longer), so 8 of them do not fit on a
@@ -298,6 +315,43 @@ class CharsetShape(Shape):
         return isinstance(text, str) and 0 < len(text) <= self.max_chars and self.walk(text) in self.accept
 
 
+class SpelledShape(Shape):
+    """1 to max_words words, each spelled one letter per token, a comma and a space between words:
+    ^[a-z]( [a-z]){4}(, [a-z]( [a-z]){4}){0,max_words-1}$.
+
+    The characters make an automaton like Shape.word_list's. The token table
+    allows only three kinds of token, so every letter the Model writes is a
+    token of its own, the way the tokenizer splits a spelled answer: a bare
+    letter ("g") for the first letter of the answer, a space and a letter
+    (" l") for every other letter, the first letter of a later word included,
+    and a comma (",") after the fifth letter of a word. So "g l o b e, s l o p e"
+    is written g, " l", " o", " b", " e", ",", " s", " l", " o", " p", " e".
+    No other token is ever allowed: not a lone space, not a word, not ", ".
+    max_tokens is one token per letter and comma, plus the end-of-turn token.
+    """
+
+    def __init__(self, name, max_words):
+        states, accept = [], set()
+        for _ in range(max_words):
+            if states:
+                states[-1][","] = len(states)
+                states.append({" ": len(states) + 1})
+            for i in range(game.SIZE):
+                if i:
+                    states.append({" ": len(states) + 1})
+                states.append({c: len(states) + 1 for c in game.LETTERS})
+            states.append({})
+            accept.add(len(states) - 1)
+        super().__init__(name, states, accept)
+        self.decoded = True
+        self.units = frozenset(game.LETTERS) | {" " + c for c in game.LETTERS} | {","}
+        self.max_tokens = game.SIZE * max_words + (max_words - 1) + 1
+
+    def table(self, pieces):
+        """Shape.table over the tokens whose text is one unit: a letter, a space and a letter, or a comma."""
+        return super().table([p if p in self.units else None for p in pieces])
+
+
 def _decoded(shape, max_tokens=None):
     """The shape, with its token table built over decoded token texts."""
     shape.decoded = True
@@ -315,12 +369,25 @@ SHAPES = {
                               game.PROPOSER_MAX_TOKENS),
     "proposer-one": _decoded(Shape.spots("one word", [game.LETTERS] * game.SIZE)),
 }
+# The shapes of the spelled formats, keyed by the plain format's key with -spelled after it.
+SPELLED_SHAPES = {
+    "player-spelled": SpelledShape("five letters, spelled", 1),
+    "proposer-list-spelled": SpelledShape(f"up to {game.PROPOSER_LIST} words, spelled", game.PROPOSER_LIST),
+    "proposer-one-spelled": SpelledShape("one word, spelled", 1),
+}
+ALL_SHAPES = {**SHAPES, **SPELLED_SHAPES}
 
 
 def shape_key(task, fmt):
-    """The SHAPES key for a task and format: the task itself for player, referee
+    """The ALL_SHAPES key for a task and format: the task itself for player, referee
     and wordcheck; "reader"; "proposer-list" or "proposer-one" by the
-    Proposer format's target."""
+    Proposer format's target. A spelled format's key is its base format's key
+    with -spelled after it: "player-spelled", "proposer-list-spelled"."""
+    base, spelled = game.spelled_base(fmt)
+    if spelled:
+        if fmt not in SPELLED_TASK_FORMATS.get(task, ()):
+            raise ValueError(f"task {task!r} takes no spelled format {fmt!r}")
+        return shape_key(task, base) + "-" + game.SPELLED
     if task == "reader":
         game.reader_format_parts(fmt)
         return "reader"
@@ -337,11 +404,16 @@ def rules(task, fmt):
     return export.instructions("board" if task == "player" else task, fmt)
 
 
+def task_formats(task):
+    """Every format a task takes: TASK_FORMATS[task], then its spelled formats."""
+    return TASK_FORMATS[task] + SPELLED_TASK_FORMATS.get(task, ())
+
+
 def check_task_format(task, fmt):
     if task not in ALL_TASKS:
         raise ValueError(f"unknown task {task!r}; use one of {ALL_TASKS}")
-    if fmt not in TASK_FORMATS[task]:
-        raise ValueError(f"task {task} takes format {', '.join(TASK_FORMATS[task])}, not {fmt!r}")
+    if fmt not in task_formats(task):
+        raise ValueError(f"task {task} takes format {', '.join(task_formats(task))}, not {fmt!r}")
 
 
 def read_rows(task, which, data_dir=DATA):
@@ -849,14 +921,14 @@ class LocalModel:
     def shape_tensors(self, task):
         """(next state, allowed) tensors for a shape, built once.
 
-        task is a key of SHAPES: shape_key(task, format), which for the
+        task is a key of ALL_SHAPES: shape_key(task, format), which for the
         player, the referee and the word check is the task's own name. The
         last state is "done": the end-of-turn token was written, and only it
         or padding may follow (for rows of a batch that finished early).
         """
         if task in self._tensors:
             return self._tensors[task]
-        torch, shape = self.torch, SHAPES[task]
+        torch, shape = self.torch, ALL_SHAPES[task]
         table = shape.table(self.token_texts() if shape.decoded else self.pieces)
         done = len(shape.states)
         nxt = torch.full((done + 1, self.vocab), done, dtype=torch.long)
@@ -892,7 +964,7 @@ class LocalModel:
     def generate(self, task, prompts, adapter=None, temperature=0.0, seed=None, n=1):
         """For each prompt (a list of token ids), n outputs as (text, output tokens).
 
-        task is a key of SHAPES (shape_key(task, format)); the output is held
+        task is a key of ALL_SHAPES (shape_key(task, format)); the output is held
         to that shape and to its max_tokens new tokens. temperature 0 decodes
         greedily; above 0 it samples n outputs at that temperature with top_p
         1 and no top-k, from torch's generator seeded with seed.
@@ -919,7 +991,7 @@ class LocalModel:
         with self._context(adapter), torch.no_grad(), \
                 torch.autocast(self.device, dtype=torch.bfloat16, enabled=self.bf16):
             gen = self.model.generate(
-                input_ids=ids, attention_mask=mask, max_new_tokens=SHAPES[task].max_tokens,
+                input_ids=ids, attention_mask=mask, max_new_tokens=ALL_SHAPES[task].max_tokens,
                 eos_token_id=self.end_id, pad_token_id=tok.pad_token_id,
                 logits_processor=LogitsProcessorList([self.processor(task, width)]), **sample)
         out = []
@@ -1037,7 +1109,26 @@ def train(lm, examples, args, log):
 
 
 def score_outputs(task, fmt, eval_rows, outputs):
-    """The task's scores for outputs aligned with eval_rows."""
+    """The task's scores for outputs aligned with eval_rows.
+
+    A spelled format's outputs are first turned back into plain words
+    (game.unspell), then scored by exactly the same code as the plain format,
+    so the numbers can be compared. What changes: an output that is not in
+    the spelled shape counts as off shape (off_shape, for the Proposer), the
+    Proposer's format is the spelled one, and "spelled" says what was done.
+    """
+    base, spelled = game.spelled_base(fmt)
+    if spelled:
+        check_task_format(task, fmt)
+        shape = ALL_SHAPES[shape_key(task, fmt)]
+        plain = [game.unspell(o) for o in outputs]
+        result = score_outputs(task, base, eval_rows, plain)
+        off_shape = sum(1 for o in outputs if not shape.matches(o))
+        if task == "proposer":
+            result["format"] = fmt
+            result["off_shape"] = off_shape
+        result["spelled"] = {"format": fmt, "scored_as": base, "off_shape": off_shape}
+        return result
     if task == "player":
         lines = [json.dumps({"id": r["id"], "output": o}, ensure_ascii=False) + "\n"
                  for r, o in zip(eval_rows, outputs)]
@@ -1072,10 +1163,12 @@ def main(argv=None):
     ap.add_argument("--task", required=True, choices=ALL_TASKS,
                     help="player, referee, wordcheck, reader or proposer")
     ap.add_argument("--format", required=True,
-                    choices=game.FORMATS + game.TEAM_FORMATS + game.READER_FORMATS + game.PROPOSER_FORMATS,
+                    choices=game.FORMATS + game.TEAM_FORMATS + game.READER_FORMATS + game.PROPOSER_FORMATS
+                    + game.PLAYER_SPELLED_FORMATS + game.PROPOSER_SPELLED_FORMATS,
                     help="pairs, split or rows for the player; spaced, hyphen or plain for the referee and the "
                          "word check; <board>-<notes form> for the reader, such as pairs-notes; "
-                         "<notes form>-<target> for the proposer, such as notes-list-random")
+                         "<notes form>-<target> for the proposer, such as notes-list-random; a player or "
+                         "proposer format with -spelled after it to write the answer one letter per token")
     ap.add_argument("--rows", type=int, help="training rows (default: player 2000, referee 8000, wordcheck 6000, "
                                              "reader 10000, proposer 11000)")
     ap.add_argument("--epochs", type=int, default=2, help="passes over the training rows (default 2)")
@@ -1097,8 +1190,8 @@ def main(argv=None):
     args = ap.parse_args(argv)
     if args.batch is None:
         args.batch = DEFAULT_BATCH[args.task]
-    if args.format not in TASK_FORMATS[args.task]:
-        ap.error(f"--task {args.task} takes --format {', '.join(TASK_FORMATS[args.task])}")
+    if args.format not in task_formats(args.task):
+        ap.error(f"--task {args.task} takes --format {', '.join(task_formats(args.task))}")
     rows = 0 if args.no_train else (args.rows if args.rows is not None else DEFAULT_ROWS[args.task])
     if not args.no_train and (rows < 1 or args.epochs < 1):
         ap.error("--rows and --epochs must be 1 or more")
@@ -1164,9 +1257,9 @@ def main(argv=None):
         log(f"{splits} scoring batches ran out of GPU memory and were split; lower --eval-tokens next time")
     score_seconds = time.time() - t0
     peak_score = round(torch.cuda.max_memory_allocated() / 2**20) if lm.device == "cuda" else None
-    off_shape = sum(1 for o in outputs if not SHAPES[key].matches(o))
+    off_shape = sum(1 for o in outputs if not ALL_SHAPES[key].matches(o))
     log(f"scored {len(outputs)} rows in {score_seconds:.1f} s ({len(outputs) / score_seconds:.2f} rows/s); "
-        f"{off_shape} outputs not {SHAPES[key].name}")
+        f"{off_shape} outputs not {ALL_SHAPES[key].name}")
 
     with open(os.path.join(out, "predictions.jsonl"), "w", encoding="utf-8", newline="\n") as f:
         f.writelines(json.dumps({"id": r["id"], "output": o}, ensure_ascii=False) + "\n"

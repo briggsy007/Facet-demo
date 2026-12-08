@@ -2,6 +2,11 @@
 
     python -I fiveletter/score.py fiveletter/data/hidden.boards.jsonl predictions.jsonl --format pairs
     python -I fiveletter/score.py fiveletter/data/hidden.boards.jsonl predictions.jsonl --format rows --wrong 20
+    python -I fiveletter/score.py fiveletter/data/hidden.boards.jsonl predictions.jsonl --format pairs-spelled
+
+A spelled format (pairs-spelled) is for a model that wrote its move one
+letter per token, "g l o b e": each output is written without its spaces
+(game.unspell), then graded on the board in the base format (pairs).
 
 Boards are the JSONL rows of a boards file. Predictions are JSONL rows with
 "id" and "output", the model's move for that board.
@@ -32,6 +37,7 @@ import argparse
 import json
 import math
 import os
+import re
 import sys
 import types
 
@@ -143,26 +149,40 @@ def summary(groups, keys):
 
 
 def score(boards, prediction_lines, fmt, grader, wrong=0):
-    """The scores of predictions on boards, with boards rendered in fmt."""
+    """The scores of predictions on boards, with boards rendered in fmt.
+
+    A spelled format (pairs-spelled) renders the boards in its base format
+    (pairs) and grades each output after game.unspell, so the scores are the
+    plain format's. "format" is then the base format, and "spelled" gives the
+    spelled name and how many graded outputs were not one spelled word.
+    """
+    base, spelled = game.spelled_base(fmt)
+    if spelled and fmt not in game.PLAYER_SPELLED_FORMATS:
+        raise ValueError(f"unknown spelled format {fmt!r}; use one of {game.PLAYER_SPELLED_FORMATS}")
     ids = [str(b["id"]) for b in boards]
     if len(set(ids)) != len(ids):
         raise ValueError("board ids are not unique")
     preds, dupes, unreadable = parse_predictions(prediction_lines)
     failures = dict.fromkeys(KINDS, 0)
     by_source, by_depth, by_fit = {}, {}, {}
-    valid = matches = 0
+    valid = matches = off_shape = 0
     wrong_rows = []
     for key, b in zip(ids, boards):
-        text = game.render(b["history"], fmt)
+        text = game.render(b["history"], base)
         output = preds.get(key)
         if key not in preds:
             ok, reason, kind = False, "missing prediction", MISSING
         elif key in dupes:
             ok, reason, kind = False, "id predicted more than once", DUPLICATE
         else:
-            ok, reason = grade(grader, text, output)
+            graded = output
+            if spelled:
+                if not (isinstance(output, str) and re.fullmatch(game.SPELLED_WORD, output)):
+                    off_shape += 1
+                graded = game.unspell(output)
+            ok, reason = grade(grader, text, graded)
             kind = None if ok else kind_of(reason)
-            if output == b["move"]:
+            if graded == b["move"]:
                 matches += 1
         if ok:
             valid += 1
@@ -179,7 +199,7 @@ def score(boards, prediction_lines, fmt, grader, wrong=0):
         tally(by_fit, fit_bin(b.get("fit_valid")), ok)
     n = len(boards)
     result = {
-        "format": fmt,
+        "format": base,
         "rows": n,
         "valid": valid,
         "share": round(valid / n, 4) if n else None,
@@ -197,6 +217,8 @@ def score(boards, prediction_lines, fmt, grader, wrong=0):
     }
     if wrong:
         result["wrong"] = wrong_rows
+    if spelled:
+        result["spelled"] = {"format": fmt, "scored_as": base, "off_shape": off_shape}
     return result
 
 
@@ -214,7 +236,9 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="Score five-letter game moves with the code grader itself.")
     ap.add_argument("boards", help="a boards file, e.g. fiveletter/data/hidden.boards.jsonl")
     ap.add_argument("predictions", help="JSONL rows with id and output")
-    ap.add_argument("--format", required=True, choices=game.FORMATS, help="the board format the model read")
+    ap.add_argument("--format", required=True, choices=game.FORMATS + game.PLAYER_SPELLED_FORMATS,
+                    help="the board format the model read; with -spelled after it when the model wrote "
+                         "its move spelled (g l o b e)")
     ap.add_argument("--wrong", type=int, default=0, metavar="N", help="list up to N failing rows")
     ap.add_argument("--grader", default=DEFAULT_GRADER, help="the grader file (default: grader.py)")
     args = ap.parse_args(argv)

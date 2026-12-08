@@ -268,6 +268,8 @@ python -I fiveletter/score.py fiveletter/data/hidden.boards.jsonl predictions.js
 ```
 
 `--format` must be the format the model read. `--wrong N` adds up to N failing rows with their reasons.
+For a model that wrote its moves spelled (`g l o b e`, see "Spelled answers" below), add `-spelled`
+to the format, as in `--format pairs-spelled`.
 
 To make upload rows for a model, in one format:
 
@@ -638,8 +640,8 @@ from a made-up one without looking it up.
 ### The core rule
 
 While a split team plays a move, code may join Model text with fixed separators, add the words
-already rejected, spell a word with spaces, compare two strings, split a list on spaces, drop
-repeats, count, and keep Model answers by input. It may not work out a mark or the notes, look a
+already rejected, spell a word with spaces, write a spelled word without its spaces, compare two
+strings, split a list on spaces, drop repeats, count, and keep Model answers by input. It may not work out a mark or the notes, look a
 word up in any list, filter or rank words by their letters, or edit a Model's answer. The Models do
 all of that. The scoring afterwards uses the real rules.
 
@@ -765,6 +767,58 @@ summary adds recall (some listed word was valid) within the call budget, how man
 checked and how many Proposer calls were used per move, the Reader's notes against the gold notes,
 and why each failed move failed: the notes were wrong, no valid word was proposed, the referee
 rejected every valid word or passed a bad one, or the move was a non-word.
+
+## Spelled answers: one letter per token
+
+A model writes a plain word as one or two whole tokens: with the Qwen3.5 tokenizer, globe is `g`
+and `lobe`. So it cannot see the letters it is writing. Knowing that spot 2 must be l does not help
+it pick a token whose second letter is l. A spelled answer puts one space between the letters, so
+each letter is its own token, one it wrote and can line up with the board or the notes:
+
+| Answer | Plain | Spelled |
+|---|---|---|
+| one word | `globe` | `g l o b e` |
+| a list | `globe slope close` | `g l o b e, s l o p e, c l o s e` |
+
+A spelled format is a player or Proposer format with `-spelled` after its name: `pairs-spelled`,
+`notes-list-random-spelled`, `notes-one-random-spelled` and so on (`game.PLAYER_SPELLED_FORMATS`,
+`game.PROPOSER_SPELLED_FORMATS`). The input and the target words are the plain format's; only the
+answer is written differently. The rules text is the plain format's too, with the reply asking for
+the spelled form and the example answers written that way (`game.PLAYER_SPELLED_INSTRUCTIONS`,
+`game.PROPOSER_SPELLED_INSTRUCTIONS`). The old formats, rows and adapters are unchanged.
+
+With the Qwen3.5 tokenizer, the first letter of a spelled answer is a bare letter token, every other
+letter is a token of a space and that letter (` l`), and the comma is a token of its own. So
+`g l o b e, s l o p e` is 11 tokens: `g`, ` l`, ` o`, ` b`, ` e`, `,`, ` s`, ` l`, ` o`, ` p`,
+` e`. `train_local.py` holds decoding to exactly that: at each step only those kinds of token are
+allowed, never a whole word, a lone space or `, ` in one token. One word is at most 6 new tokens with
+the end-of-turn token, a list of 8 words at most 48.
+
+Scoring turns each spelled answer back into plain words, taking the spaces out of each word, then
+runs exactly the plain format's scoring, so the numbers compare with the plain runs. An answer that
+is not in the spelled shape counts as off shape. `score.py` does the same for a player's spelled
+`predictions.jsonl` with `--format pairs-spelled`. In `team.py`, the loop writes each spelled word
+without its spaces, then goes on as before; that is a fixed text step with no game knowledge.
+
+**No results are measured yet.** No spelled Model has been trained.
+
+```sh
+python -I fiveletter/export.py fiveletter/data/proposer.train.jsonl --task proposer --format notes-list-random-spelled --out proposer-spelled.jsonl
+python -I fiveletter/export.py --instructions --task proposer --format notes-one-random-spelled --out rules-proposer-spelled.txt
+python -I fiveletter/export.py fiveletter/data/train.boards.jsonl --format pairs-spelled --out train-pairs-spelled.jsonl
+
+python fiveletter/train_local.py --task proposer --format notes-one-random-spelled --rows 2000
+python fiveletter/train_local.py --task proposer --format notes-list-random-spelled --rows 2000
+python fiveletter/train_local.py --task player --format pairs-spelled --rows 2000
+python -I fiveletter/score.py fiveletter/data/valid.boards.jsonl fiveletter/runs/player-pairs-spelled-2000/predictions.jsonl --format pairs-spelled
+
+python -I fiveletter/team.py --simulate --team reader+proposer+referee --proposer-format notes-list-random-spelled --limit 300
+python fiveletter/team.py --backend local --team reader+proposer+referee+wordcheck --gold-notes \
+    --boards valid --limit 300 --proposer-format notes-list-random-spelled \
+    --proposer-adapter fiveletter/runs/proposer-notes-list-random-spelled-2000/adapter \
+    --referee-adapter fiveletter/runs/referee-spaced-8000/adapter \
+    --wordcheck-adapter fiveletter/runs/wordcheck-spaced-6000/adapter
+```
 
 Not affiliated with or endorsed by the compilers of ENABLE or 12dicts, Peter Norvig, Alibaba's Qwen
 team or Anthropic.

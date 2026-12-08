@@ -92,12 +92,20 @@ need. At most --max-proposer-calls Proposer calls per board; then the move
 falls back to the first word of the first answer.
 
 While a split team plays, code only joins Model text with fixed separators,
-adds the words already rejected, spells a word with spaces, compares two
-strings, splits a list on spaces, drops repeats, counts, and keeps Model
-answers by input. It never works out a mark or the notes, looks a word up in a
-list, or filters or ranks words by their letters. --gold-notes is a test mode
+adds the words already rejected, spells a word with spaces, writes a spelled
+word without its spaces, compares two strings, splits a list on spaces, drops
+repeats, counts, and keeps Model answers by input. It never works out a mark
+or the notes, looks a word up in a list, or filters or ranks words by their
+letters. --gold-notes is a test mode
 that breaks this on purpose: code writes the notes in place of the Reader, to
 test the Proposer alone; its result is not a team result.
+
+Spelled formats (--player-format pairs-spelled, --proposer-format
+notes-list-random-spelled, ...): the player or the Proposer writes each word
+one letter per token, "g l o b e", a list as "g l o b e, s l o p e". The loop
+writes each spelled word without its spaces (game.unspell), then goes on
+exactly as with the plain format. The fake backend draws the same words as
+for the plain format and spells them.
 """
 
 import argparse
@@ -128,6 +136,9 @@ ALL_TEAMS = TEAMS + SPLIT_TEAMS
 SPLIT_FORMATS = {"reader": "pairs-notes", "proposer": "notes-list-random", "referee": "spaced", "wordcheck": "spaced"}
 MAX_TOKENS = {"player": 8, "referee": 8, "wordcheck": 4,
               "reader": game.READER_MAX_TOKENS, "proposer": game.PROPOSER_MAX_TOKENS}
+# For a spelled format: one token per letter and comma with the base's tokenizer (5 for one word, 47
+# for 8 words), with room to spare for a tokenizer that splits it more finely.
+SPELLED_MAX_TOKENS = {"player": 12, "proposer": 96}
 WORD = re.compile(r"[a-z]{5}")
 
 GRID_PLAYER = (0.1, 0.3, 0.5, 0.7)
@@ -540,14 +551,18 @@ class FakeBackend(Backend):
         if task not in ("player", "referee", "wordcheck", "reader", "proposer"):
             raise KeyError(task)
         answer = {"player": self._player, "referee": self._referee, "wordcheck": self._wordcheck}.get(task)
+        # A spelled format draws exactly what its base format draws, then spells it.
+        base, spelled = game.spelled_base(fmt) if task in ("player", "proposer") else (fmt, False)
         out = []
         for seed in seeds:
             if task == "reader":
                 a = self._reader(fmt, text)
             elif task == "proposer":
-                a = self._proposer(fmt, text, "greedy" if temperature == 0 else seed)
+                a = self._proposer(base, text, "greedy" if temperature == 0 else seed)
             else:
                 a = answer(text)
+            if spelled:
+                a = game.spell_words(a.split(" ")) if a else ""
             self.record(task, fmt, text, a, seconds=0.0, temperature=temperature, seed=seed)
             out.append(a)
         return out
@@ -587,8 +602,9 @@ class EndpointBackend(Backend):
         if self.send_rules:
             import train_local
             messages.insert(0, {"role": "system", "content": train_local.rules(task, fmt)})
-        body = {"model": self.models[task], "messages": messages, "max_tokens": MAX_TOKENS[task],
-                "temperature": temperature}
+        spelled = task in SPELLED_MAX_TOKENS and game.spelled_base(fmt)[1]
+        body = {"model": self.models[task], "messages": messages,
+                "max_tokens": SPELLED_MAX_TOKENS[task] if spelled else MAX_TOKENS[task], "temperature": temperature}
         if temperature > 0 and seed is not None:
             body["seed"] = seed
         return body
@@ -704,9 +720,15 @@ def play_move(history, backends, k=8, team=TEAMS[-1], formats=None, trace=None, 
     asked of the player (the player alone asks for one). formats: {task:
     format}; default pairs for the player, spaced for the checkers. cache: a
     dict to keep checker answers by input, or None.
+
+    A spelled player format (pairs-spelled) shows the board in its base
+    format; each answer, "s l o p e", is written without its spaces
+    (game.unspell) and the loop goes on as before. record["raw"] holds those
+    plain answers and record["spelled"] the answers as the player wrote them.
     """
     models = team_models(team)
     formats = {"player": "pairs", "referee": "spaced", "wordcheck": "spaced", **(formats or {})}
+    board_fmt, spelled = game.spelled_base(formats["player"])
     if not isinstance(backends, dict):
         backends = {t: backends for t in TASKS}
     if trace is None:
@@ -724,10 +746,15 @@ def play_move(history, backends, k=8, team=TEAMS[-1], formats=None, trace=None, 
             cache[key] = answer
         return answer
 
-    board = game.render(history, formats["player"])
+    board = game.render(history, board_fmt)
     raw = backends["player"].ask("player", formats["player"], board, 1 if models == ["player"] else k)
+    written = raw
+    if spelled:
+        raw = [game.unspell(a) for a in written]
     candidates = list(dict.fromkeys(a for a in raw if isinstance(a, str) and WORD.fullmatch(a)))
     record = {"raw": raw, "candidates": candidates, "checks": [], "chosen": None, "fallback": False}
+    if spelled:
+        record["spelled"] = written
     if models == ["player"]:
         record["move"] = raw[0] if raw else ""
         record["chosen"] = 0 if candidates and raw[0] == candidates[0] else None
@@ -864,9 +891,12 @@ def read_boards(which, limit=0, data_dir=DATA):
     return boards[:limit] if limit else boards
 
 
-def simulate(boards, world, team, k, player_valid, referee_acc, wordcheck_acc, seed=0, grader=None, cache=True):
+def simulate(boards, world, team, k, player_valid, referee_acc, wordcheck_acc, seed=0, grader=None, cache=True,
+             player_format="pairs"):
+    """Play the boards with FakeBackend and judge the run. player_format may be spelled (pairs-spelled)."""
     fake = FakeBackend(world, player_valid, referee_acc, wordcheck_acc, seed=seed)
-    records = play_boards(boards, fake, k, team, cache={} if cache else None)
+    formats = None if player_format == "pairs" else {"player": player_format}
+    records = play_boards(boards, fake, k, team, formats, cache={} if cache else None)
     return judge(boards, records, team, "pairs", world.valid, grader)
 
 
@@ -901,12 +931,14 @@ def play_split_move(history, backends, team, formats=None, trace=None, cache=Non
     gold_notes: test mode, code writes the notes and the Reader is not asked.
 
     Every step here is string work on Model answers: render the board, join
-    the notes with the tried words, split an answer on spaces, compare a
-    referee answer with the board's marks as text, count calls.
+    the notes with the tried words, write a spelled answer's words without
+    their spaces, split an answer on spaces, compare a referee answer with the
+    board's marks as text, count calls.
     """
     models = split_models(team)
     formats = {**SPLIT_FORMATS, **(formats or {})}
     wording, with_words, _ = game.proposer_format_parts(formats["proposer"])
+    spelled = game.spelled_base(formats["proposer"])[1]
     form = game.notes_form(wording, with_words)
     if not gold_notes:
         board_fmt, reader_wording, reader_words = game.reader_format_parts(formats["reader"])
@@ -982,7 +1014,7 @@ def play_split_move(history, backends, team, formats=None, trace=None, cache=Non
         trace.context.update(candidate=None, proposer_call=n, proposer_kind=kind)
         text = game.render_proposer(notes, list(failed), fix)
         raw = ask("proposer", text, temp, seed)
-        words = game.split_words(raw)
+        words = game.split_words(game.unspell(raw) if spelled else raw)
         new = [w for w in words if w not in checked]
         record["proposer_calls"].append({"n": n, "kind": kind, "input": text, "raw": raw, "words": words,
                                          "new": new, "fix": fix, "temperature": temp, "seed": seed})
@@ -1207,7 +1239,8 @@ def main(argv=None):
     ap.add_argument("--team", default=TEAMS[-1], choices=ALL_TEAMS,
                     help="who plays (default player+referee+wordcheck)")
     ap.add_argument("--backend", default="local", choices=("local", "endpoint", "fake"))
-    ap.add_argument("--player-format", default="pairs", choices=game.FORMATS, help="the board format (default pairs)")
+    ap.add_argument("--player-format", default="pairs", choices=game.FORMATS + game.PLAYER_SPELLED_FORMATS,
+                    help="the board format (default pairs); with -spelled, the player writes its word spelled")
     ap.add_argument("--referee-format", default="spaced", choices=game.TEAM_FORMATS,
                     help="the referee's input format (default spaced)")
     ap.add_argument("--wordcheck-format", default="spaced", choices=game.TEAM_FORMATS,
@@ -1220,8 +1253,10 @@ def main(argv=None):
     split = ap.add_argument_group("split teams (reader+proposer+referee[+wordcheck])")
     split.add_argument("--reader-format", default=SPLIT_FORMATS["reader"], choices=game.READER_FORMATS,
                        help=f"the Reader's format, board then notes (default {SPLIT_FORMATS['reader']})")
-    split.add_argument("--proposer-format", default=SPLIT_FORMATS["proposer"], choices=game.PROPOSER_FORMATS,
-                       help=f"the Proposer's format, notes then answer (default {SPLIT_FORMATS['proposer']})")
+    split.add_argument("--proposer-format", default=SPLIT_FORMATS["proposer"],
+                       choices=game.PROPOSER_FORMATS + game.PROPOSER_SPELLED_FORMATS,
+                       help=f"the Proposer's format, notes then answer (default {SPLIT_FORMATS['proposer']}); "
+                            "with -spelled, it writes its words spelled")
     split.add_argument("--gold-notes", action="store_true",
                        help="test mode: code writes the notes in place of the Reader; not a team result")
     split.add_argument("--retries", type=int, default=1, help="Proposer calls with the tried words (default 1)")
@@ -1277,7 +1312,7 @@ def main(argv=None):
             grid(boards, world, args.k, args.wordcheck_acc, args.seed)
             return 0
         s = simulate(boards, world, args.team, args.k, args.player_valid, args.referee_acc, args.wordcheck_acc,
-                     args.seed, cache=not args.no_cache)
+                     args.seed, cache=not args.no_cache, player_format=args.player_format)
         s.pop("score")
         s.pop("failure_meaning")
         sys.stdout.buffer.write((json.dumps(s, indent=2) + "\n").encode("utf-8"))
@@ -1327,7 +1362,7 @@ def main(argv=None):
     took = time.time() - t0
     import solver
     valid_words = set(solver.read_words(os.path.join(WORDS, "valid.txt")))
-    summary = judge(boards, records, args.team, args.player_format, valid_words)
+    summary = judge(boards, records, args.team, game.spelled_base(args.player_format)[0], valid_words)
     summary["run"] = {"backend": args.backend, "boards_file": args.boards, "k": args.k, "formats": formats,
                       "temperature": args.temperature, "tries": args.tries, "cache": not args.no_cache,
                       "seconds": round(took, 1)}

@@ -3,7 +3,7 @@
 # Word list: words/valid.txt, 8636 words,
 #   sha256 7e61927ebc2212faf51e8b050cf9d852dea3cfeb46d20a36fa3f46c9cd31e29d
 # Game rules copied from: game.py,
-#   sha256 260cdc4456b4bb50e3d6ee331185889fbbf8004ab9a989c1f2c36166902e08ef
+#   sha256 4eeeba25885dc931b3ec99be734427b6a4a7857dae100c6a3c5e3d1a0a37f2d6
 """Code grader for the five-letter word game.
 
 check(trace) reads trace["input"], the board (every guess so far with its

@@ -407,7 +407,8 @@ class TestCoreRule(unittest.TestCase):
         # Every name the playing code calls on game is pure string work.
         used = set(re.findall(r"game\.(\w+)", source))
         self.assertEqual(used, {"proposer_format_parts", "notes_form", "reader_format_parts", "notes", "render",
-                                "render_referee", "render_wordcheck", "render_proposer", "split_words"})
+                                "render_referee", "render_wordcheck", "render_proposer", "split_words",
+                                "spelled_base", "unspell"})
         # A text scan misses getattr(game, ...) or another module (score, grader, solver) reached by
         # another name. So every global, builtin and attribute name the compiled code uses, in the
         # function and in every function nested in it, must be on this list.
@@ -425,6 +426,8 @@ class TestCoreRule(unittest.TestCase):
             # pure string work on game
             "proposer_format_parts", "notes_form", "reader_format_parts", "notes", "render", "render_referee",
             "render_wordcheck", "render_proposer", "split_words",
+            # a spelled answer's words written without their spaces
+            "spelled_base", "unspell",
             # methods of the backends, the trace, lists and dicts
             "append", "call", "calls", "context", "marks_text", "trace", "update"})
 

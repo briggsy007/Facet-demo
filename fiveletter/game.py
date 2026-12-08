@@ -23,6 +23,9 @@ The split team divides the player's move in two. A Reader Model writes short
 notes about the board (notes()), and a Proposer Model reads the notes and lists
 common words that fit them (render_proposer(), split_words()).
 
+The player and the Proposer can also write their answers spelled, one letter
+per token: "g l o b e" (spell_words(), unspell()).
+
 Standard library only.
 """
 
@@ -196,8 +199,11 @@ _BOARD_TEXT = {
 }
 
 
-def _instructions(fmt):
+def _instructions(fmt, spelled=False):
     two, one, zero = SYMBOLS[fmt]
+    # A spelled move is the same word with one space between its letters (spell_words, below).
+    reply = ("fits every mark, written with one space between its letters: close is written "
+             "c l o s e. " if spelled else "fits every mark. ")
     return (
         "Five-letter word game: the secret is an English word. Each letter of "
         "each guess so far has a mark:\n"
@@ -211,7 +217,7 @@ def _instructions(fmt):
         f"Here close fits; whole does not, since guess 2 marks l {two} in spot 2 "
         "and whole has h there.\n"
         "Reply with one move: a real English word of five lowercase letters that "
-        "fits every mark. Write the word only."
+        + reply + "Write the word only."
     )
 
 
@@ -379,12 +385,17 @@ def reader_format_parts(fmt):
 
 
 def proposer_format_parts(fmt):
-    """(wording, words, target) of a Proposer format such as "notes-list-random"."""
-    if fmt not in PROPOSER_FORMATS:
+    """(wording, words, target) of a Proposer format such as "notes-list-random".
+
+    A spelled format ("notes-list-random-spelled") has the parts of the
+    format it is built on; spelled_base tells the two apart.
+    """
+    base, _ = spelled_base(fmt)
+    if base not in PROPOSER_FORMATS:
         raise ValueError(f"unknown proposer format {fmt!r}; use one of {PROPOSER_FORMATS}")
     for t in PROPOSER_TARGETS:
-        if fmt.endswith("-" + t):
-            return _form_parts(fmt[: -len(t) - 1]) + (t,)
+        if base.endswith("-" + t):
+            return _form_parts(base[: -len(t) - 1]) + (t,)
     raise AssertionError("not reached")
 
 
@@ -648,6 +659,66 @@ def split_words(text):
     return list(dict.fromkeys(w for w in text.split(" ") if re.fullmatch(r"[a-z]{5}", w)))
 
 
+# Spelled answers: the player or the Proposer writes each word one letter at a time.
+#
+# A model writes a plain word as one or two whole tokens, so it cannot see the
+# letters it is writing. A spelled answer puts one space between the letters,
+# so each letter is its own token: one word is "g l o b e", a list is
+# "g l o b e, s l o p e" (a comma and a space between words). A spelled format
+# is a player or Proposer format with "-spelled" after its name: the same
+# input and the same target words, written this way. Code turns a spelled
+# answer back into plain words by taking the spaces out of each word
+# (unspell), then goes on as with the plain answer.
+
+SPELLED = "spelled"
+PLAYER_SPELLED_FORMATS = tuple(f"{f}-{SPELLED}" for f in FORMATS)
+PROPOSER_SPELLED_FORMATS = tuple(f"{f}-{SPELLED}" for f in PROPOSER_FORMATS)
+SPELLED_WORD = r"[a-z](?: [a-z]){4}"
+_SPELLED_WORD = re.compile(SPELLED_WORD)
+_SPELLED_TEXT = re.compile(SPELLED_WORD + r"(?:, " + SPELLED_WORD + r")*")
+
+
+def spelled_base(fmt):
+    """(the format a spelled format is built on, True) for a name ending in -spelled; else (fmt, False).
+
+    Only the name is read: "notes-list-random-spelled" gives
+    ("notes-list-random", True). Whether the base is a known format is for
+    the caller to check.
+    """
+    suffix = "-" + SPELLED
+    if isinstance(fmt, str) and fmt.endswith(suffix):
+        return fmt[: -len(suffix)], True
+    return fmt, False
+
+
+def spell_words(words):
+    """Words written spelled: "g l o b e" for one word, "g l o b e, s l o p e" for two."""
+    if not words:
+        raise ValueError("a spelled answer has at least one word")
+    return ", ".join(spell(w, "spaced") for w in words)
+
+
+def parse_spelled(text):
+    """The words of a spelled answer, in order; ValueError for any text not exactly in the spelled shape."""
+    if not isinstance(text, str) or not _SPELLED_TEXT.fullmatch(text):
+        raise ValueError(f"not a spelled answer: {text!r}")
+    return [w.replace(" ", "") for w in text.split(", ")]
+
+
+def unspell(text):
+    """A spelled answer as plain words, one space between them: "g l o b e, s l o p e" gives "globe slope".
+
+    A fixed text step with no game knowledge: split on ", ", and write each
+    piece that is one spelled word (five letters a-z, one space between them)
+    without its spaces. Other pieces are dropped, as split_words drops the
+    pieces of a plain answer that are not five letters. Anything that is not
+    a string is given back as it is.
+    """
+    if not isinstance(text, str):
+        return text
+    return " ".join(p.replace(" ", "") for p in text.split(", ") if _SPELLED_WORD.fullmatch(p))
+
+
 # The rules text each split Model gets.
 
 _EXAMPLE_TRIED = ["alone", "whole"]
@@ -700,6 +771,7 @@ def _reader_instructions(fmt):
 
 def _proposer_instructions(fmt):
     wording, words, target = proposer_format_parts(fmt)
+    spelled = spelled_base(fmt)[1]
     if wording == "notes":
         about = ("The notes are parts joined by \" | \": "
                  + ("the guesses so far; " if words else "")
@@ -713,11 +785,17 @@ def _proposer_instructions(fmt):
                  "be there, or . for any letter; then has and letters the word also needs, once per copy; "
                  "then only N x when the word has exactly N copies of x.")
     if target.startswith("list"):
+        between = ("each written with one space between its letters, a comma and a space between words"
+                   if spelled else "one space between words")
         reply = (f"Reply with up to {PROPOSER_LIST} different common English words of five lowercase letters "
-                 "that fit the notes and were not tried, one space between words"
+                 f"that fit the notes and were not tried, {between}"
                  + (", in a to z order: the first ones that fit." if target == "list-az" else "."))
     else:
-        reply = "Reply with one common English word of five lowercase letters that fits the notes and was not tried."
+        reply = ("Reply with one common English word of five lowercase letters that fits the notes and was not tried"
+                 + (", written with one space between its letters." if spelled else "."))
+    answer = _EXAMPLE_ANSWER[target]
+    if spelled:
+        answer = spell_words(answer.split(" "))
     first = notes(EXAMPLE, wording, words)
     return "\n".join([
         "Five-letter word game word finder. The input is notes about the secret word, then the words already tried.",
@@ -727,11 +805,16 @@ def _proposer_instructions(fmt):
         "Last comes tried and every word already rejected, or tried -. Never write a tried word.",
         reply,
         "Examples:",
-        f"{render_proposer(first, [])} gives {_EXAMPLE_ANSWER[target]}",
-        f"{render_proposer(first, _EXAMPLE_TRIED, 'whole')} gives {_EXAMPLE_ANSWER[target]}",
+        f"{render_proposer(first, [])} gives {answer}",
+        f"{render_proposer(first, _EXAMPLE_TRIED, 'whole')} gives {answer}",
         "Write the words only." if target.startswith("list") else "Write the word only.",
     ])
 
 
 READER_INSTRUCTIONS = {fmt: _reader_instructions(fmt) for fmt in READER_FORMATS}
 PROPOSER_INSTRUCTIONS = {fmt: _proposer_instructions(fmt) for fmt in PROPOSER_FORMATS}
+
+# The rules text of the spelled formats: the plain format's text, with the reply
+# asking for the spelled answer and the example answers written that way.
+PLAYER_SPELLED_INSTRUCTIONS = {f"{fmt}-{SPELLED}": _instructions(fmt, spelled=True) for fmt in FORMATS}
+PROPOSER_SPELLED_INSTRUCTIONS = {fmt: _proposer_instructions(fmt) for fmt in PROPOSER_SPELLED_FORMATS}
