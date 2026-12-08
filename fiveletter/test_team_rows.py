@@ -482,7 +482,7 @@ class Words(unittest.TestCase):
     def test_no_banned_names_in_the_new_files(self):
         for name in ("team_rows.py", "test_team_rows.py", "game.py", "export.py"):
             text = read_bytes(os.path.join(HERE, name)).decode("utf-8").lower()
-            for bad in ("wor" + "dle", "new york " + "times", "hard " + "mode"):
+            for bad in (w[::-1] for w in ("eldrow", "semit kroy wen", "edom drah")):
                 self.assertNotIn(bad, text, name)
             self.assertIsNone(re.search(r"\bn" + "yt\\b", text), name)
 
