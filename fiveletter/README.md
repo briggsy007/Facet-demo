@@ -768,6 +768,14 @@ checked and how many Proposer calls were used per move, the Reader's notes again
 and why each failed move failed: the notes were wrong, no valid word was proposed, the referee
 rejected every valid word or passed a bad one, or the move was a non-word.
 
+### When no word gets a yes
+
+By default the word check only orders the words that passed the referee: if it said yes to none of
+them, the loop plays the first one at once. With `--no-yes ask-again` the loop keeps those words as
+a last resort, tells the Proposer they were tried, and asks it again while Proposer calls remain
+(`--retries` sets how many times). It plays a word the word check refused only when the calls run
+out. No results are measured yet.
+
 ## Spelled answers: one letter per token
 
 A model writes a plain word as one or two whole tokens: with the Qwen3.5 tokenizer, globe is `g`

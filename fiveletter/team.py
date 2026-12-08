@@ -920,8 +920,10 @@ def grid(boards, world, k, wordcheck_acc, seed=0, out=print):
 
 # The split teams: a Reader writes notes, a Proposer lists words, the checkers pick one.
 
+NO_YES = ("play", "ask-again")  # when no word that passed the referee got a yes from the word check
+
 def play_split_move(history, backends, team, formats=None, trace=None, cache=None, gold_notes=False, retries=1,
-                    repairs=4, max_proposer_calls=6, temperature=1.0, repair_temperature=0.0):
+                    repairs=4, max_proposer_calls=6, temperature=1.0, repair_temperature=0.0, no_yes="play"):
     """One move of a split team on a board: what it plays, and why.
 
     history: the board's guesses and their marks, oldest first. backends: one
@@ -929,6 +931,10 @@ def play_split_move(history, backends, team, formats=None, trace=None, cache=Non
     merged over SPLIT_FORMATS; the Reader's notes form must equal the
     Proposer's. cache: a dict to keep greedy answers by input, or None.
     gold_notes: test mode, code writes the notes and the Reader is not asked.
+    no_yes: what to do when words passed the referee but the word check said
+    yes to none of them. "play" plays the first of them at once. "ask-again"
+    keeps them as a last resort, tells the Proposer they were tried, and asks
+    it again while calls remain.
 
     Every step here is string work on Model answers: render the board, join
     the notes with the tried words, write a spelled answer's words without
@@ -947,6 +953,9 @@ def play_split_move(history, backends, team, formats=None, trace=None, cache=Non
                              f"{formats['proposer']} does not read")
     if max_proposer_calls < 1 or retries < 0 or repairs < 0:
         raise ValueError("max_proposer_calls must be 1 or more, retries and repairs 0 or more")
+    if no_yes not in NO_YES:
+        raise ValueError(f"no_yes must be one of {NO_YES}")
+    again = no_yes == "ask-again"
     used = [t for t in models if not (gold_notes and t == "reader")]
     if not isinstance(backends, dict):
         backends = {t: backends for t in used}
@@ -977,6 +986,7 @@ def play_split_move(history, backends, team, formats=None, trace=None, cache=Non
     record["notes"] = notes
     checked = []  # every word checked on this board, in order
     failed = []   # the words the referee rejected, in check order
+    held = []     # ask-again only: indexes of words that passed the referee but got a no
 
     def check(n, words):
         """Check the new words of call n in order; the index in checks of the move, or None."""
@@ -1005,14 +1015,19 @@ def play_split_move(history, backends, team, formats=None, trace=None, cache=Non
             if result["wordcheck"] == "yes":
                 return i
             result["why"] = "the word check said no"
-            if first_passing is None:
+            if again:
+                held.append(i)
+            elif first_passing is None:
                 first_passing = i
-        return first_passing  # the word check orders and never vetoes
+        return first_passing  # "play": the word check orders and never vetoes; "ask-again": None
 
     def propose(kind, fix, temp, seed):
         n = len(record["proposer_calls"]) + 1
         trace.context.update(candidate=None, proposer_call=n, proposer_kind=kind)
-        text = game.render_proposer(notes, list(failed), fix)
+        # The words to tell the Proposer not to repeat: the ones the referee
+        # rejected and, in ask-again mode, the ones the word check said no to.
+        tried = [c["word"] for c in record["checks"] if not c["passed"] or c["wordcheck"] == "no"] if again else list(failed)
+        text = game.render_proposer(notes, tried, fix)
         raw = ask("proposer", text, temp, seed)
         words = game.split_words(game.unspell(raw) if spelled else raw)
         new = [w for w in words if w not in checked]
@@ -1037,6 +1052,10 @@ def play_split_move(history, backends, team, formats=None, trace=None, cache=Non
                          None if repair_temperature == 0 else 100 + len(fixes))
     trace.context.update(candidate=None, proposer_call=None, proposer_kind=None)
     record["proposer_calls_used"] = len(record["proposer_calls"])
+    if again:
+        record["last_resort"] = chosen is None and len(held) > 0
+        if record["last_resort"]:
+            chosen = held[0]  # nothing got a yes: play the first word that passed the referee
     record["chosen"] = chosen
     if chosen is not None:
         record["move"] = record["checks"][chosen]["word"]
@@ -1261,6 +1280,9 @@ def main(argv=None):
                        help="test mode: code writes the notes in place of the Reader; not a team result")
     split.add_argument("--retries", type=int, default=1, help="Proposer calls with the tried words (default 1)")
     split.add_argument("--repairs", type=int, default=4, help="Proposer calls that repair a word (default 4)")
+    split.add_argument("--no-yes", default="play", choices=NO_YES,
+                       help="when words passed the referee but the word check said yes to none: play the first "
+                            "(default), or ask-again while Proposer calls remain and keep them as a last resort")
     split.add_argument("--max-proposer-calls", type=int, default=6, help="Proposer calls per board, at most (default 6)")
     split.add_argument("--repair-temperature", type=float, default=0.0, help="for repair calls (default 0, greedy)")
     loc = ap.add_argument_group("local backend")
@@ -1391,7 +1413,8 @@ def split_main(ap, args):
                  "does not read")
     models = [t for t in split_models(args.team) if not (args.gold_notes and t == "reader")]
     loop = {"retries": args.retries, "repairs": args.repairs, "max_proposer_calls": args.max_proposer_calls,
-            "temperature": args.temperature, "repair_temperature": args.repair_temperature}
+            "temperature": args.temperature, "repair_temperature": args.repair_temperature,
+            "no_yes": args.no_yes}
     fake_options = {"referee_acc": args.referee_acc, "wordcheck_acc": args.wordcheck_acc,
                     "reader_acc": args.reader_acc, "proposer_q_wide": args.proposer_q_wide,
                     "proposer_q_tight": args.proposer_q_tight, "proposer_kappa": args.proposer_kappa,

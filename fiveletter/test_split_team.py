@@ -421,7 +421,7 @@ class TestCoreRule(unittest.TestCase):
 
         self.assertEqual(names(team.play_split_move.__code__), {
             # names in team.py and builtins
-            "SPLIT_FORMATS", "Trace", "ValueError", "dict", "isinstance", "len", "list", "next", "range", "str",
+            "NO_YES", "SPLIT_FORMATS", "Trace", "ValueError", "dict", "isinstance", "len", "list", "next", "range", "str",
             "split_models", "game",
             # pure string work on game
             "proposer_format_parts", "notes_form", "reader_format_parts", "notes", "render", "render_referee",
