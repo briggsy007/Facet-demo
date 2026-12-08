@@ -110,18 +110,23 @@ grader error counts as not valid. It prints one JSON object with:
 | `make_rows.py` | Plays games and writes the boards files and `data/manifest.json`. |
 | `build_grader.py` | Writes `grader.py` from `game.py` and `words/valid.txt`. |
 | `grader.py` | The code grader (generated; do not edit by hand). |
-| `export.py` | Turns a boards file into upload rows `{"id", "input", "output"}` in one format, or prints the rules text with `--instructions`. |
+| `export.py` | Turns a boards, referee or word-check file (`--task board`, `referee` or `wordcheck`) into upload rows `{"id", "input", "output"}` in one format, or prints the rules text with `--instructions`. |
 | `score.py` | Scores a predictions file with `grader.py`. |
 | `pilot_local.py` | Fine-tunes a small open model on the training boards on your own GPU and scores it. Needs `torch`, `transformers` and `peft`. |
+| `team_rows.py` | Writes the referee and word-check rows and `data/team_manifest.json`. See [A team of Models](#a-team-of-models). |
+| `train_local.py` | Trains one Model of the team (player, referee or word check) on your own GPU and scores it. Needs `torch`, `transformers` and `peft`. |
+| `team.py` | The team's loop: a player proposes, a referee and a word check check. Runs on local adapters, an OpenAI-compatible endpoint, or fake Models. |
 | `test_*.py` | Unit tests (`unittest`) for each script and for the committed data. |
 | `words/` | The word lists and `prepare.py`, which rebuilds them. See [`words/README.md`](words/README.md). |
 | `data/train.boards.jsonl` | 20,000 training boards. |
 | `data/valid.boards.jsonl` | 1,000 boards for local validation. |
 | `data/hidden.boards.jsonl` | 300 boards for the hidden test. |
 | `data/manifest.json` | The seeds, the counts, the sha256 of every data file and word list, and the solver's statistics. |
+| `data/referee.*.jsonl`, `data/wordcheck.*.jsonl` | The referee's and the word check's rows: train, valid and hidden. See [Rows](#rows). |
+| `data/team_manifest.json` | The seeds, the counts by kind, the mark patterns and the sha256 of every team data file and its inputs. |
 | `NOTICE.md` | Credits for the word lists. |
 
-`runs/`, where the pilot writes, is git-ignored.
+`runs/`, where the pilot, `train_local.py` and `team.py` write, is git-ignored.
 
 ### Board rows
 
@@ -228,6 +233,7 @@ Run from the repo root, in this order. Each step reads what the one before wrote
 python -I fiveletter/words/prepare.py     # the word lists (downloads about 3.7 MB once, into words/.cache/)
 python -I fiveletter/build_grader.py      # grader.py
 python -I fiveletter/make_rows.py         # data/*.boards.jsonl and data/manifest.json (about 2 minutes)
+python -I fiveletter/team_rows.py         # data/referee.*.jsonl, data/wordcheck.*.jsonl, data/team_manifest.json (about 40 seconds)
 ```
 
 The seeds are fixed in the code, so a rebuild gives the same bytes. To check that the committed files
@@ -237,9 +243,10 @@ match a rebuild without writing anything:
 python -I fiveletter/words/prepare.py --check
 python -I fiveletter/build_grader.py --check
 python -I fiveletter/make_rows.py --check
+python -I fiveletter/team_rows.py --check
 ```
 
-Run the tests (about 15 seconds):
+Run the tests (about 30 seconds):
 
 ```sh
 python -I -m unittest discover -s fiveletter -p "test_*.py"
@@ -290,6 +297,211 @@ It writes `predictions.jsonl`, `score.json` and `log.txt` to `fiveletter/runs/<f
 short smoke test with the defaults, training and scoring each peaked at about 2.4 GB of GPU memory on
 a 4 GB laptop card.
 `--eval-file hidden` scores the hidden boards, into a folder ending in `-hidden`.
+
+## A team of Models
+
+So far one Model plays alone: board in, one word out. Here the same use case is split across three
+small Models, each with one narrow job:
+
+| Model | Reads | Writes |
+|---|---|---|
+| player | the board | one five-letter word (asked again, it proposes other candidates) |
+| referee | one guess and one candidate word | the five marks the guess would get if the candidate were the secret word |
+| word check | five letters | `yes` or `no`: is this a real English word |
+
+The player proposes candidates. For each one, the **word check** says whether it is a real word, and
+the **referee** gives, once per guess on the board, the marks that guess would get if the candidate
+were the secret word. The loop compares the referee's marks with the board's (a plain string
+comparison) and plays the first candidate that passes. The Models do the checking: the loop never
+computes a mark or looks a word up.
+
+Why split it: a small model reads a word as one or two tokens and never sees its letters. A checker
+gets the candidate spelled out in its input, one letter per token.
+
+**No results are measured yet.** The rows, the training script and the loop are built and tested on
+the CPU with fake Models; no referee, word check or team has been trained or run on a GPU.
+
+### Inputs and rules text
+
+| Model | Input (`spaced`) | Input (`hyphen`) | Input (`plain`) | Output |
+|---|---|---|---|---|
+| referee | `guess c r a n e word g l o b e` | `guess c-r-a-n-e word g-l-o-b-e` | `guess crane word globe` | `00002`, the marks of the guess if the word were the secret |
+| word check | `w o r d s` | `w-o-r-d-s` | `words` | `yes` or `no`: is it in `words/valid.txt` |
+
+`plain` writes ordinary words, with no letter-by-letter spelling. It is there to compare: a model
+knows a real word as a whole, which may help the word check, while the referee needs the letters.
+
+Each model gets its rules text, `game.TEAM_INSTRUCTIONS[task][format]`
+(`python -I fiveletter/export.py --instructions --task referee --format spaced`).
+
+With the Qwen3.5 tokenizer, `spaced` gives one token per letter, and every letter has the same token
+wherever it stands. `hyphen` also gives one token per letter, but the first letter of each word is a
+different token from the other four. The five marks always come out as five one-digit tokens;
+`yes` and `no` are one token each. In the word check, the first letter opens the message, so it is a
+bare letter token rather than the spaced one.
+
+### Rows
+
+`team_rows.py` writes the rows, format-neutral like the boards:
+
+    {"id": "rt00003", "guess": "sleet", "word": "inept", "marks": "00202", "kind": "game"}
+    {"id": "wt00005", "letters": "stome", "answer": "no", "kind": "one_change"}
+
+| File | Rows | | File | Rows |
+|---|---|---|---|---|
+| `referee.train.jsonl` | 20,000 | | `wordcheck.train.jsonl` | 12,000 |
+| `referee.valid.jsonl` | 1,000 | | `wordcheck.valid.jsonl` | 1,000 |
+| `referee.hidden.jsonl` | 500 | | `wordcheck.hidden.jsonl` | 500 |
+
+The split goes by the candidate (the referee's word, the word check's letters), with the rule the
+answer lists use: `int(sha256("fiveletter-split-v1:" + candidate)) % 10`, 0 or 1 hidden, 2 valid,
+3 to 9 train. No candidate in the validation or hidden rows is ever a candidate in training. The
+guess is not restricted. No (guess, word) pair is in two rows.
+
+Referee rows, in every file:
+
+- `game` (50%): a guess from a board of the same split, and a word the player might propose there:
+  the board's move, its secret word, another word that fits, or a near miss, a word that breaks one
+  guess of the board in at most two spots (that guess is the one asked). A near miss is sometimes
+  that guess itself, played again.
+- `random` (25%): two words of `valid.txt` drawn at random. An all-zero pair is kept half the time.
+- `repeat` (15%): one word has a letter twice and the other word has it too, where the marking rule
+  is hardest.
+- `nonword` (10%): the word is a one-letter change of a word that fits a board, not in `valid.txt`.
+
+All-zero marks are 7% to 10% of each file. The training rows show 224 of the 238 mark patterns two
+strings can give.
+
+Word-check rows are half `yes` and half `no`. `yes` is a word of `valid.txt`: in train and hidden,
+half of the yes rows are common words of `pool.txt` (in train each is used two or three times); in
+valid, only 185 pool words fall in the split, so they are 37%. `no` is a word with one letter changed
+(70%), two letters changed (15%), or its letters shuffled (15%). A change swaps a vowel for a vowel
+or a consonant for a consonant. Every `no` string has a vowel, and its letter pairs and triples occur
+in the same spots in real words, so it looks like a word a model might propose. No row holds a held
+word, and no `no` string is one letter away from one. No made-up string (a `no` string or a referee
+`nonword`) holds a slur, an obscenity or a crude term as a run of three to five letters; the runs
+are kept in `team_rows.py` as sha256 digests, like `words/hold.sha256`, so the code never spells
+them out.
+
+A word check trained on some words and tested on others measures how well the base model knows
+English spelling, not a memorised list. `valid.txt` has 8,636 words, many of them rare, and ENABLE
+lacks some dialect forms, so a few `no` strings may look real to a reader.
+
+`data/team_manifest.json` holds the seeds, the counts by kind, the mark patterns and the sha256 of
+every file.
+
+```sh
+python -I fiveletter/team_rows.py            # write the files (about 40 seconds)
+python -I fiveletter/team_rows.py --check    # fail if a committed file differs from a rebuild
+python -I fiveletter/export.py fiveletter/data/referee.train.jsonl --task referee --format spaced --out referee-spaced.jsonl
+python -I fiveletter/export.py fiveletter/data/wordcheck.train.jsonl --task wordcheck --format spaced --out wordcheck-spaced.jsonl
+```
+
+### Training each Model locally
+
+`train_local.py` is the local pilot made generic: the same base, tokenizer, LoRA settings and
+training loop, for any of the three tasks. The system message is the task's rules text, the user
+message is the row's input and the assistant message its output; loss is on the output only.
+Decoding is greedy and held to the task's output shape, the way a server with schema-constrained
+output does it: `^[a-z]{5}$` for the player, `^[012]{5}$` for the referee, exactly `yes` or `no` for
+the word check. Each shape is a small automaton over characters, and one table per task, built once
+from the vocabulary, lists the tokens allowed next in each state.
+
+Like the pilot, run it with the Python that has `torch`, `transformers` and `peft`, and without `-I`:
+
+```sh
+python fiveletter/train_local.py --task referee --format spaced --no-train --eval-rows 100   # the untrained base
+python fiveletter/train_local.py --task referee --format spaced --rows 8000
+python fiveletter/train_local.py --task wordcheck --format spaced --rows 6000
+python fiveletter/train_local.py --task player --format pairs --rows 2000
+```
+
+It writes `predictions.jsonl`, `score.json`, `log.txt` and the trained LoRA in `adapter/` to
+`fiveletter/runs/<task>-<format>-<rows>/` (`--no-save-adapter` skips the adapter). The player is
+scored by `score.py`. The referee's `score.json` has the share of rows exactly right with its 95%
+Wilson interval, the accuracy per spot and over all marks, a table of each true mark against the mark
+written, how many spots the wrong answers miss, and the share right by kind and by the number of
+non-zero marks. The word check's has its accuracy, the table of true answer against answer given,
+and by kind how many rows were answered yes and no.
+
+### The loop
+
+`team.py` plays one move per board and scores the moves with `score.py`. For each board it asks the
+player for up to `--k` different candidates. The first is greedy; the others are sampled at
+`--temperature` with seeds 1, 2, and so on, repeats dropped, at most `--tries` calls per candidate
+wanted. For each candidate in order: the word check (when in the team) must say `yes`; then the
+referee is asked once per guess on the board, and the loop stops the candidate at the first answer
+that differs from the board's marks. The first candidate that passes is the move. If none passes,
+the move is the player's first candidate, and the fallback is recorded. The checkers' answers are
+kept by input, so the same question is not sent twice (`--no-cache` turns that off).
+
+`--team player`, `player+referee` or `player+referee+wordcheck` switches Models off and on, so each
+one's share of the result can be measured. Backends:
+
+- `--backend local`: the base on this machine with one saved adapter per Model, switched per call.
+- `--backend endpoint`: an OpenAI-compatible chat-completions endpoint, one model name per Model. It
+  sends one user message (the input) with `model`, `max_tokens`, `temperature`, and a `seed` when
+  sampling; one answer per call. The API key is read from the environment variable `--api-key-env`.
+  A call answered 429 or 503 is tried again after its `Retry-After` time; a call that gets no answer
+  (a timeout, a dropped connection) is tried again after 1, 2, 4, ... seconds.
+- `--backend fake`: answers from the real rules with set error rates, for tests.
+
+```sh
+python fiveletter/team.py --backend local --boards valid --limit 200 --k 8 \
+    --player-adapter fiveletter/runs/player-pairs-2000/adapter \
+    --referee-adapter fiveletter/runs/referee-spaced-8000/adapter \
+    --wordcheck-adapter fiveletter/runs/wordcheck-spaced-6000/adapter
+python -I fiveletter/team.py --backend endpoint --base-url https://api.example.com/v1 \
+    --player-model five-player --referee-model five-referee --wordcheck-model five-wordcheck
+```
+
+It writes to `--out` (default `fiveletter/runs/team-<team>-<backend>-<boards>/`):
+
+- `predictions.jsonl`, one `{"id", "output"}` per board;
+- `moves.jsonl`, per board the candidates, each one's checks and the move;
+- `trace.jsonl`, one line per Model call in order (board, candidate, task, input, output, seconds,
+  tokens when known), so a move can be replayed call by call and its cost worked out from the tokens;
+- `summary.json`: the share of valid moves with its Wilson interval, how often the first candidate
+  was already valid, how often the loop changed the move or fell back, calls and tokens per move by
+  Model, and why each failed move failed: no valid candidate was proposed, the referee passed a word
+  that breaks a mark, the word check passed a non-word, or the checks rejected every valid candidate.
+
+`predictions.jsonl` and `moves.jsonl` get one line per board as it is played, so a run that stops
+early keeps the boards it finished; `summary.json` is written only when every board is played.
+
+### What accuracy each Model needs: a simulation
+
+`--simulate` plays the 1,000 validation boards with fake Models. The fake player's candidate is, with
+chance `--player-valid`, a random word that fits the board; otherwise a real word that fits every
+guess but one (80%) or a non-word one letter from a word that fits (20%). The fake referee is right
+with chance `--referee-acc`, else one mark is off; the fake word check is right with chance
+`--wordcheck-acc`. These are fake Models, not measurements.
+
+```sh
+python -I fiveletter/team.py --simulate --player-valid 0.3 --referee-acc 0.98 --wordcheck-acc 0.95 --k 8
+python -I fiveletter/team.py --simulate --grid
+```
+
+Share of valid moves, k = 8 (one seed):
+
+| Player valid | Player alone | Referee 0.9 | 0.95 | 0.98 | 0.995 |
+|---|---|---|---|---|---|
+| 0.1 | 0.090 | 0.429 | 0.460 | 0.476 | 0.485 |
+| 0.3 | 0.298 | 0.776 | 0.805 | 0.815 | 0.824 |
+| 0.5 | 0.497 | 0.884 | 0.898 | 0.910 | 0.920 |
+| 0.7 | 0.700 | 0.941 | 0.946 | 0.949 | 0.953 |
+
+With the word check at 0.95 as well:
+
+| Player valid | Player alone | Referee 0.9 | 0.95 | 0.98 | 0.995 |
+|---|---|---|---|---|---|
+| 0.1 | 0.090 | 0.508 | 0.550 | 0.572 | 0.582 |
+| 0.3 | 0.298 | 0.877 | 0.910 | 0.925 | 0.934 |
+| 0.5 | 0.497 | 0.952 | 0.971 | 0.982 | 0.989 |
+| 0.7 | 0.700 | 0.982 | 0.989 | 0.991 | 0.995 |
+
+In this simulation the player's candidates are drawn independently. A real player's mistakes are
+likely to repeat across its candidates on a hard board, so a real team would gain less.
 
 Not affiliated with or endorsed by the compilers of ENABLE or 12dicts, Peter Norvig, Alibaba's Qwen
 team or Anthropic.

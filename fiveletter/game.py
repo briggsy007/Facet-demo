@@ -212,3 +212,121 @@ def _instructions(fmt):
 
 
 INSTRUCTIONS = {fmt: _instructions(fmt) for fmt in FORMATS}
+
+
+# The team: two narrow checkers beside the player.
+#
+# The referee reads one guess and one candidate word and replies with the
+# five marks the guess would get if the candidate were the secret word:
+# referee_answer(guess, word). The word check reads five letters and replies
+# yes or no: is this a real English word. "spaced" and "hyphen" spell the
+# letters out one at a time, so a model sees single letters rather than
+# whole-word tokens. "plain" writes ordinary words, the way a model knows them.
+#
+#   spaced  guess c r a n e word g l o b e     w o r d s
+#   hyphen  guess c-r-a-n-e word g-l-o-b-e     w-o-r-d-s
+#   plain   guess crane word globe             words
+
+TEAM_TASKS = ("referee", "wordcheck")
+TEAM_FORMATS = ("spaced", "hyphen", "plain")
+_TEAM_SEP = {"spaced": " ", "hyphen": "-", "plain": ""}
+WORDCHECK_ANSWERS = ("yes", "no")
+
+
+def _check_team_format(fmt):
+    if fmt not in TEAM_FORMATS:
+        raise ValueError(f"unknown format {fmt!r}; use one of {TEAM_FORMATS}")
+    return fmt
+
+
+def spell(letters, fmt):
+    """Five letters a-z in a team format: "c r a n e", "c-r-a-n-e" or "crane"."""
+    return _TEAM_SEP[_check_team_format(fmt)].join(_check_guess(letters))
+
+
+def render_referee(guess, word, fmt):
+    """The referee's input: "guess c r a n e word g l o b e" in format "spaced"."""
+    return f"guess {spell(guess, fmt)} word {spell(word, fmt)}"
+
+
+def render_wordcheck(letters, fmt):
+    """The word check's input: "w o r d s" in format "spaced"."""
+    return spell(letters, fmt)
+
+
+def referee_answer(guess, word):
+    """The referee's output: the marks of guess if word were the secret, as five digits."""
+    return "".join(str(m) for m in clue(_check_guess(guess), _check_guess(word)))
+
+
+_SPELLED = {fmt: r"[a-z](?:" + re.escape(sep) + r"[a-z]){4}" for fmt, sep in _TEAM_SEP.items()}
+_REFEREE = {fmt: re.compile(f"guess ({s}) word ({s})") for fmt, s in _SPELLED.items()}
+_WORDCHECK = {fmt: re.compile(s) for fmt, s in _SPELLED.items()}
+
+
+def parse_referee(text):
+    """(guess, word) from a referee input in any team format; ValueError for anything else."""
+    text = text.strip()
+    for fmt in TEAM_FORMATS:
+        m = _REFEREE[fmt].fullmatch(text)
+        if m:
+            step = len(_TEAM_SEP[fmt]) + 1
+            return m.group(1)[::step], m.group(2)[::step]
+    raise ValueError(f"not a referee input: {text!r}")
+
+
+def parse_wordcheck(text):
+    """The five letters of a word-check input in any team format; ValueError for anything else."""
+    text = text.strip()
+    for fmt in TEAM_FORMATS:
+        if _WORDCHECK[fmt].fullmatch(text):
+            return text[::len(_TEAM_SEP[fmt]) + 1]
+    raise ValueError(f"not a word-check input: {text!r}")
+
+
+def parse_referee_answer(text):
+    """The marks tuple a referee output names: exactly five digits 0-2; ValueError otherwise."""
+    if not isinstance(text, str) or not re.fullmatch(r"[012]{5}", text):
+        raise ValueError(f"not five marks: {text!r}")
+    return tuple(int(m) for m in text)
+
+
+_TEAM_SPELLING = {"spaced": "spelled out with a space between letters",
+                  "hyphen": "spelled out with a hyphen between letters",
+                  "plain": "written as plain text"}
+
+
+def _referee_instructions(fmt):
+    return (
+        "Five-letter word game referee. The input is a guess and a word, each "
+        f"{_TEAM_SPELLING[fmt]}. Mark each letter of the guess as "
+        "if the word were the secret:\n"
+        "2 means the letter is in that spot.\n"
+        "1 means the letter is in the word, in another spot.\n"
+        "0 means the letter is not in the word, or no copy of it is left.\n"
+        "Mark every 2 first. Then, left to right, a letter gets 1 if the word "
+        "has an unused copy of it, else 0. The word may not be real; mark it "
+        "the same way.\n"
+        "Examples:\n"
+        f"{render_referee('crane', 'globe', fmt)} gives {referee_answer('crane', 'globe')}\n"
+        f"{render_referee('llama', 'label', fmt)} gives {referee_answer('llama', 'label')}\n"
+        "Reply with the five marks only."
+    )
+
+
+def _wordcheck_instructions(fmt):
+    return (
+        f"Spelling check. The input is five lowercase letters, {_TEAM_SPELLING[fmt]}. "
+        "Reply yes if the letters, in that order, spell a real English word, "
+        "and no if they do not. Plurals, verb forms and rare words count as words.\n"
+        "Examples:\n"
+        f"{render_wordcheck('crane', fmt)} gives yes\n"
+        f"{render_wordcheck('crant', fmt)} gives no\n"
+        "Reply with yes or no only."
+    )
+
+
+TEAM_INSTRUCTIONS = {
+    "referee": {fmt: _referee_instructions(fmt) for fmt in TEAM_FORMATS},
+    "wordcheck": {fmt: _wordcheck_instructions(fmt) for fmt in TEAM_FORMATS},
+}
