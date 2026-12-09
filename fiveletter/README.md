@@ -500,6 +500,27 @@ written, how many spots the wrong answers miss, and the share right by kind and 
 non-zero marks. The word check's has its accuracy, the table of true answer against answer given,
 and by kind how many rows were answered yes and no.
 
+A run survives a crash or a restart. Every `--checkpoint-minutes` (default 15; `0` saves none), at
+the end of an optimizer step, and once more after the last step, it writes `checkpoint.pt` in the run
+folder: the LoRA weights, the optimizer and scheduler, the counters, the shuffle's and torch's random
+state and the training seconds so far, all copied to the CPU, written to a temporary name and then
+renamed over the last one. Run the same command again and it goes on from there: `log.txt` is added
+to and says which step it resumed from, `score.json`'s `run` says how many times it was resumed
+(`resumed`; a resume saves the checkpoint again at once, so one that stops before its next save still
+counts), and `train_seconds` adds up the sessions (the minutes lost since the last checkpoint are not
+counted). A checkpoint after the last step means a restart while scoring does not train again.
+The checkpoint is resumed only when it is for the same run (task, format, mix, rows, epochs, batch,
+lr, activation checkpointing, base revision, a hash of the tokenised rows, and the recipe
+`train_local.py` sets: its seed, effective batch, warmup share and the LoRA's r, alpha, dropout and
+targets); one for another run, or one that cannot be read, is reported in the log and training starts
+from the beginning. A change to the training code itself is not part of that check: after one, start
+a stopped run again with `--no-resume`. `score.json` is written to a temporary name and renamed into
+place, so it is never there half written.
+`--no-resume` always starts from the beginning. A save that fails is a warning in the log, and
+training goes on. Saving draws no random numbers and changes nothing, so a run that is never stopped
+trains exactly as it did before there were checkpoints. `checkpoint.pt` is removed once `score.json`
+is written.
+
 ### The loop
 
 `team.py` plays one move per board and scores the moves with `score.py`. For each board it asks the

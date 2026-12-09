@@ -110,6 +110,18 @@ Writes into --out (default fiveletter/runs/<task>-<format>-<rows>, with
   log.txt            everything this script printed
   adapter/           the trained LoRA (on by default; --no-save-adapter to skip).
                      team.py loads it with --<task>-adapter.
+  checkpoint.pt      while training, every --checkpoint-minutes (default 15) and
+                     after the last step: what training needs to go on exactly
+                     where it was. Removed once score.json is written.
+
+Restarts. Run the same command again after a crash or a restart and training
+goes on from the checkpoint, when the checkpoint is for the same run (task,
+format, mix, rows, epochs, batch, lr, the tokenised rows, this file's seed,
+batch and warmup, the LoRA's settings, ...); log.txt is appended to, and
+score.json says how many times the run was resumed. A
+checkpoint for another run, or one that cannot be read, is reported and
+ignored. --no-resume starts afresh; --checkpoint-minutes 0 saves none. A run
+that is never stopped trains exactly as it would with no checkpoints.
 
 The Hugging Face hub is used offline unless HF_HUB_OFFLINE is set to 0, and
 hub kernels are off unless USE_HUB_KERNELS is set to YES.
@@ -119,6 +131,7 @@ scoring functions can be used and tested with the standard library alone.
 """
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -789,10 +802,10 @@ def word_lists(words_dir=WORDS):
 # The model on this machine. torch is imported here, only when a model loads.
 
 class Log:
-    """Print and keep a copy for log.txt."""
+    """Print and keep a copy for log.txt: a new file, or added to the end of it with append."""
 
-    def __init__(self, path=None):
-        self.f = open(path, "w", encoding="utf-8", newline="\n") if path else None
+    def __init__(self, path=None, append=False):
+        self.f = open(path, "a" if append else "w", encoding="utf-8", newline="\n") if path else None
 
     def __call__(self, *parts):
         line = " ".join(str(p) for p in parts)
@@ -1049,8 +1062,119 @@ class LocalModel:
         return outputs, splits
 
 
-def train(lm, examples, args, log):
-    """Train the LoRA in place on (prompt ids, answer ids) pairs; return the run facts."""
+# Training checkpoints: one file in the run folder, so a run stopped by a crash or a restart goes on
+# where it was when the same command runs again.
+
+CHECKPOINT = "checkpoint.pt"
+CHECKPOINT_FORMAT = 1
+CHECKPOINT_KEYS = ("format", "fingerprint", "weights", "optimizer", "scheduler", "torch_rng", "cuda_rng", "counters")
+COUNTER_KEYS = ("epoch", "batch", "step", "seen", "recent", "final", "epoch_rng", "train_seconds", "resumed")
+
+
+def _clock():
+    """Seconds on a clock that only goes forward, for the time between checkpoints. Tests replace it."""
+    return time.monotonic()
+
+
+def run_fingerprint(lm, examples, args):
+    """What a run is. A checkpoint is resumed only when its fingerprint is this one: the flags, the
+    tokenised rows, and the recipe this file sets (seed, batch, warmup, the LoRA's settings), so a run
+    started again after one of those changed trains from the start, not half with each."""
+    h = hashlib.sha256()
+    for p, a in examples:
+        h.update(json.dumps([list(p), list(a)], separators=(",", ":")).encode())
+        h.update(b"\n")
+    public = getattr(lm, "public", None)
+    targets = getattr(lm, "targets", None)
+    return {"task": getattr(args, "task", None), "format": getattr(args, "format", None),
+            "mix": getattr(args, "mix", None), "rows": getattr(args, "rows", None) or len(examples),
+            "epochs": args.epochs, "batch": args.batch, "lr": args.lr,
+            "grad_checkpoint": getattr(args, "grad_checkpoint", True),
+            "base_revision": getattr(lm, "base_rev", None),
+            "examples": len(examples), "examples_sha256": h.hexdigest(),
+            "train_seed": TRAIN_SEED, "effective_batch": EFFECTIVE_BATCH, "warmup_share": WARMUP_SHARE,
+            "lora_r": getattr(public, "r", None), "lora_alpha": getattr(public, "lora_alpha", None),
+            "lora_dropout": getattr(public, "lora_dropout", None),
+            "lora_targets": None if targets is None else sorted(str(t) for t in targets)}
+
+
+def _to_cpu(torch, x):
+    """x with every tensor in it on the CPU: a copy of a GPU tensor, a CPU tensor as it is."""
+    if isinstance(x, torch.Tensor):
+        return x.detach().cpu()
+    if isinstance(x, dict):
+        return {k: _to_cpu(torch, v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return type(x)(_to_cpu(torch, v) for v in x)
+    return x
+
+
+def write_whole(path, write):
+    """Write a file whole or not at all: write(f) into path.tmp, flushed to the disk, then renamed
+    over path, so a power cut while writing leaves what was at path as it was."""
+    tmp = path + ".tmp"
+    try:
+        with open(tmp, "wb") as f:
+            write(f)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def save_checkpoint(torch, path, state):
+    """Write state to path whole or not at all, so a power cut while saving leaves the last checkpoint."""
+    write_whole(path, lambda f: torch.save(state, f))
+
+
+def _first_line(e):
+    text = str(e).strip().splitlines()
+    return f"{type(e).__name__}: {text[0][:200] if text else ''}"
+
+
+def load_checkpoint(torch, path, fingerprint, log):
+    """The checkpoint at path when it is one for this run; else None, with the reason in the log."""
+    if not os.path.exists(path):
+        return None
+    try:
+        state = torch.load(path, map_location="cpu", weights_only=True)
+    except Exception as e:  # torn by a power cut, not a checkpoint at all, locked, ...
+        log(f"checkpoint {path} cannot be read ({_first_line(e)}); ignored, training from the start")
+        return None
+    if (not isinstance(state, dict) or state.get("format") != CHECKPOINT_FORMAT
+            or any(k not in state for k in CHECKPOINT_KEYS) or not isinstance(state["fingerprint"], dict)
+            or not isinstance(state["counters"], dict) or any(k not in state["counters"] for k in COUNTER_KEYS)):
+        log(f"checkpoint {path} is not one this script wrote; ignored, training from the start")
+        return None
+    have = state["fingerprint"]
+    differs = sorted(k for k in set(fingerprint) | set(have) if have.get(k) != fingerprint.get(k))
+    if differs:
+        log(f"checkpoint {path} is for another run (it differs in {', '.join(differs)}); "
+            "ignored, training from the start")
+        return None
+    return state
+
+
+def train(lm, examples, args, log, checkpoint=None, minutes=0.0, resume=False):
+    """Train the LoRA in place on (prompt ids, answer ids) pairs; return the run facts.
+
+    checkpoint is the path of the training checkpoint, or None for none. With
+    minutes above 0, one is saved at the first optimizer step that ends at
+    least that many minutes after the last save (or the start), and one after
+    the last step. It holds the LoRA weights, the optimizer and scheduler,
+    the counters, the shuffle's state at the start of the epoch, torch's
+    random state and the training seconds so far, all on the CPU. Saving
+    draws nothing and changes nothing, so a run with checkpoints trains
+    exactly as one without; a save that fails is a warning in the log, and
+    training goes on. With resume, a checkpoint for this run (run_fingerprint)
+    is loaded and training goes on from it; one for another run, or one that
+    cannot be read, is logged and ignored.
+    """
     torch, model, base = lm.torch, lm.model, lm.base
     log(f"training rows: {len(examples)}; mean tokens {sum(len(p) + len(a) for p, a in examples) / len(examples):.1f}")
     accum = EFFECTIVE_BATCH // args.batch
@@ -1058,24 +1182,97 @@ def train(lm, examples, args, log):
     steps_per_epoch = math.ceil(micro_per_epoch / accum)
     total = steps_per_epoch * args.epochs
     warmup = max(1, round(WARMUP_SHARE * total))
+    named = [(n, p) for n, p in model.named_parameters() if p.requires_grad]
     params = [p for p in model.parameters() if p.requires_grad]
-    opt = torch.optim.AdamW(params, lr=args.lr, weight_decay=0.0)
-    sched = torch.optim.lr_scheduler.LambdaLR(
-        opt, lambda s: (s + 1) / warmup if s < warmup else max(0.0, (total - s) / max(1, total - warmup)))
+
+    def optimizer():
+        opt = torch.optim.AdamW(params, lr=args.lr, weight_decay=0.0)
+        sched = torch.optim.lr_scheduler.LambdaLR(
+            opt, lambda s: (s + 1) / warmup if s < warmup else max(0.0, (total - s) / max(1, total - warmup)))
+        return opt, sched
+
+    opt, sched = optimizer()
     log(f"batch {args.batch} x accumulation {accum} = {EFFECTIVE_BATCH}; {total} optimizer steps, warmup {warmup}")
 
     backbone = base.model  # the decoder without the head, so logits are made only where the loss reads
     head = base.lm_head
     pad, device, bf16 = lm.tok.pad_token_id, lm.device, lm.bf16
     rng = random.Random(TRAIN_SEED)
-    model.train()
     step, seen, recent, final = 0, 0, [], None
+    start_epoch, start_batch, before, resumed = 0, 0, 0.0, 0  # before: training seconds of earlier sessions
+    fingerprint = run_fingerprint(lm, examples, args) if checkpoint else None
+    state = load_checkpoint(torch, checkpoint, fingerprint, log) if checkpoint and resume else None
+    if state is not None:
+        torch_rng = torch.get_rng_state()
+        cuda_rng = torch.cuda.get_rng_state() if device == "cuda" else None
+        try:
+            w, c = state["weights"], state["counters"]
+            if sorted(w) != sorted(n for n, _ in named) or any(tuple(w[n].shape) != tuple(p.shape) for n, p in named):
+                raise ValueError("its LoRA weights are not this model's")
+            opt.load_state_dict(state["optimizer"])
+            sched.load_state_dict(state["scheduler"])
+            torch.set_rng_state(state["torch_rng"])
+            if device == "cuda" and state["cuda_rng"] is not None:
+                torch.cuda.set_rng_state(state["cuda_rng"])
+            version, inner, gauss = c["epoch_rng"]
+            rng.setstate((version, tuple(inner), gauss))
+            counters = (int(c["epoch"]), int(c["batch"]), int(c["step"]), int(c["seen"]),
+                        [float(x) for x in c["recent"]], None if c["final"] is None else float(c["final"]),
+                        float(c["train_seconds"]), int(c["resumed"]) + 1)
+            with torch.no_grad():  # last: nothing after it can fail
+                for n, p in named:
+                    p.copy_(w[n])
+            start_epoch, start_batch, step, seen, recent, final, before, resumed = counters
+        except Exception as e:  # undo whatever was loaded and start afresh
+            log(f"checkpoint {checkpoint} cannot be used ({_first_line(e)}); ignored, training from the start")
+            opt, sched = optimizer()
+            torch.set_rng_state(torch_rng)
+            if cuda_rng is not None:
+                torch.cuda.set_rng_state(cuda_rng)
+            rng = random.Random(TRAIN_SEED)
+            state = None
+        else:
+            log(f"resumed from {checkpoint} at step {step}/{total} (epoch {start_epoch + 1}, "
+                f"{start_batch} of {micro_per_epoch} batches done), {before:.1f} s trained before; "
+                f"resume {resumed}" + ("; the last step is done, no training left" if step == total else ""))
+        del state
+    model.train()
     t0 = time.time()
-    for epoch in range(args.epochs):
+
+    def save(epoch, next_batch, epoch_rng):
+        """Save a checkpoint; a failure is a warning only."""
+        t = time.time()
+        try:
+            save_checkpoint(torch, checkpoint, {
+                "format": CHECKPOINT_FORMAT, "fingerprint": fingerprint,
+                "weights": {n: p.detach().cpu() for n, p in named},
+                "optimizer": _to_cpu(torch, opt.state_dict()),
+                "scheduler": _to_cpu(torch, sched.state_dict()),
+                "torch_rng": torch.get_rng_state(),
+                "cuda_rng": torch.cuda.get_rng_state() if device == "cuda" else None,
+                "counters": {"epoch": epoch, "batch": next_batch, "step": step, "seen": seen,
+                             "recent": list(recent), "final": final, "epoch_rng": epoch_rng,
+                             "train_seconds": before + (t - t0), "resumed": resumed},
+            })
+        except Exception as e:
+            log(f"warning: checkpoint not saved at step {step}/{total} ({_first_line(e)}); training goes on")
+        else:
+            log(f"checkpoint at step {step}/{total} saved in {time.time() - t:.1f} s")
+
+    if resumed and checkpoint and minutes > 0:
+        # The same state again with this resume counted, so a session that stops before its first save
+        # is still counted when the next one starts. rng is at the start of start_epoch, as loaded.
+        save(start_epoch, start_batch, rng.getstate())
+    last_save = _clock()
+
+    for epoch in range(start_epoch, args.epochs):
+        epoch_rng = rng.getstate()  # rebuilds this epoch's order, and the later ones, on resume
         order = list(range(len(examples)))
         rng.shuffle(order)
         batches = [order[i: i + args.batch] for i in range(0, len(order), args.batch)]
         for b, idx in enumerate(batches):
+            if epoch == start_epoch and b < start_batch:
+                continue  # done before the checkpoint
             width = max(len(examples[i][0]) + len(examples[i][1]) for i in idx)
             ids = torch.full((len(idx), width), pad, dtype=torch.long)
             mask = torch.zeros((len(idx), width), dtype=torch.long)
@@ -1106,15 +1303,19 @@ def train(lm, examples, args, log):
                 opt.zero_grad(set_to_none=True)
                 step += 1
                 if step % 10 == 0 or step == total:
-                    took = time.time() - t0
+                    took = before + (time.time() - t0)  # seen counts the earlier sessions' rows too
                     log(f"epoch {epoch + 1} step {step}/{total} loss {sum(recent) / len(recent):.4f} "
                         f"lr {sched.get_last_lr()[0]:.2e} {seen / took:.1f} rows/s")
                     final = sum(recent) / len(recent)
                     recent = []
-    took = time.time() - t0
-    log(f"trained {len(examples)} rows x {args.epochs} epochs in {took:.1f} s ({seen / took:.2f} rows/s)")
+                if checkpoint and minutes > 0 and (step == total or _clock() - last_save >= minutes * 60):
+                    save(epoch, b + 1, epoch_rng)
+                    last_save = _clock()
+    took = before + (time.time() - t0)
+    log(f"trained {len(examples)} rows x {args.epochs} epochs in {took:.1f} s ({seen / took:.2f} rows/s)"
+        + (f"; resumed {resumed} {'time' if resumed == 1 else 'times'}" if resumed else ""))
     return {"steps": step, "train_seconds": round(took, 1), "train_rows_per_second": round(seen / took, 2),
-            "final_loss": None if final is None else round(final, 4)}
+            "final_loss": None if final is None else round(final, 4), "resumed": resumed}
 
 
 def score_outputs(task, fmt, eval_rows, outputs):
@@ -1219,6 +1420,11 @@ def main(argv=None):
     ap.add_argument("--mix", choices=MIX_NAMES,
                     help="train on a named training set for whole games (play_rows.py) in place of the task's "
                          "training file; --rows is its size")
+    ap.add_argument("--checkpoint-minutes", type=float, default=15.0,
+                    help="save a training checkpoint in the run folder this often, and after the last step, so the "
+                         "same command goes on from it after a crash or a restart (default 15; 0 saves none)")
+    ap.add_argument("--no-resume", dest="resume", action="store_false",
+                    help="train from the start even when the run folder holds a checkpoint for this run")
     args = ap.parse_args(argv)
     if args.batch is None:
         args.batch = DEFAULT_BATCH[args.task]
@@ -1233,12 +1439,19 @@ def main(argv=None):
         ap.error(f"--batch must divide {EFFECTIVE_BATCH}")
     if args.eval_rows < 0 or args.eval_batch < 1 or args.eval_tokens < 1:
         ap.error("--eval-rows must be 0 or more, --eval-batch and --eval-tokens 1 or more")
+    if not args.checkpoint_minutes >= 0:
+        ap.error("--checkpoint-minutes must be 0 or more")
     task, fmt = args.task, args.format
     mix = "" if args.mix is None else args.mix.replace("+", "-") + "-"
     out = args.out or os.path.join(
         HERE, "runs", f"{task}-{fmt}-{mix}{rows}" + ("" if args.eval_file == "valid" else f"-{args.eval_file}"))
     os.makedirs(out, exist_ok=True)
-    log = Log(os.path.join(out, "log.txt"))
+    checkpoint = os.path.join(out, CHECKPOINT)
+    # A run that may resume keeps the log of the sessions before it.
+    append = not args.no_train and args.resume and os.path.exists(checkpoint)
+    log = Log(os.path.join(out, "log.txt"), append=append)
+    if append:
+        log(f"started again: {checkpoint} is here, so log.txt goes on")
     log("args:", json.dumps(vars(args), sort_keys=True))
 
     eval_rows = read_rows(task, args.eval_file)
@@ -1266,14 +1479,17 @@ def main(argv=None):
     if lm.device == "cuda":
         torch.cuda.reset_peak_memory_stats()
     facts = {"rows_trained": rows, "epochs": 0 if args.no_train else args.epochs, "steps": 0,
-             "train_seconds": 0.0, "train_rows_per_second": None, "final_loss": None,
+             "train_seconds": 0.0, "train_rows_per_second": None, "final_loss": None, "resumed": 0,
              "peak_gpu_mib_train": None}
     if not args.no_train:
         model = lm.lora(args.grad_checkpoint)
         log(f"trainable parameters: {sum(p.numel() for p in model.parameters() if p.requires_grad):,}")
         examples = [(lm.prompt_ids(system, r["input"]), lm.answer_ids(r["output"]))
                     for r in upload_rows(task, fmt, train_rows)]
-        facts.update(train(lm, examples, args, log))
+        if not args.resume and os.path.exists(checkpoint):
+            log(f"--no-resume: {checkpoint} is not read, training from the start")
+        facts.update(train(lm, examples, args, log, checkpoint=checkpoint,
+                           minutes=args.checkpoint_minutes, resume=args.resume))
         if lm.device == "cuda":
             facts["peak_gpu_mib_train"] = round(torch.cuda.max_memory_allocated() / 2**20)
         if args.save_adapter:
@@ -1311,8 +1527,20 @@ def main(argv=None):
         "tokens": tokens,
         "peak_gpu_mib_score": peak_score,
     }
-    with open(os.path.join(out, "score.json"), "w", encoding="utf-8", newline="\n") as f:
-        f.write(json.dumps(result, indent=2) + "\n")
+    # score.json says the run is done (a queue skips a run that has one), so it is written whole and on
+    # the disk before the checkpoint goes: never an empty score.json with no checkpoint to go on from.
+    text = json.dumps(result, indent=2) + "\n"
+    write_whole(os.path.join(out, "score.json"), lambda f: f.write(text.encode("utf-8")))
+    if not args.no_train:  # the run is done: its checkpoint is no longer needed
+        for path in (checkpoint, checkpoint + ".tmp"):
+            try:
+                os.remove(path)
+            except FileNotFoundError:
+                continue
+            except OSError as e:
+                log(f"warning: {path} not removed ({_first_line(e)})")
+            else:
+                log(f"removed {path}")
 
     log(headline(task, result))
     if task == "player":
