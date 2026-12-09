@@ -44,6 +44,15 @@ game.PLAYER_SPELLED_INSTRUCTIONS[format] or game.PROPOSER_SPELLED_INSTRUCTIONS[f
     python -I fiveletter/export.py fiveletter/data/train.boards.jsonl --format pairs-spelled --out rows.jsonl
     python -I fiveletter/export.py fiveletter/data/proposer.train.jsonl --task proposer --format notes-list-random-spelled --out rows.jsonl
 
+--mix NAME builds the rows of a named training set for whole games under the
+standard rules from the committed files (play_rows.mix_rows; see play_rows.py),
+--size N rows of it, and writes them in --format. The files play_rows.py writes
+also export directly, like any Reader or Proposer file.
+
+    python -I fiveletter/export.py --task proposer --mix games+drill-strict --size 11000 --format notes-list-random-spelled --out proposer-games-strict.jsonl
+    python -I fiveletter/export.py --task reader --mix reader-games --size 10000 --format pairs-notes --out reader-games.jsonl
+    python -I fiveletter/export.py fiveletter/data/proposer.games.jsonl --task proposer --format notes-list-random-spelled --out rows.jsonl
+
 Writes LF line ends to standard output, or to --out. In Windows PowerShell 5,
 `>` rewrites the bytes as UTF-16, so use --out there.
 
@@ -226,6 +235,28 @@ def to_jsonl(rows):
     return "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
 
 
+MIX_HELP = "games, games+drill-strict, games+drill-full (task proposer) or reader-games (task reader)"
+
+
+def mix_data(ap, args):
+    """The upload rows of a named mix (play_rows.mix_rows) as JSONL bytes; ap.error on a bad request."""
+    import play_rows  # only here, so the other uses of this file never load it
+    if args.instructions:
+        ap.error("--instructions takes no --mix")
+    if args.boards is not None:
+        ap.error("--mix builds its rows from the committed files; give no rows file")
+    if args.mix not in play_rows.MIXES:
+        ap.error(f"--mix takes {MIX_HELP}, not {args.mix!r}")
+    if args.task != play_rows.MIXES[args.mix]:
+        ap.error(f"--mix {args.mix} is for --task {play_rows.MIXES[args.mix]}")
+    size = args.size if args.size is not None else play_rows.DEFAULT_SIZE[args.task]
+    try:
+        rows = play_rows.mix_rows(args.mix, size)
+    except ValueError as e:
+        ap.error(f"--size: {e}")
+    return to_jsonl(export_split_rows(rows, args.task, args.format, args.limit)).encode("utf-8")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Turn a boards, referee, word-check, reader or proposer file "
                                              "into upload rows for Facet.")
@@ -243,13 +274,20 @@ def main(argv=None):
     ap.add_argument("--out", help="write here instead of standard output")
     ap.add_argument("--instructions", action="store_true",
                     help="write the rules text every model gets for --format, instead of rows")
+    ap.add_argument("--mix", help=f"a named training set for whole games (see play_rows.py): {MIX_HELP}; "
+                                  "built from the committed files, so give no rows file")
+    ap.add_argument("--size", type=int, help="rows in the --mix (default 11000 for the proposer, 10000 for the reader)")
     args = ap.parse_args(argv)
     if args.limit is not None and args.limit < 0:
         ap.error("--limit must be 0 or more")
     allowed = task_formats(args.task)
     if args.format not in allowed:
         ap.error(f"--task {args.task} takes --format {', '.join(allowed)}")
-    if args.instructions:
+    if args.size is not None and args.mix is None:
+        ap.error("--size takes --mix")
+    if args.mix is not None:
+        data = mix_data(ap, args)
+    elif args.instructions:
         if args.boards is not None:
             ap.error("--instructions takes no boards file")
         data = (instructions(args.task, args.format) + "\n").encode("utf-8")

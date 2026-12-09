@@ -90,6 +90,15 @@ answer not in the spelled shape counts as off shape.
     python fiveletter/train_local.py --task proposer --format notes-one-random-spelled --rows 2000
     python fiveletter/train_local.py --task player --format pairs-spelled --rows 2000
 
+--mix NAME trains on a named training set for whole games under the
+standard rules (play_rows.mix_rows: games, games+drill-strict,
+games+drill-full for the proposer, reader-games for the reader) in place of
+the task's training file; --rows is its size. The run folder is then
+fiveletter/runs/<task>-<format>-<mix>-<rows>, with + written as -.
+
+    python fiveletter/train_local.py --task proposer --format notes-list-random-spelled --mix games+drill-strict --rows 11000
+    python fiveletter/train_local.py --task reader --format pairs-notes --mix reader-games --rows 10000
+
 Writes into --out (default fiveletter/runs/<task>-<format>-<rows>, with
 -hidden added when scoring the hidden rows):
   predictions.jsonl  one {"id", "output"} per eval row, in file order
@@ -1158,6 +1167,26 @@ def headline(task, result):
     return f"share right: {result['right']}/{result['rows']} = {result['share']} (95% {result['wilson95']})"
 
 
+# The named training sets for whole games under the standard rules (play_rows.MIXES), written out
+# here so the parser does not load play_rows.py; a test checks the two agree.
+MIX_TASKS = {"games": "proposer", "games+drill-strict": "proposer", "games+drill-full": "proposer",
+             "reader-games": "reader"}
+MIX_NAMES = tuple(MIX_TASKS)
+
+
+def train_rows_for(task, n, mix=None, data_dir=DATA):
+    """The training rows: the first n after the fixed shuffle, or play_rows.mix_rows(mix, n)."""
+    if mix is None:
+        return pick_train_rows(task, n, data_dir)
+    import play_rows  # only for a mix, so the other runs never load it
+    if play_rows.MIXES.get(mix) != task:
+        raise SystemExit(f"--mix {mix} is not a training set for --task {task}")
+    try:
+        return play_rows.mix_rows(mix, n, data_dir)
+    except ValueError as e:
+        raise SystemExit(f"--mix {mix} --rows {n}: {e}")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Train one Model of the team locally and score it.")
     ap.add_argument("--task", required=True, choices=ALL_TASKS,
@@ -1187,11 +1216,16 @@ def main(argv=None):
     ap.add_argument("--lr", type=float, default=2e-4, help="peak learning rate (default 2e-4)")
     ap.add_argument("--no-grad-checkpoint", dest="grad_checkpoint", action="store_false",
                     help="keep all activations in training: faster, but about 1.2 GB per row on this model")
+    ap.add_argument("--mix", choices=MIX_NAMES,
+                    help="train on a named training set for whole games (play_rows.py) in place of the task's "
+                         "training file; --rows is its size")
     args = ap.parse_args(argv)
     if args.batch is None:
         args.batch = DEFAULT_BATCH[args.task]
     if args.format not in task_formats(args.task):
         ap.error(f"--task {args.task} takes --format {', '.join(task_formats(args.task))}")
+    if args.mix is not None and MIX_TASKS[args.mix] != args.task:
+        ap.error(f"--mix {args.mix} is a training set for --task {MIX_TASKS[args.mix]}")
     rows = 0 if args.no_train else (args.rows if args.rows is not None else DEFAULT_ROWS[args.task])
     if not args.no_train and (rows < 1 or args.epochs < 1):
         ap.error("--rows and --epochs must be 1 or more")
@@ -1200,8 +1234,9 @@ def main(argv=None):
     if args.eval_rows < 0 or args.eval_batch < 1 or args.eval_tokens < 1:
         ap.error("--eval-rows must be 0 or more, --eval-batch and --eval-tokens 1 or more")
     task, fmt = args.task, args.format
+    mix = "" if args.mix is None else args.mix.replace("+", "-") + "-"
     out = args.out or os.path.join(
-        HERE, "runs", f"{task}-{fmt}-{rows}" + ("" if args.eval_file == "valid" else f"-{args.eval_file}"))
+        HERE, "runs", f"{task}-{fmt}-{mix}{rows}" + ("" if args.eval_file == "valid" else f"-{args.eval_file}"))
     os.makedirs(out, exist_ok=True)
     log = Log(os.path.join(out, "log.txt"))
     log("args:", json.dumps(vars(args), sort_keys=True))
@@ -1209,7 +1244,7 @@ def main(argv=None):
     eval_rows = read_rows(task, args.eval_file)
     if args.eval_rows:
         eval_rows = eval_rows[: args.eval_rows]
-    train_rows = pick_train_rows(task, rows) if rows else []
+    train_rows = train_rows_for(task, rows, args.mix) if rows else []
 
     lm = LocalModel(log, seed=TRAIN_SEED)
     torch = lm.torch

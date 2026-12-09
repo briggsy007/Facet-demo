@@ -1,15 +1,32 @@
-# Five-letter word game: boards, grader and scorer
+# Five-letter word game: whole games, boards, grader and scorer
 
-Our own five-letter word-guessing game, built to test a small language model. One model call is
-one move. The model reads the board (every guess so far, each with its marks) and replies with one
-lowercase five-letter word. The headline measure is the share of valid moves.
+Our own five-letter word-guessing game, built to test small language models. It follows the
+standard five-letter game rules: the player has six guesses to find a secret word, every guess must
+be a real word, and each guess gets five marks. A model, or a team of small models, reads the board
+(every guess so far, each with its marks) and names the next word. The headline measure is **games
+won within six guesses**, with the count of guesses, over whole games played from the empty board.
+
+An earlier measure is kept beside it: the share of valid moves on single boards, where every move
+must fit every mark so far. It is how single boards are scored and how the earlier work here was
+measured. See [Two measures](#two-measures).
 
 Everything here is rebuilt from public-domain word lists by the scripts in this folder. The
-scripts use only the Python standard library, except the local pilot.
+scripts use only the Python standard library, except the local training code.
 
 ## The game
 
-A secret five-letter word is picked. Each guess gets one mark per letter:
+The game follows the standard rules:
+
+1. The secret is a common five-letter word, one of `words/pool.txt`.
+2. The player has six guesses.
+3. A guess must be a word of the game's list, `words/valid.txt`. The game itself refuses any other
+   string, and a refused string does not use up a guess.
+4. A guess does not have to fit the marks of the earlier guesses. Fitting them is good play, not a
+   rule.
+5. Each accepted guess gets its five marks. The player wins when a guess is the secret, within six
+   guesses.
+
+Each guess gets one mark per letter:
 
 | Mark | `pairs` and `split` | `rows` | Meaning |
 |---|---|---|---|
@@ -21,8 +38,9 @@ The marks are given in two passes. First, every letter in the right spot gets 2 
 copy of the secret word's letter. Then, left to right, a letter gets 1 if an unused copy of it is
 left in the secret word (and uses it up), else 0.
 
-A word **fits** the board when it would get the marks shown for every guess on it. Every move must
-fit every mark so far. There is no limit on guesses: a game runs until the word is found.
+A word **fits** the board when it would get the marks shown for every guess on it. Under the
+standard rules a word that does not fit may still be played; it simply cannot be the secret. In the
+single-board measure below, fitting is the rule.
 
 ### Example
 
@@ -66,9 +84,46 @@ Every model gets the same rules text before the board, word for word: `game.INST
 board format it reads. It explains the marks, shows the example board and asks for the word only.
 `python -I fiveletter/export.py --instructions --format pairs` prints it.
 
-## What a valid move is
+## The playable page
 
-A move is **valid** when all of these hold:
+`play/index.html` is the game as one page a person can play. Open the file in a browser; it needs
+no server and no network. It follows the standard rules: a secret drawn from `pool.txt`, six
+guesses, a word not in `valid.txt` refused without using a guess, and any listed word played,
+fitting or not. The secret is shown at the end, won or lost, or when you give up.
+
+The log lists the guesses one under another, with each letter's mark as a digit under it. There
+are two options, both off by default. "Tell me when a guess does not fit the marks so far" adds a
+note naming the first mark a guess breaks; the guess is still played. "Show how many words still
+fit" counts the words that fit the board and lists the letters ruled out. A panel shows the same
+board as a Model reads it, in `pairs`.
+
+`build_play.py` writes the page from the word lists, with the rules ported to JavaScript.
+`test_play.py` checks the port against `game.py` with Node (the marks, the fit check, the reason a
+word breaks a board and the standard-rules step), then plays 300 whole games through the page's own
+handlers and checks every message, mark and ending. Without Node, those tests are skipped and say
+so.
+
+```sh
+python -I fiveletter/build_play.py           # write play/index.html
+python -I fiveletter/build_play.py --check   # fail if the committed page differs from a rebuild
+```
+
+## Two measures
+
+| Measure | Played on | Rule for a move | Script |
+|---|---|---|---|
+| Games won within six guesses | whole games from the empty board, one secret each | any word of `valid.txt`; the game refuses the rest | `games.py`; see [Whole games](#whole-games-under-the-standard-rules) |
+| Share of valid moves | single boards from `data/*.boards.jsonl`, one move each | the word must be in `valid.txt` and fit every mark | `score.py`, `team.py`; see below |
+
+The single-board measure came first. Its code, data, formats and tests are unchanged, and every
+section from here to [Spelled answers](#spelled-answers-one-letter-per-token) uses it. It asks a
+narrower question, whether a model reads every mark right on one board, so it is still how single
+boards and the earlier Models are scored.
+
+## What a valid move is (the single-board measure)
+
+In the single-board measure, every move must fit every mark so far, and there is no limit on
+guesses. A move is **valid** when all of these hold:
 
 1. The output is exactly five lowercase letters a-z. Nothing else is allowed around them: no spaces,
    no newline, no quotes, no capitals.
@@ -116,7 +171,11 @@ grader error counts as not valid. It prints one JSON object with:
 | `team_rows.py` | Writes the referee and word-check rows and `data/team_manifest.json`. See [A team of Models](#a-team-of-models). |
 | `split_rows.py` | Writes the Reader and Proposer rows and `data/split_manifest.json`. See [Splitting the player](#splitting-the-player-a-reader-and-a-proposer). |
 | `train_local.py` | Trains one Model (player, referee, word check, Reader or Proposer) on your own GPU and scores it. Needs `torch`, `transformers` and `peft`. |
-| `team.py` | The team's loop: a player proposes, a referee and a word check check; or, in the split teams, a Reader writes notes, a Proposer lists words and the referee and word check pick the move. Runs on local adapters, an OpenAI-compatible endpoint, or fake Models. |
+| `team.py` | The team's loop for single boards: a player proposes, a referee and a word check check; or, in the split teams, a Reader writes notes, a Proposer lists words and the referee and word check pick the move. Runs on local adapters, an OpenAI-compatible endpoint, or fake Models. |
+| `games.py` | Whole games under the standard rules: the game object, a team's loop over six guesses, the scoring afterwards and the code yardstick. See [Whole games](#whole-games-under-the-standard-rules). |
+| `play_rows.py` | Writes the rows for whole games (Proposer game rows, the two drills, Reader game rows) and `data/play_manifest.json`, and builds the named mixes. See [Rows for whole games](#rows-for-whole-games). |
+| `build_play.py` | Writes `play/index.html` from the word lists. |
+| `play/index.html` | The game as one page a person can play, by the standard rules. See [The playable page](#the-playable-page). |
 | `test_*.py` | Unit tests (`unittest`) for each script and for the committed data. |
 | `words/` | The word lists and `prepare.py`, which rebuilds them. See [`words/README.md`](words/README.md). |
 | `data/train.boards.jsonl` | 20,000 training boards. |
@@ -127,9 +186,13 @@ grader error counts as not valid. It prints one JSON object with:
 | `data/team_manifest.json` | The seeds, the counts by kind, the mark patterns and the sha256 of every team data file and its inputs. |
 | `data/reader.*.jsonl`, `data/proposer.*.jsonl` | The Reader's and the Proposer's rows: train, valid and hidden. See [The split rows](#the-split-rows). |
 | `data/split_manifest.json` | The seeds, the counts by kind, depth and fit, how often each pool word is a target, and the sha256 of every split data file and its inputs. |
+| `data/proposer.games.jsonl` | 12,000 Proposer rows from whole games under the standard rules. See [Rows for whole games](#rows-for-whole-games). |
+| `data/proposer.drill-strict.jsonl`, `data/proposer.drill-full.jsonl` | Drill rows: boards that only one common word fits, for the training secrets (strict) or for every common word (full). |
+| `data/reader.games.jsonl` | 4,000 Reader rows from whole-game boards, most of them with a guess that did not fit. |
+| `data/play_manifest.json` | The seeds, settings and counts of the whole-game rows and mixes, and the sha256 of every file and input. |
 | `NOTICE.md` | Credits for the word lists. |
 
-`runs/`, where the pilot, `train_local.py` and `team.py` write, is git-ignored.
+`runs/`, where the pilot, `train_local.py`, `team.py` and `games.py` write, is git-ignored.
 
 ### Board rows
 
@@ -154,7 +217,7 @@ and our solver plays slope.
 
 | List | Words | Use |
 |---|---|---|
-| `valid.txt` | 8,636 | Every five-letter a-z word of ENABLE. The grader's "real English word" list. Nothing is removed from it. |
+| `valid.txt` | 8,636 | Every five-letter a-z word of ENABLE. The game's list of accepted guesses and the grader's "real English word" list. Nothing is removed from it. |
 | `pool.txt` | 2,023 | Common five-letter words from 12dicts' `3esl` list: the secret words, and the only words our solver guesses. |
 | `answers_a.txt` | 1,399 | Secret words for the training boards. |
 | `answers_v.txt` | 185 | Secret words for the validation boards. |
@@ -228,6 +291,8 @@ finds the word in 3.48 guesses on average and never needs more than 8:
 |---|---|---|---|---|---|---|---|---|
 | Games | 1 | 147 | 950 | 761 | 133 | 26 | 4 | 1 |
 
+So under the standard rules it would lose the 5 games that need 7 or 8 guesses.
+
 ## Rebuilding and testing
 
 Run from the repo root, in this order. Each step reads what the one before wrote.
@@ -238,6 +303,8 @@ python -I fiveletter/build_grader.py      # grader.py
 python -I fiveletter/make_rows.py         # data/*.boards.jsonl and data/manifest.json (about 2 minutes)
 python -I fiveletter/team_rows.py         # data/referee.*.jsonl, data/wordcheck.*.jsonl, data/team_manifest.json (about 40 seconds)
 python -I fiveletter/split_rows.py        # data/reader.*.jsonl, data/proposer.*.jsonl, data/split_manifest.json (about 3 minutes)
+python -I fiveletter/play_rows.py         # data/proposer.games.jsonl, the two drill files, data/reader.games.jsonl, data/play_manifest.json (about 9 minutes)
+python -I fiveletter/build_play.py        # play/index.html
 ```
 
 The seeds are fixed in the code, so a rebuild gives the same bytes. To check that the committed files
@@ -249,9 +316,11 @@ python -I fiveletter/build_grader.py --check
 python -I fiveletter/make_rows.py --check
 python -I fiveletter/team_rows.py --check
 python -I fiveletter/split_rows.py --check   # about 3 minutes
+python -I fiveletter/play_rows.py --check    # about 3 to 9 minutes
+python -I fiveletter/build_play.py --check
 ```
 
-Run the tests (about 3 minutes):
+Run the tests (about 8 to 10 minutes; `test_play.py` needs Node for its JavaScript checks):
 
 ```sh
 python -I -m unittest discover -s fiveletter -p "test_*.py"
@@ -827,6 +896,300 @@ python fiveletter/team.py --backend local --team reader+proposer+referee+wordche
     --referee-adapter fiveletter/runs/referee-spaced-8000/adapter \
     --wordcheck-adapter fiveletter/runs/wordcheck-spaced-6000/adapter
 ```
+
+## Whole games under the standard rules
+
+Everything above scores one move on one board. `games.py` plays whole games by the standard rules:
+one secret, the empty board, six guesses. The measure is games won within six guesses, with the
+count of guesses.
+
+**No results are measured yet.** The game, the loop, the scoring and the rows are built and tested
+on the CPU with fake and scripted Models; no team has played a whole game on a GPU.
+
+### The game object
+
+`games.Game` is the only thing that knows the secret and the word list. The team reaches it through
+four doors:
+
+- `accepts(word)`: whether the game takes the word as a guess. A refusal is counted and uses no
+  guess.
+- `guess(word)`: plays an accepted word and gives its five marks as digits, such as `12002`.
+- `history()`: the board, every guess with its marks, oldest first.
+- `over`: the game is won, or every guess is used.
+
+The same word may be guessed twice; that is legal and wastes a guess.
+
+### The teams
+
+| `--team` | Models | What happens |
+|---|---|---|
+| `player` | player | the player reads the board and writes one word; the first word the game accepts is played |
+| `player+referee` | player, referee | the referee checks each accepted word against every guess on the board; the first that passes is played |
+| `proposer+referee` | Proposer, referee | gold-notes test mode: code writes the notes (see below) |
+| `reader+proposer+referee` | Reader, Proposer, referee | the Reader writes the notes, the Proposer lists words, the referee checks them |
+
+There is no word check in this mode: the game answers "is this a word" itself, as the real game
+does. The referee stays as the team's own check. Before playing a word, the team asks the referee
+whether the word fits every mark so far, because only a word that fits could be the secret. That is
+strategy, not a rule: a word that fails the referee may still be played.
+
+### One turn
+
+For the split teams:
+
+1. The Reader writes the notes for the board, once per board (the answer is kept by input).
+2. The Proposer is asked with `tried -`, greedily. If no word passes, it is asked again, sampled at
+   `--temperature` with seed 1, 2, ..., with the words tried this turn after `tried` (the last
+   `--tried-show 16` of them), up to `--proposer-calls 6` calls a turn.
+3. Each word it lists, in order: a word already on the board or already tried this turn is skipped;
+   the game is asked whether it accepts the word; an accepted word goes to the referee once per
+   guess on the board, newest guess first, and each answer is compared with the board's marks as
+   text. On the empty board there is nothing to check, so the first accepted word passes.
+4. The first word that passes is played. If none passes within the calls, the first word the game
+   accepted is played. If the game accepted no word at all, the turn is stuck and the game ends,
+   lost.
+
+The player teams work the same way with one word per player call, up to `--player-calls 8` calls a
+turn. There is no repair step in this mode.
+
+A scripted game, from the tests. The secret is globe, and the Reader writes the right notes.
+
+| Turn | Proposer lists | What happens | Played |
+|---|---|---|---|
+| 1 | `lunar crane` | lunar is accepted; the board is empty, so it passes | lunar `10000` |
+| 2 | `olxve crane olive` | the game refuses olxve; the referee says lunar against crane gives `00111`, not `10000`; olive passes | olive `12002` |
+| 3 | `whole probe` | the referee fails both on olive (`11002` and `10002`, the board shows `12002`) | |
+| 3 | `globz slope globe` (asked again with `tried whole probe`) | the game refuses globz; slope passes both guesses | slope `02202` |
+| 4 | `globe` | passes | globe `22222` |
+
+Won in 4 guesses, with 2 words refused: 4 Reader calls, 5 Proposer calls and 9 referee calls. In
+turn 3 the secret was listed, but after slope; the score records that.
+
+### The core rule, for this mode
+
+While a team plays a game, code may pass text between Models, join the notes with the tried words,
+write a spelled word without its spaces, split a list, compare two strings, count, keep Model
+answers by input, ask the game whether it accepts a word, and submit a guess to the game to get its
+marks. Code may not work out a mark for a candidate, read a word list, filter or rank words by their
+letters, or edit a Model's answer. The game object is the only thing that knows the secret and the
+word list. Scoring, after the game, uses the real rules.
+
+`test_games.py` checks this. It records 30 noisy fake games per team, then plays them again with
+every rule function made to fail, every word list closed, and each game behind a guard that opens
+only its four doors. It also pins the exact set of names the playing code uses, so a rule reached by
+another name fails the test too.
+
+### Gold-notes test mode
+
+`--team proposer+referee` breaks the core rule on purpose in one place: code writes the notes in
+place of the Reader, so the Proposer and the referee can be tested on notes that are always right.
+Its `summary.json` says so in `test_mode`, it prints `TEST MODE` first, and its run folder ends in
+`-gold`. **A gold-notes result is not a team result.**
+
+### Running games
+
+Run without `-I`, with the Python that has `torch`, `transformers` and `peft`, for the local
+backend:
+
+```sh
+# Gold-notes test mode: the Proposer and the referee. Not a team result.
+python fiveletter/games.py --backend local --team proposer+referee --secrets valid \
+    --proposer-format notes-list-random-spelled \
+    --proposer-adapter fiveletter/runs/proposer-notes-list-random-spelled-11000/adapter \
+    --referee-adapter fiveletter/runs/referee-spaced-8000/adapter
+
+# The whole split team.
+python fiveletter/games.py --backend local --team reader+proposer+referee --secrets valid \
+    --reader-format pairs-notes --proposer-format notes-list-random-spelled \
+    --reader-adapter fiveletter/runs/reader-pairs-notes-10000/adapter \
+    --proposer-adapter fiveletter/runs/proposer-notes-list-random-spelled-11000/adapter \
+    --referee-adapter fiveletter/runs/referee-spaced-8000/adapter
+
+# The single player, alone and with the referee.
+python fiveletter/games.py --backend local --team player --secrets valid \
+    --player-format pairs --player-adapter fiveletter/runs/player-pairs-5000/adapter
+python fiveletter/games.py --backend local --team player+referee --secrets valid \
+    --player-format pairs --player-adapter fiveletter/runs/player-pairs-5000/adapter \
+    --referee-adapter fiveletter/runs/referee-spaced-8000/adapter
+
+# Fake Models, no GPU; and the code yardstick alone.
+python -I fiveletter/games.py --simulate --team reader+proposer+referee --secrets valid
+python -I fiveletter/games.py --yardstick --secrets hidden
+```
+
+`--secrets` picks the secret list: `valid` (`answers_v.txt`, 185 words, the default), `hidden`
+(`answers_b.txt`, 439) or `train` (`answers_a.txt`, 1,399), in a fixed shuffled order; `--limit N`
+plays the first N. `--max-guesses` changes the six, and the summary then says it is not the standard
+six. `--backend endpoint` takes `--base-url` and a `--<task>-model` for each Model, as in `team.py`;
+`--backend fake` plays fake Models and writes files like a real run. `--proposer-mix` records which
+rows the Proposer was trained on (see [the mixes](#the-mixes)).
+
+It writes to `--out` (default `fiveletter/runs/games-<team>-<backend>-<secrets>`, with `+` written
+as `-`):
+
+- `games.jsonl`, one line per game, written as each game ends: the secret, the guesses with their
+  marks, the refusals, and per turn the notes, every call, every word offered with the game's and
+  the referee's answers, the word played and how (`passed`, `accepted`, `first_accepted` or
+  `stuck`). The scoring adds, per turn, whether the played word fit the board, how many common and
+  valid words fit it, whether the secret was listed and whether the Reader's notes were exact;
+- `trace.jsonl`, one line per Model call with its game and turn, so a game can be replayed call by
+  call and its cost worked out from the tokens;
+- `summary.json`, written once every game is played.
+
+### Reading the summary
+
+- `wins`, `win_share` and `wilson95` (the 95% Wilson interval of the share), out of `games`.
+- `guesses_won`: won games by the guess that found the secret, `"1"` to `"6"`, and
+  `mean_guesses_won`.
+- `lost_after_max` (all six guesses used) and `stuck` (no accepted word in a turn). Wins, losses
+  and stuck games add up to `games`.
+- `turns`: how many turns, how many played words fit the board, how words were played, refusals
+  and generator calls per turn, turns where no word passed the referee, turns where the secret was
+  listed, and how often the referee passed a word that does not fit or failed one that does.
+- `calls_per_game`, `kept_per_game` (answered from the cache), `tokens_per_game`,
+  `seconds_per_game` and `reader_notes` (how often the Reader's notes were exact).
+- `failures`: why each lost game was lost, the first that holds, in this order:
+
+| Key | Meaning |
+|---|---|
+| `stuck` | a turn had no word the game accepts, so the game ended |
+| `referee_rejected_secret` | the secret was offered and accepted, and the referee failed it |
+| `secret_listed_late` | the secret was listed in a turn, but a word before it was played |
+| `notes_wrong` | the secret was never listed, and the Reader's notes were wrong on some turn |
+| `unfit_guesses` | the secret was never listed, and at least one played word did not fit the board |
+| `never_listed_tight` | every played word fit, the secret was never listed, and on some turn at most 5 common words fit |
+| `never_listed_wide` | every played word fit and the secret was never listed; more than 5 common words fit on every turn |
+
+- `test_mode` (gold notes) and `caveat` (a result that is not held out; see [the mixes](#the-mixes)).
+- `yardstick`: how code players do on the same secrets (below), unless `--no-yardstick`.
+- `run`: the settings.
+
+### The code yardstick
+
+Every summary holds the same games played by three code players, labelled as code players, not
+Models. They give a Model's wins a fixed comparison.
+
+- `solver`: our solver's own game, cut at six guesses.
+- `random_fit_pool`: each guess a random word of `pool.txt` that fits the board.
+- `random_fit_valid`: each guess a random word of `valid.txt` that fits the board, never a held
+  word.
+
+These are code facts, like the solver's statistics above. On the 185 validation secrets our solver
+wins all 185 within six guesses: 11 in 2, 92 in 3, 67 in 4, 13 in 5 and 2 in 6, 3.476 guesses on
+average. `python -I fiveletter/games.py --yardstick --secrets valid` prints all three (about 15
+seconds).
+
+### Fake Models
+
+`--simulate` plays with the fake Models of `team.py` (`--referee-acc`, `--reader-acc`,
+`--player-valid` and the `--proposer-...` settings) and prints the summary; it writes nothing. These
+are fake Models, not measurements. They show what the loop does with a given error rate, such as
+how a weaker referee leads to more unfit guesses.
+
+## Rows for whole games
+
+The Proposer rows of `split_rows.py` come from the boards files, where every guess fits the board.
+In a whole game under the standard rules, a team sometimes plays a word that does not fit, and the
+next board holds it. `play_rows.py` writes rows from whole games played by the standard rules, so
+the boards look like the ones a team faces. It writes:
+
+| File | Rows | What |
+|---|---|---|
+| `proposer.games.jsonl` | 12,000 | 11,900 Proposer rows from the walk's boards (6,824 `first`, 5,076 `tried`) and 100 opener rows |
+| `proposer.drill-strict.jsonl` | 2,798 | 2 drill rows for each of the 1,399 training secrets of `answers_a.txt` |
+| `proposer.drill-full.jsonl` | 4,046 | 2 drill rows for each of the 2,023 words of `pool.txt`, the validation and hidden secrets included |
+| `reader.games.jsonl` | 4,000 | Reader rows from the walk's boards, those with a guess that did not fit first |
+| `play_manifest.json` | | the seeds, settings and counts, and the sha256 of every file and input |
+
+### The walk
+
+`play_rows.py` plays 3,941 games one after another, each with a secret from `answers_a.txt` and a
+policy drawn at random:
+
+- `solver` (35%): one of our solver's 20 best first guesses, then its move.
+- `common` (25%): a random word of `pool.txt` that fits the board.
+- `wide` (15%): a random word of `valid.txt` that fits the board, never a held word.
+- `loose` (25%): on the empty board a random common or valid word; then half the time a random
+  common word that fits; else, half the time, a near word (a real word that fits every guess but
+  one); else a random real word that does not fit. Never a word already on the board.
+
+A game stops at the secret or after six guesses. Before each guess at turns 2 to 6, the board
+becomes a Proposer row, unless it is a board of `valid.boards.jsonl` or `hidden.boards.jsonl`, so the
+single-board validation and hidden scores stay clean. A row's kind is `first` (60%, nothing tried
+yet) or `tried` (40%, 1 to 16 words already rejected, drawn as in `split_rows.py` but never a word on
+the board, since the loop skips those). The targets are the common words that fit the board. In the
+games file, 2,154 of the 12,000 rows hold a guess that did not fit.
+
+The empty board gets 100 opener rows. Every common word fits it, so a random list would teach
+nothing; their target is 8 of the solver's 20 best first guesses, in a random order.
+
+A row has the fields of the split Proposer rows, plus `source` (the policy), `secret`, `unfit` (how
+many guesses on the board did not fit the board before them), `target_set` (`fit_pool`, `openers` or
+`pin`) and `game`. In `notes-list-random-spelled`, `export.py` writes a games row as:
+
+    {"id": "pg00002", "input": "stamp | _ _ _ _ _ | has - | out s t a m p | tried -", "output": "h i k e r, e v o k e, f e i g n, j u i c y, b e i g e, b r e e d, f l o c k, g u i d e"}
+
+### The drills
+
+A drill row is a board that exactly one common word fits; the target is that word. For each word,
+games with it as the secret are played in which the player never guesses it, and each game is cut
+at the first board where it is the only common word that fits, within 5 guesses. Each word gets two
+such boards.
+
+    {"id": "ps00001", "input": "upper gleam cease inane awake | a _ a _ e | has - | spot 2 not e | spot 4 not e a | only 1 e | out u p r g l m c s i n w k | tried -", "output": "a b a t e"}
+
+- **drill-strict** holds only the training secrets, the words of `answers_a.txt`. No validation or
+  hidden secret is a target or a secret in it.
+- **drill-full** teaches every common word of the game, the validation and hidden secrets included,
+  each as the only answer to two boards. A Proposer trained on it has seen every test secret as a
+  word, so its games won on the validation or hidden secrets are **not a held-out result**.
+  `games.py --proposer-mix games+drill-full` writes that caveat into the summary.
+
+The games rows take their secrets from `answers_a.txt` too, but their targets are all the common
+words that fit a board, so validation and hidden words appear in the target lists as words that fit,
+as they do in `proposer.train.jsonl`. No games or drill-strict row has a validation or hidden word as
+its secret or as the one word that fits.
+
+### Reader game rows
+
+`reader.games.jsonl` holds 4,000 walk boards for the Reader, those with a guess that did not fit
+first (2,154 of the 4,000 rows have one). The rows of `reader.train.jsonl` come from the boards files, where
+no board has a guess that does not fit. The notes stay exact on such boards: the tests check, for
+every row, that the words of `valid.txt` the notes let through are the words that fit the board.
+
+### The mixes
+
+A mix is a named training set built from the committed files by `play_rows.mix_rows`. `export.py
+--mix` and `train_local.py --mix` both call it, so the rows for an upload and for local training are
+the same, byte for byte.
+
+| Mix | Task | Rows at 11,000 | Rows at 5,000 |
+|---|---|---|---|
+| `games` | Proposer | 11,000 games rows | 5,000 games rows |
+| `games+drill-strict` | Proposer | 2,798 drill + 8,202 games | 1,399 drill + 3,601 games |
+| `games+drill-full` | Proposer | 4,046 drill + 6,954 games | 2,023 drill + 2,977 games |
+| `reader-games` | Reader | (default 10,000) 4,000 Reader game rows + 6,000 `reader.train` rows | |
+
+A Proposer mix of 8,000 rows or more takes every drill row of its file; a smaller one takes one
+board per word. The rows are shuffled with a fixed seed per mix and size.
+
+```sh
+python -I fiveletter/play_rows.py            # write the five files (about 9 minutes)
+python -I fiveletter/play_rows.py --check    # fail if a committed file differs from a rebuild
+python -I fiveletter/export.py --task proposer --mix games+drill-strict --size 11000 --format notes-list-random-spelled --out proposer-games-strict.jsonl
+python -I fiveletter/export.py --task reader --mix reader-games --size 10000 --format pairs-notes --out reader-games.jsonl
+python -I fiveletter/export.py fiveletter/data/proposer.games.jsonl --task proposer --format notes-list-random-spelled --out proposer-games.jsonl
+
+python fiveletter/train_local.py --task proposer --format notes-list-random-spelled --mix games --rows 11000 --batch 4
+python fiveletter/train_local.py --task proposer --format notes-list-random-spelled --mix games+drill-strict --rows 11000 --batch 4
+python fiveletter/train_local.py --task proposer --format notes-list-random-spelled --mix games+drill-full --rows 11000 --batch 4
+python fiveletter/train_local.py --task reader --format pairs-notes --mix reader-games --rows 10000
+```
+
+With `--mix`, `--rows` is the mix's size, and the run folder is
+`fiveletter/runs/<task>-<format>-<mix>-<rows>`, with `+` written as `-`. The model is still scored
+on the single-board validation rows, as before. Pass the same mix to `games.py --proposer-mix` when
+the Proposer plays whole games.
 
 Not affiliated with or endorsed by the compilers of ENABLE or 12dicts, Peter Norvig, Alibaba's Qwen
 team or Anthropic.
