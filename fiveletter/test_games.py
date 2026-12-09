@@ -1139,8 +1139,8 @@ class TestResume(unittest.TestCase):
                 self.assertEqual(digests(name), games.used_digest(os.path.join(HERE, name), games.USED_CODE[name]))
             tl = digests("train_local.py")
             ex = digests("export.py")
-            same = [("train_local.py", "def train(lm, examples, args, log):\n",
-                     "def train(lm, examples, args, log):\n    resume_from = None\n"),
+            train_def = "def train(lm, examples, args, log, checkpoint=None, minutes=0.0, resume=False):\n"
+            same = [("train_local.py", train_def, train_def + "    resume_from = None\n"),
                     ("train_local.py", "def main(argv=None):\n", "def main(argv=None):\n    started = 1\n"),
                     ("train_local.py", "def score_proposer(", "def _new_training_helper():\n    return 1\n\n\n"
                                                               "def score_proposer("),
