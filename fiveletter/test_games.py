@@ -696,6 +696,479 @@ class TestCli(unittest.TestCase):
         self.assertEqual(games.PROPOSER_MIXES[:3], ("games", "games+drill-strict", "games+drill-full"))
 
 
+class Stop(Exception):
+    """Stands for a restart or a power cut in the middle of a run."""
+
+
+class TestResume(unittest.TestCase):
+    """A run stopped part way and started again with the same command ends with the files of a run that never stopped."""
+
+    LIMIT = 7
+
+    def setUp(self):
+        # The fake world and the scoring lists are loaded once, as the module loads them.
+        for owner, name, value in ((team, "FakeWorld", lambda *a, **k: WORLD), (games, "Lex", lambda *a, **k: LEX)):
+            p = mock.patch.object(owner, name, value)
+            p.start()
+            self.addCleanup(p.stop)
+
+    def tmp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        return d.name
+
+    def run_main(self, d, team_name, extra=()):
+        args = ["--backend", "fake", "--team", team_name, "--limit", str(self.LIMIT), "--no-yardstick",
+                "--out", d, *extra]
+        out = io.TextIOWrapper(io.BytesIO(), encoding="utf-8", newline="\n")
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            code = games.main(args)
+        out.flush()
+        return code, out.buffer.getvalue().decode("utf-8")
+
+    @staticmethod
+    def stop_after(k):
+        """Let k games be scored this session, then stop while the next one is being scored."""
+        real, n = games.score_game, [0]
+
+        def score_game(*a, **kw):
+            n[0] += 1
+            if n[0] > k:
+                raise Stop
+            return real(*a, **kw)
+
+        return mock.patch.object(games, "score_game", score_game)
+
+    def stopped(self, d, team_name, k, extra=()):
+        with self.stop_after(k), self.assertRaises(Stop):
+            self.run_main(d, team_name, extra)
+
+    @staticmethod
+    def read(d):
+        """(games without their wall clock, trace bytes, summary without timings and resume fields, raw bytes)."""
+        raw = {}
+        for name in ("games.jsonl", "trace.jsonl", "summary.json", "run.json"):
+            with open(os.path.join(d, name), "rb") as f:
+                raw[name] = f.read()
+        lines = [{k: v for k, v in json.loads(x).items() if k != "seconds"} for x in raw["games.jsonl"].splitlines()]
+        summary = json.loads(raw["summary.json"])
+        summary.pop("seconds_per_game")
+        for k in ("seconds", "resumed", "games_from_earlier_sessions", "seconds_covers"):
+            summary["run"].pop(k, None)
+        return lines, raw["trace.jsonl"], summary, raw
+
+    def lines_in(self, d, name):
+        with open(os.path.join(d, name), "rb") as f:
+            return f.read().splitlines(keepends=True)
+
+    def assertSameRun(self, d, base):
+        got = self.read(d)
+        self.assertEqual(got[0], base[0])
+        self.assertEqual(got[1], base[1])  # the fake Models take no time, so the trace is the same to the byte
+        self.assertEqual(got[2], base[2])
+        for name, data in got[3].items():
+            self.assertNotIn(b"\r", data, name)
+        return got
+
+    def summary_run(self, d):
+        with open(os.path.join(d, "summary.json"), encoding="utf-8") as f:
+            return json.load(f)["run"]
+
+    def test_a_stopped_run_started_again_plays_the_same_games(self):
+        for team_name in (SPLIT, "player+referee"):
+            base_dir = self.tmp()
+            code, out = self.run_main(base_dir, team_name)
+            self.assertEqual(code, 0)
+            self.assertTrue(out.startswith("won "), out)  # a run in an empty folder prints what it did before
+            base = self.read(base_dir)
+            self.assertEqual(self.summary_run(base_dir)["resumed"], 0)
+            self.assertNotIn("seconds_covers", self.summary_run(base_dir))
+
+            d = self.tmp()
+            self.stopped(d, team_name, 3)
+            self.assertEqual(len(self.lines_in(d, "games.jsonl")), 3)
+            self.assertFalse(os.path.exists(os.path.join(d, "summary.json")))
+            trace = [json.loads(x) for x in self.lines_in(d, "trace.jsonl")]
+            self.assertIn("g0004", {x["game"] for x in trace}, team_name)  # the calls of the game in play
+            code, out = self.run_main(d, team_name)
+            self.assertEqual(code, 0)
+            self.assertIn(f"resuming (session 2): kept 3 of {self.LIMIT} games from earlier sessions; playing the "
+                          f"other {self.LIMIT - 3}; dropped 0 bytes of games.jsonl and ", out)
+            self.assertSameRun(d, base)
+            run = self.summary_run(d)
+            self.assertEqual((run["resumed"], run["games_from_earlier_sessions"], run["seconds_covers"]),
+                             (1, 3, games.SECONDS_COVER), team_name)
+
+        # Stopped twice: the count says so.
+        d = self.tmp()
+        self.stopped(d, SPLIT, 2)
+        self.stopped(d, SPLIT, 3)
+        self.assertEqual(len(self.lines_in(d, "games.jsonl")), 5)
+        self.run_main(d, SPLIT)
+        self.assertSameRun(d, self.read(self.full(SPLIT)))
+        self.assertEqual(self.summary_run(d)["resumed"], 2)
+        with open(os.path.join(d, "run.json"), encoding="utf-8") as f:
+            self.assertEqual(json.load(f)["sessions"], 3)
+
+    def full(self, team_name, extra=()):
+        d = self.tmp()
+        self.run_main(d, team_name, extra)
+        return d
+
+    def test_a_torn_line_is_dropped_and_played_again(self):
+        base_dir = self.full(SPLIT)
+        base = self.read(base_dir)
+        fifth = self.lines_in(base_dir, "games.jsonl")[4]
+
+        # The power went while game 5's line was being written.
+        d = self.tmp()
+        self.stopped(d, SPLIT, 4)
+        with open(os.path.join(d, "games.jsonl"), "ab") as f:
+            f.write(fifth[:len(fifth) // 2])
+        code, out = self.run_main(d, SPLIT)
+        self.assertIn(f"kept 4 of {self.LIMIT}", out)
+        self.assertIn(f"dropped {len(fifth) // 2} bytes of games.jsonl", out)
+        self.assertSameRun(d, base)
+
+        # A whole line with its newline lost is torn too.
+        d = self.tmp()
+        self.stopped(d, SPLIT, 4)
+        with open(os.path.join(d, "games.jsonl"), "ab") as f:
+            f.write(fifth.rstrip(b"\n"))
+        code, out = self.run_main(d, SPLIT)
+        self.assertIn(f"kept 4 of {self.LIMIT}", out)
+        self.assertSameRun(d, base)
+
+        # Zeros after the last line, and game 4's trace lines cut part way: game 4 is played again.
+        d = self.tmp()
+        self.stopped(d, SPLIT, 4)
+        with open(os.path.join(d, "games.jsonl"), "ab") as f:
+            f.write(b"\0" * 300)
+        trace = self.lines_in(d, "trace.jsonl")
+        fourth = [i for i, x in enumerate(trace) if json.loads(x)["game"] == "g0004"]
+        self.assertGreater(len(fourth), 1)
+        keep = b"".join(trace[:fourth[len(fourth) // 2]]) + trace[fourth[len(fourth) // 2]][:10]
+        with open(os.path.join(d, "trace.jsonl"), "wb") as f:
+            f.write(keep)
+        code, out = self.run_main(d, SPLIT)
+        self.assertIn(f"kept 3 of {self.LIMIT} games from earlier sessions; playing the other {self.LIMIT - 3}", out)
+        self.assertSameRun(d, base)
+
+    def test_other_settings_start_fresh(self):
+        base_dir = self.full(SPLIT)
+        base = self.read(base_dir)
+        d = self.tmp()
+        self.stopped(d, SPLIT, 3, ["--temperature", "0.5"])
+        code, out = self.run_main(d, SPLIT)
+        self.assertTrue(out.startswith("starting fresh (run.json differs from these settings in temperature); "
+                                       "the earlier files are in "), out)
+        self.assertSameRun(d, base)
+        self.assertEqual(self.summary_run(d)["resumed"], 0)
+        old = [n for n in os.listdir(d) if n.startswith("old-")]
+        self.assertEqual(len(old), 1)
+        self.assertEqual(sorted(os.listdir(os.path.join(d, old[0]))), ["games.jsonl", "run.json", "trace.jsonl"])
+        self.assertEqual(len(self.lines_in(os.path.join(d, old[0]), "games.jsonl")), 3)
+
+        # Files from before run.json existed, or a run.json that cannot be read: fresh.
+        for spoil in ("remove", "torn"):
+            d = self.tmp()
+            self.stopped(d, SPLIT, 3)
+            path = os.path.join(d, "run.json")
+            if spoil == "remove":
+                os.remove(path)
+            else:
+                with open(path, "r+b") as f:
+                    f.truncate(20)
+            code, out = self.run_main(d, SPLIT)
+            self.assertTrue(out.startswith("starting fresh (no readable run.json from an earlier session)"), out)
+            self.assertSameRun(d, base)
+
+        # A finished run of other settings is set aside too, so its summary.json does not stand as done.
+        d = self.full(SPLIT, ["--proposer-calls", "3"])
+        code, out = self.run_main(d, SPLIT)
+        self.assertIn("differs from these settings in proposer_calls", out)
+        self.assertSameRun(d, base)
+
+    def test_no_resume_starts_fresh(self):
+        base = self.read(self.full(SPLIT))
+        d = self.tmp()
+        self.stopped(d, SPLIT, 3)
+        code, out = self.run_main(d, SPLIT, ["--no-resume"])
+        self.assertTrue(out.startswith("starting fresh (--no-resume); the earlier files are in "), out)
+        self.assertSameRun(d, base)
+        self.assertEqual(self.summary_run(d)["resumed"], 0)
+
+    def test_a_finished_run_started_again_plays_nothing(self):
+        d = self.full(SPLIT)
+        base = self.read(d)
+
+        def fail(*a, **k):
+            raise AssertionError("a game was played again")
+
+        before = self.summary_run(d)
+        with mock.patch.object(games, "play_game", fail):
+            code, out = self.run_main(d, SPLIT)
+        self.assertEqual(code, 0)
+        self.assertTrue(out.startswith(f"already finished: all {self.LIMIT} games were played; the summary is "
+                                       "written again from them\n"), out)
+        self.assertSameRun(d, base)
+        # It never stopped: no resume is counted, and the wall clock of the session that played the games stays.
+        self.assertEqual(self.summary_run(d), before)
+        self.assertEqual(before["resumed"], 0)
+        with open(os.path.join(d, "run.json"), encoding="utf-8") as f:
+            self.assertEqual(json.load(f)["sessions"], 1)
+
+        # A resumed run that finished keeps its own figures when it is started again.
+        d = self.tmp()
+        self.stopped(d, SPLIT, 3)
+        self.run_main(d, SPLIT)
+        before = self.summary_run(d)
+        self.assertEqual(before["resumed"], 1)
+        with mock.patch.object(games, "play_game", fail):
+            self.run_main(d, SPLIT)
+        self.assertEqual(self.summary_run(d), before)
+
+        # Stopped after the last game line but before summary.json was written: that was a stop, and it counts.
+        d = self.full(SPLIT)
+        os.remove(os.path.join(d, "summary.json"))
+        with mock.patch.object(games, "play_game", fail):
+            code, out = self.run_main(d, SPLIT)
+        self.assertIn(f"resuming (session 2): kept {self.LIMIT} of {self.LIMIT} games from earlier sessions; "
+                      "playing the other 0", out)
+        self.assertSameRun(d, base)
+        run = self.summary_run(d)
+        self.assertEqual((run["resumed"], run["games_from_earlier_sessions"]), (1, self.LIMIT))
+
+    def test_a_leftover_summary_is_removed_while_games_remain(self):
+        # summary.json is the queue's done-file: a run with games still to play must not leave one standing.
+        d = self.full(SPLIT)
+        with open(os.path.join(d, "summary.json"), "rb") as f:
+            leftover = f.read()
+        d = self.tmp()
+        self.stopped(d, SPLIT, 3)
+        with open(os.path.join(d, "summary.json"), "wb") as f:
+            f.write(leftover)
+        self.stopped(d, SPLIT, 2)
+        self.assertFalse(os.path.exists(os.path.join(d, "summary.json")))
+        self.assertEqual(len(self.lines_in(d, "games.jsonl")), 5)
+
+    def test_hand_damaged_games_are_played_again(self):
+        base_dir = self.full(SPLIT)
+        base = self.read(base_dir)
+
+        # Game 3's line names another secret: games 3 on are played again.
+        d = self.tmp()
+        self.stopped(d, SPLIT, 5)
+        rows = self.lines_in(d, "games.jsonl")
+        r = json.loads(rows[2])
+        r["secret"] = "zzzzz"
+        rows[2] = (json.dumps(r, ensure_ascii=False) + "\n").encode("utf-8")
+        with open(os.path.join(d, "games.jsonl"), "wb") as f:
+            f.write(b"".join(rows))
+        code, out = self.run_main(d, SPLIT)
+        self.assertIn(f"kept 2 of {self.LIMIT}", out)
+        self.assertSameRun(d, base)
+
+        # A trace line of game 2 out of its numbered place: games 2 on are played again.
+        d = self.tmp()
+        self.stopped(d, SPLIT, 5)
+        trace = self.lines_in(d, "trace.jsonl")
+        at = next(i for i, x in enumerate(trace) if json.loads(x)["game"] == "g0002")
+        x = json.loads(trace[at])
+        x["call"] += 1
+        trace[at] = (json.dumps(x, ensure_ascii=False) + "\n").encode("utf-8")
+        with open(os.path.join(d, "trace.jsonl"), "wb") as f:
+            f.write(b"".join(trace))
+        code, out = self.run_main(d, SPLIT)
+        self.assertIn(f"kept 1 of {self.LIMIT}", out)
+        self.assertSameRun(d, base)
+
+    def test_files_held_open_by_another_program(self):
+        base = self.read(self.full(SPLIT))
+
+        # A reader holds games.jsonl and trace.jsonl open as a fresh start sets them aside. On Windows they
+        # cannot be moved, so they are copied and emptied in place; elsewhere they move. Either way: same run.
+        d = self.tmp()
+        self.stopped(d, SPLIT, 3, ["--temperature", "0.5"])
+        held = {}
+        for name in ("games.jsonl", "trace.jsonl"):
+            with open(os.path.join(d, name), "rb") as f:
+                held[name] = f.read()
+        handles = [open(os.path.join(d, name), "rb") for name in held]
+        try:
+            code, out = self.run_main(d, SPLIT)
+        finally:
+            for h in handles:
+                h.close()
+        self.assertEqual(code, 0)
+        self.assertSameRun(d, base)
+        old = [n for n in os.listdir(d) if n.startswith("old-")]
+        self.assertEqual(len(old), 1)
+        for name, data in held.items():
+            with open(os.path.join(d, old[0], name), "rb") as f:
+                self.assertEqual(f.read(), data, name)
+
+        # The same as Windows does it, on any system: a held file cannot be renamed or removed.
+        real_replace, real_remove = os.replace, os.remove
+
+        def holding(*names):
+            def held_path(p):
+                return os.path.dirname(os.path.abspath(p)) == os.path.abspath(d) and os.path.basename(p) in names
+
+            def replace(src, dst):
+                if held_path(src) or held_path(dst):
+                    raise PermissionError(32, "held by another program", src)
+                return real_replace(src, dst)
+
+            def remove(p):
+                if held_path(p):
+                    raise PermissionError(32, "held by another program", p)
+                return real_remove(p)
+
+            return mock.patch.multiple(os, replace=replace, remove=remove)
+
+        def fail(*a, **k):
+            raise AssertionError("a game was played")
+
+        # run.json and summary.json held as a finished run is written: both are written in place.
+        d = self.tmp()
+        with holding("run.json", "summary.json"):
+            code, out = self.run_main(d, SPLIT)
+        self.assertEqual(code, 0)
+        self.assertSameRun(d, base)
+        self.assertEqual(sorted(n for n in os.listdir(d)), ["games.jsonl", "run.json", "summary.json",
+                                                             "trace.jsonl"])
+
+        # A held summary.json on a fresh start: the run stops before a Model is loaded, with nothing moved.
+        d = self.full(SPLIT, ["--proposer-calls", "3"])
+        before = sorted(os.listdir(d))
+        err = io.StringIO()
+        with holding("summary.json"), mock.patch.object(team, "FakeBackend", fail), \
+                mock.patch.object(games, "play_game", fail), contextlib.redirect_stderr(err):
+            code = games.main(["--backend", "fake", "--team", SPLIT, "--limit", str(self.LIMIT), "--no-yardstick",
+                               "--out", d])
+        self.assertEqual(code, 1)
+        self.assertIn("summary.json is open in another program", err.getvalue())
+        self.assertEqual(sorted(os.listdir(d)), before)
+
+        # A held summary.json while resuming with games left: the same.
+        d = self.tmp()
+        self.stopped(d, SPLIT, 3)
+        with open(os.path.join(d, "summary.json"), "w", encoding="utf-8", newline="\n") as f:
+            f.write("{}\n")
+        err = io.StringIO()
+        with holding("summary.json"), mock.patch.object(team, "FakeBackend", fail), \
+                mock.patch.object(games, "play_game", fail), contextlib.redirect_stderr(err):
+            code = games.main(["--backend", "fake", "--team", SPLIT, "--limit", str(self.LIMIT), "--no-yardstick",
+                               "--out", d])
+        self.assertEqual(code, 1)
+        self.assertIn("summary.json is open in another program", err.getvalue())
+        self.assertEqual(len(self.lines_in(d, "games.jsonl")), 3)
+        # Once it is let go, the same command carries on.
+        code, out = self.run_main(d, SPLIT)
+        self.assertIn(f"kept 3 of {self.LIMIT}", out)
+        self.assertSameRun(d, base)
+
+    def test_each_game_draws_on_its_own(self):
+        # The fake player draws from one generator: each game starts it again from the seed and the game id,
+        # so game 4 is the same whether games 1 to 3 were played before it in this process or not.
+        secrets = games.secrets_for("valid", 6)
+
+        def play(part, first, **kw):
+            fake = team.FakeBackend(WORLD, seed=5, player_valid=0.3)
+            return games.play_games(part, VALID, fake, "player", first=first, **kw)
+
+        whole = play(secrets, 1)
+        tail = play(secrets[3:], 4)
+        self.assertEqual([r["id"] for r in tail], ["g0004", "g0005", "g0006"])
+        self.assertEqual([(r["turns"], r["guesses"]) for r in tail], [(r["turns"], r["guesses"]) for r in whole[3:]])
+        with mock.patch.object(games, "fresh_draws", lambda *a: None):
+            tail = play(secrets[3:], 4)
+        self.assertNotEqual([r["turns"] for r in tail], [r["turns"] for r in whole[3:]])
+
+    def test_settings_cover_adapters_code_and_words(self):
+        with tempfile.TemporaryDirectory() as d:
+            adapter = os.path.join(d, "adapter")
+            os.makedirs(os.path.join(adapter, "sub"))
+            for name in ("adapter_model.safetensors", os.path.join("sub", "x.json")):
+                with open(os.path.join(adapter, name), "wb") as f:
+                    f.write(b"one")
+            secrets = games.secrets_for("valid", 4)
+
+            def settings(**kw):
+                args = dict(team_name=GOLD, backend="local", secrets_name="valid", limit=4, secrets=secrets,
+                            formats={}, loop={"temperature": 1.0}, max_guesses=6, cache=True, mix=None,
+                            adapters={"proposer": adapter, "referee": "base"})
+                args.update(kw)
+                return games.run_settings(**args)
+
+            a = settings()
+            self.assertEqual(a, settings())
+            self.assertEqual(a["adapters"]["referee"], {"path": "base", "digest": None})
+            self.assertEqual(set(a["code"]), set(games.CODE_FILES) | set(games.USED_CODE))
+            self.assertIn("export.py", a["code"])  # the system prompt of every local call
+            self.assertTrue(all(a["code"].values()) and all(a["words"].values()))
+            with open(os.path.join(adapter, "sub", "x.json"), "wb") as f:
+                f.write(b"two")
+            self.assertEqual(games.settings_differ(a, settings()), ["adapters.proposer"])
+            self.assertEqual(games.settings_differ(a, settings(secrets=secrets[::-1])), ["adapters.proposer",
+                                                                                         "secret_order"])
+            code_dir = os.path.join(d, "code")
+            os.makedirs(code_dir)
+            self.assertIn("code.games.py", games.settings_differ(a, settings(code_dir=code_dir)))
+
+    def test_code_digest_counts_what_play_reaches(self):
+        # train_local.py and export.py also hold training and row code. An edit there alone keeps a stopped run;
+        # an edit to the prompt, the shapes or the decoding starts it fresh.
+        with tempfile.TemporaryDirectory() as d:
+            src = {}
+            for name in games.USED_CODE:
+                with open(os.path.join(HERE, name), encoding="utf-8") as f:
+                    src[name] = f.read()
+
+            def digests(name, old=None, new=None, count=1):
+                text = src[name]
+                if old is not None:
+                    self.assertEqual(text.count(old), count, old)
+                    text = text.replace(old, new)
+                with open(os.path.join(d, name), "w", encoding="utf-8", newline="\n") as f:
+                    f.write(text)
+                return games.used_digest(os.path.join(d, name), games.USED_CODE[name])
+
+            for name in games.USED_CODE:
+                self.assertEqual(digests(name), games.used_digest(os.path.join(HERE, name), games.USED_CODE[name]))
+            tl = digests("train_local.py")
+            ex = digests("export.py")
+            same = [("train_local.py", "def train(lm, examples, args, log):\n",
+                     "def train(lm, examples, args, log):\n    resume_from = None\n"),
+                    ("train_local.py", "def main(argv=None):\n", "def main(argv=None):\n    started = 1\n"),
+                    ("train_local.py", "def score_proposer(", "def _new_training_helper():\n    return 1\n\n\n"
+                                                              "def score_proposer("),
+                    ("train_local.py", "TRAIN_SEED = 7", "TRAIN_SEED = 8"),
+                    ("train_local.py", "def rules(task, fmt):\n", "# a comment\ndef rules(task, fmt):\n"),
+                    ("export.py", "def to_jsonl(rows):\n", "def to_jsonl(rows):\n    rows = list(rows)\n")]
+            for name, old, new in same:
+                self.assertEqual(digests(name, old, new), tl if name == "train_local.py" else ex, (name, new))
+            changed = [("train_local.py", 'return export.instructions("board" if task == "player" else task, fmt)',
+                        'return export.instructions(task, fmt)'),
+                       ("train_local.py", "    def generate(self, task, prompts, adapter=None, temperature=0.0, "
+                                          "seed=None, n=1):\n",
+                        "    def generate(self, task, prompts, adapter=None, temperature=0.0, seed=None, n=1):\n"
+                        "        n = n + 0\n"),
+                       ("train_local.py", 'BASE = "Qwen/Qwen3.5-0.8B"', 'BASE = "Qwen/Qwen3.5-2B"'),
+                       ("train_local.py", "def _decoded(shape, max_tokens=None):\n",
+                        "def _decoded(shape, max_tokens=None):\n    max_tokens = max_tokens\n"),
+                       ("export.py", "def instructions(task, fmt):\n",
+                        "def instructions(task, fmt):\n    fmt = fmt.strip()\n")]
+            for name, old, new in changed:
+                self.assertNotEqual(digests(name, old, new), tl if name == "train_local.py" else ex, (name, new))
+
+        # The roots are every name the play code takes from train_local; export is reached through rules.
+        with open(os.path.join(HERE, "team.py"), encoding="utf-8") as f:
+            used = set(re.findall(r"\b(?:train_local|self\.tl)\.(?!py\b)(\w+)", f.read()))
+        self.assertEqual(used, set(games.USED_CODE["train_local.py"]))
+
+
 class TestRepoRules(unittest.TestCase):
     def test_no_banned_names_in_the_new_files(self):
         for name in ("games.py", "test_games.py"):

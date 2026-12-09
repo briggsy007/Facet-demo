@@ -1055,7 +1055,37 @@ as `-`):
   valid words fit it, whether the secret was listed and whether the Reader's notes were exact;
 - `trace.jsonl`, one line per Model call with its game and turn, so a game can be replayed call by
   call and its cost worked out from the tokens;
-- `summary.json`, written once every game is played.
+- `summary.json`, written once every game is played;
+- `run.json`, the run's settings, written before the first game: the team, backend, secrets and
+  their order, formats, the loop options, each adapter's path with a digest of its files, and
+  digests of the code that plays and scores (`games.py`, `game.py`, `team.py`, `score.py`,
+  `solver.py`, `make_rows.py`, `team_rows.py` whole; of `train_local.py` and `export.py` only the
+  part play reaches from what `team.py` calls: the system prompt, the output shapes and the
+  decoding, not training or row export) and of `valid.txt` and `pool.txt`.
+
+A run that stops part way (a restart, a power cut) is started again with the same command. When
+`run.json` matches the new command, the games already in `games.jsonl` are kept and only the
+other secrets are played, appended to the same files. A torn last line, or a game whose trace
+lines did not all reach the disk, is dropped and played again; each game's trace lines and then
+its game line are written to the disk before the next game starts. When `run.json` is missing or
+differs (it prints which settings), or with `--no-resume`, the run starts fresh and the earlier
+files are moved into `old-<time>/` in the same folder, so an old `summary.json` never stands for
+the new run. A run whose games are all played writes its summary again and plays nothing; when its
+`summary.json` was already written, that is not counted as a resume and its timings stay. On
+Windows a file another program holds open cannot be moved: a held `games.jsonl`, `trace.jsonl`
+or `run.json` is copied into `old-<time>/` and emptied in place, and a held `summary.json` stops
+the run before a Model is loaded (an emptied one would still look done to the queue); the same
+command carries on once it is let go.
+
+A run started again gives the same games as one that never stopped: the greedy answers kept by
+input are rebuilt from `trace.jsonl`, and each game's draws depend only on its place in the run.
+For the local backend this was already so (torch is seeded on every sampled call). The fake
+player drew from one generator for the whole run; it now starts again from `--seed` and the game
+id at each game, which changed the fake player teams' numbers from before this change, and only
+those. `summary.json` is worked out from every game, old and new; `run.resumed` says how many
+times the run was started again, and in a run that was, `run.seconds` covers the last session
+only, as `run.seconds_covers` says (`seconds_per_game` adds each game's own time, over every
+session).
 
 ### Reading the summary
 
@@ -1083,7 +1113,10 @@ as `-`):
 
 - `test_mode` (gold notes) and `caveat` (a result that is not held out; see [the mixes](#the-mixes)).
 - `yardstick`: how code players do on the same secrets (below), unless `--no-yardstick`.
-- `run`: the settings.
+- `run`: the settings, `seconds` (wall clock), and `resumed`: how many times the run was started
+  again after a stop (0 for a run that never stopped). A resumed run also has
+  `games_from_earlier_sessions` (the games kept from before the last start) and `seconds_covers`
+  (`seconds` is the last session only).
 
 ### The code yardstick
 

@@ -77,15 +77,32 @@ with -gold for the gold-notes test mode):
                 offers, the words played and their marks, and what went wrong
   trace.jsonl   one line per Model call, with its game and turn
   summary.json  games won within six guesses and what the team did
+  run.json      the run's settings, written before the first game: the team,
+                backend, secrets and their order, formats, adapters (path and
+                a digest of their files), the loop options, and digests of the
+                code and the word lists (of train_local.py and export.py,
+                only the part play reaches: the prompt, shapes, decoding)
+A run that stops (a restart, a power cut) is started again with the same
+command: when run.json matches, the games already in games.jsonl are kept and
+only the other secrets are played. A torn last line, or a game whose trace
+lines did not all reach the disk, is dropped and played again. When run.json
+is missing or differs, or with --no-resume, the run starts fresh and the
+earlier files are moved into old-<time>/. Each game draws from its own
+generator and the greedy cache is rebuilt from trace.jsonl, so a run started
+again gives the same games as one that never stopped. A finished run started
+again plays nothing and writes its summary again with its own timings.
 --simulate plays with fake Models and prints the summary; nothing is written.
 --yardstick prints how code players do on the same secrets, as a yardstick.
 No results measured yet.
 """
 
 import argparse
+import ast
+import hashlib
 import json
 import os
 import random
+import shutil
 import sys
 import time
 
@@ -379,9 +396,23 @@ def read_valid(words_dir=WORDS):
     return frozenset(solver.read_words(os.path.join(words_dir, "valid.txt")))
 
 
+def fresh_draws(backends, gid):
+    """Start each game's draws afresh: a fake backend's shared generator is reseeded from its seed and the game id.
+
+    The fake player draws from one generator for the whole backend, so
+    without this a game would depend on how many draws the games before it
+    made, and a run started again part way would play different games. The
+    other fake Models, the local backend (torch is seeded on every sampled
+    call) and the endpoint keep no draws between calls.
+    """
+    for b in (backends.values() if isinstance(backends, dict) else (backends,)):
+        if isinstance(b, team.FakeBackend):
+            b.rng = random.Random(f"{b.seed}:{gid}")
+
+
 def play_games(secrets, words, backends, team_name, formats=None, trace=None, cache=None, done=None,
-               max_guesses=MAX_GUESSES, lex=None, **loop):
-    """One Game per secret, ids g0001, g0002, ... in order.
+               max_guesses=MAX_GUESSES, lex=None, first=1, **loop):
+    """One Game per secret, ids g0001, g0002, ... in order (from g{first}, for a run started again).
 
     Each record gets id, secret, end, won, guesses_used, guesses, refused,
     stuck, turns, calls (its trace lines) and seconds (wall clock). With lex
@@ -391,8 +422,9 @@ def play_games(secrets, words, backends, team_name, formats=None, trace=None, ca
     words = frozenset(words)
     trace = trace or team.Trace()
     records = []
-    for i, secret in enumerate(secrets, 1):
+    for i, secret in enumerate(secrets, first):
         gid = f"g{i:04d}"
+        fresh_draws(backends, gid)
         trace.context = {"game": gid, "turn": None}
         trace.move = []
         t0 = time.monotonic()
@@ -654,6 +686,348 @@ def simulate(secrets, world, team_name, formats=None, seed=0, cache=True, loop=N
     return summarize(records, team_name, max_guesses, secrets_name, mix)
 
 
+# Starting a run again after it stopped.
+
+RUN_FILE = "run.json"
+RUN_VERSION = 1
+RUN_FILES = ("summary.json", "games.jsonl", "trace.jsonl", RUN_FILE)  # summary.json first: see set_aside
+# The code that plays and scores a game, and the lists it reads; a change to any of it starts a run fresh.
+# CODE_FILES count whole. train_local.py and export.py also hold training and row code, so for them only
+# what play reaches from the names team.py uses counts (used_digest): the prompt (export.instructions
+# through train_local.rules), the output shapes and the decoding. An edit to training alone keeps the games.
+CODE_FILES = ("games.py", "game.py", "team.py", "score.py", "solver.py", "make_rows.py", "team_rows.py")
+USED_CODE = {"train_local.py": ("rules", "shape_key", "LocalModel", "BASE_ADAPTER"), "export.py": ("instructions",)}
+WORD_FILES = ("valid.txt", "pool.txt")
+RECORD_KEYS = ("id", "secret", "won", "guesses_used", "stuck", "turns", "failure", "calls_by_model",
+               "kept_by_model", "tokens", "seconds", "model_seconds")
+SECONDS_COVER = "the last session only; seconds_per_game adds each game's own time, over every session"
+
+
+def file_digest(path):
+    """sha256 of a file's bytes; None when there is no such file."""
+    if not os.path.isfile(path):
+        return None
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def folder_digest(path):
+    """sha256 over the names and bytes of every file in a folder (an adapter); None when it is not a folder."""
+    if not os.path.isdir(path):
+        return None
+    h = hashlib.sha256()
+    for root, dirs, names in os.walk(path):
+        dirs.sort()
+        for name in sorted(names):
+            p = os.path.join(root, name)
+            rel = os.path.relpath(p, path).replace(os.sep, "/")
+            h.update(f"{rel}\0{file_digest(p)}\n".encode("utf-8"))
+    return h.hexdigest()
+
+
+def _defines(node):
+    """The names a top-level statement binds when it is a def, a class or an assignment to plain names; else None."""
+    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+        return {node.name}
+    if isinstance(node, ast.Assign):
+        targets = node.targets
+    elif isinstance(node, (ast.AnnAssign, ast.AugAssign)):
+        targets = [node.target]
+    else:
+        return None
+    names = set()
+    for t in targets:
+        for x in (t.elts if isinstance(t, ast.Tuple) else [t]):
+            if not isinstance(x, ast.Name):
+                return None  # a subscript or attribute changes something else: always counted
+            names.add(x.id)
+    return names
+
+
+def _main_guard(node):
+    """True for `if __name__ == "__main__":`, which runs only when the file is a script."""
+    t = node.test if isinstance(node, ast.If) else None
+    return (isinstance(t, ast.Compare) and isinstance(t.left, ast.Name) and t.left.id == "__name__"
+            and len(t.comparators) == 1 and isinstance(t.comparators[0], ast.Constant)
+            and t.comparators[0].value == "__main__")
+
+
+def used_digest(path, roots):
+    """sha256 of the part of a Python file that the names roots reach; None when there is no such file.
+
+    Counted: every top-level statement that is not a def, a class or an
+    assignment to plain names (imports, sys.path, any other module code), the
+    definitions of roots, and, over and over, the top-level definitions of
+    every name the counted code mentions. Left out: the module docstring, the
+    `if __name__ == "__main__":` block and the definitions nothing counted
+    mentions (training, row export). A name is matched by its spelling, so a
+    local that shares a top-level name counts that definition too: more is
+    counted, never less. Code is compared by its syntax tree, so comments and
+    blank lines do not count. A file that does not parse counts whole.
+    """
+    if not os.path.isfile(path):
+        return None
+    with open(path, "rb") as f:
+        src = f.read()
+    try:
+        tree = ast.parse(src)
+    except (SyntaxError, ValueError):
+        return file_digest(path)
+    defs, kept = {}, []
+    for i, node in enumerate(tree.body):
+        if _main_guard(node) or (i == 0 and isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant)):
+            continue
+        names = _defines(node)
+        if names is None:
+            kept.append(node)
+        else:
+            for n in names:
+                defs.setdefault(n, []).append(node)
+    want = list(roots) + [x.id for node in kept for x in ast.walk(node) if isinstance(x, ast.Name)]
+    seen, chosen = set(), {id(node) for node in kept}
+    while want:
+        n = want.pop()
+        if n in seen:
+            continue
+        seen.add(n)
+        for node in defs.get(n, ()):
+            if id(node) not in chosen:
+                chosen.add(id(node))
+                kept.append(node)
+                want += [x.id for x in ast.walk(node) if isinstance(x, ast.Name)]
+    h = hashlib.sha256()
+    for root in roots:
+        h.update(f"{root}\0{root in defs}\n".encode("utf-8"))  # a root that is gone counts as a change
+    for node in sorted(kept, key=lambda node: node.lineno):
+        h.update(ast.dump(node).encode("utf-8") + b"\n")
+    return h.hexdigest()
+
+
+def code_digests(code_dir=HERE):
+    """{file: digest} for run.json: CODE_FILES whole, USED_CODE by what play reaches."""
+    out = {n: file_digest(os.path.join(code_dir, n)) for n in CODE_FILES}
+    out.update({n: used_digest(os.path.join(code_dir, n), roots) for n, roots in USED_CODE.items()})
+    return out
+
+
+def run_settings(team_name, backend, secrets_name, limit, secrets, formats, loop, max_guesses, cache, mix,
+                 adapters=None, endpoint=None, fake=None, words_dir=WORDS, code_dir=HERE):
+    """What run.json records: every setting that changes how the games are played or scored.
+
+    adapters: {task: path} for the local backend, each kept as its full path
+    and a digest of its files ("base" as it is). endpoint: the URL, model
+    names and send_rules. fake: the fake Models' options and seed.
+    """
+    s = {"team": team_name, "backend": backend, "secrets": secrets_name, "limit": limit,
+         "secret_count": len(secrets),
+         "secret_order": hashlib.sha256("\n".join(secrets).encode("utf-8")).hexdigest(),
+         "formats": formats, **loop, "max_guesses": max_guesses, "cache": cache, "proposer_mix": mix,
+         "words": {n: file_digest(os.path.join(words_dir, n)) for n in WORD_FILES},
+         "code": code_digests(code_dir)}
+    if adapters is not None:
+        s["adapters"] = {t: ({"path": p, "digest": None} if p == "base" else
+                             {"path": os.path.normcase(os.path.abspath(p)), "digest": folder_digest(p)})
+                         for t, p in sorted(adapters.items())}
+    if endpoint is not None:
+        s["endpoint"] = endpoint
+    if fake is not None:
+        s["fake"] = fake
+    return json.loads(json.dumps(s))  # as it reads back from run.json
+
+
+def read_run(out):
+    """run.json of an earlier session as a dict, or None when it is missing or cannot be read."""
+    try:
+        with open(os.path.join(out, RUN_FILE), encoding="utf-8") as f:
+            run = json.load(f)
+    except (OSError, ValueError):
+        return None
+    return run if isinstance(run, dict) else None
+
+
+def settings_differ(old, new):
+    """The settings that differ, as dotted names (adapters.proposer, code.team.py)."""
+    if not isinstance(old, dict):
+        return ["all"]
+    out = []
+    for k in sorted(set(old) | set(new)):
+        a, b = old.get(k), new.get(k)
+        if a == b:
+            continue
+        if isinstance(a, dict) and isinstance(b, dict):
+            out += [f"{k}.{x}" for x in sorted(set(a) | set(b)) if a.get(x) != b.get(x)]
+        else:
+            out.append(k)
+    return out
+
+
+def write_json(path, obj):
+    """Write JSON so a stop never leaves half a file: to path.tmp, to the disk, then renamed over path.
+
+    When another program holds path open (Windows) the rename fails; then
+    path is written in place, as before run.json, rather than lose the file.
+    """
+    text = json.dumps(obj, indent=2, ensure_ascii=False) + "\n"
+
+    def put(target):
+        with open(target, "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
+
+    tmp = path + ".tmp"
+    put(tmp)
+    try:
+        os.replace(tmp, path)
+    except PermissionError:
+        os.remove(tmp)
+        put(path)
+
+
+def whole_lines(path):
+    """[(end, obj)]: the lines of a JSONL file, each with the byte offset after it, up to the first torn one.
+
+    A line is whole when it ends in a newline and holds JSON. Reading stops at
+    the first line that is not whole: the cut a power loss leaves.
+    """
+    if not os.path.isfile(path):
+        return []
+    with open(path, "rb") as f:
+        data = f.read()
+    out, at = [], 0
+    while True:
+        nl = data.find(b"\n", at)
+        if nl < 0:
+            return out
+        try:
+            obj = json.loads(data[at:nl].decode("utf-8"))
+        except ValueError:  # UnicodeDecodeError is a ValueError
+            return out
+        out.append((nl + 1, obj))
+        at = nl + 1
+
+
+def resume_state(out, secrets, cache_on):
+    """What earlier sessions of this run left that can be kept, as a dict.
+
+    Keeps the longest run of games from g0001 whose game line is whole, is
+    for the right secret in the right place, and whose trace lines are all
+    whole and numbered in order. Returns records, games_end and trace_end
+    (the byte offsets to cut games.jsonl and trace.jsonl at), trace_lines (the
+    trace lines kept) and cache (the greedy answers of the kept games, as the
+    run that never stopped holds them before the next game). With the cache
+    on, a game whose trace line for a Model call lacks temperature or seed
+    cannot give back its cache, so it is played again.
+    """
+    games_path, trace_path = os.path.join(out, "games.jsonl"), os.path.join(out, "trace.jsonl")
+    lines = whole_lines(games_path)
+    trace = whole_lines(trace_path)
+    state = {"records": [], "games_end": 0, "trace_end": 0, "trace_lines": 0, "cache": {} if cache_on else None,
+             "games_bytes": os.path.getsize(games_path) if os.path.isfile(games_path) else 0,
+             "trace_bytes": os.path.getsize(trace_path) if os.path.isfile(trace_path) else 0}
+    at = 0
+    for i, (end, r) in enumerate(lines):
+        try:
+            if (i >= len(secrets) or any(k not in r for k in RECORD_KEYS) or r["id"] != f"g{i + 1:04d}"
+                    or r["secret"] != secrets[i]):
+                break
+            want = sum(r["calls_by_model"].values()) + sum(r["kept_by_model"].values())
+            mine = trace[at:at + want]
+            if len(mine) < want or any(x.get("call") != at + j + 1 or x.get("game") != r["id"]
+                                       for j, (_, x) in enumerate(mine)):
+                break
+            entries = []
+            if cache_on:
+                fresh = [x for _, x in mine if not x["cached"]]
+                if any("temperature" not in x or "seed" not in x for x in fresh):
+                    break
+                entries = [((x["task"], x["format"], x["input"]), x["output"]) for x in fresh
+                           if x["temperature"] == 0 and x["seed"] is None]
+        except (TypeError, AttributeError, KeyError):
+            break
+        for key, answer in entries:
+            state["cache"].setdefault(key, answer)  # the first fresh answer is the one kept, as in play_game
+        state["records"].append(r)
+        state["games_end"] = end
+        at += want
+        if mine:
+            state["trace_end"] = mine[-1][0]
+    state["trace_lines"] = at
+    return state
+
+
+class HeldOpen(Exception):
+    """summary.json is open in another program, so it can be neither moved nor removed (Windows)."""
+
+    def __init__(self, path):
+        super().__init__(f"{path} is open in another program, so it cannot be moved aside or removed; "
+                         "close it and run the same command again")
+
+
+def remove_summary(path):
+    """Remove a summary.json that no longer stands for the run; HeldOpen when another program holds it."""
+    try:
+        os.remove(path)
+    except PermissionError:
+        raise HeldOpen(path) from None
+
+
+def finished_run(out):
+    """The timings of a finished run's summary.json (seconds, resumed, ...), or None when it cannot be read."""
+    try:
+        with open(os.path.join(out, "summary.json"), encoding="utf-8") as f:
+            run = json.load(f)["run"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    if not isinstance(run, dict) or not isinstance(run.get("seconds"), (int, float)) \
+            or not isinstance(run.get("resumed"), int):
+        return None
+    return {k: run[k] for k in ("seconds", "resumed", "games_from_earlier_sessions", "seconds_covers") if k in run}
+
+
+def set_aside(out):
+    """Move the files of an earlier run into a new out/old-<time> folder; its path, or None when there were none.
+
+    On Windows a file another program holds open cannot be moved. A held
+    games.jsonl, trace.jsonl or run.json is copied and then emptied in place,
+    as opening it with "w" did before. A held summary.json raises HeldOpen
+    before anything is moved: an emptied one would still stand as done.
+    """
+    present = [n for n in RUN_FILES if os.path.exists(os.path.join(out, n))]
+    if not present:
+        return None
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    dest, k = os.path.join(out, f"old-{stamp}"), 1
+    while os.path.exists(dest):
+        k += 1
+        dest = os.path.join(out, f"old-{stamp}-{k}")
+    os.makedirs(dest)
+    for n in present:  # summary.json first, so a held one stops the run with nothing moved
+        src = os.path.join(out, n)
+        try:
+            os.replace(src, os.path.join(dest, n))
+        except PermissionError:
+            if n == "summary.json":
+                os.rmdir(dest)
+                raise HeldOpen(src) from None
+            shutil.copyfile(src, os.path.join(dest, n))
+            with open(src, "r+b") as f:
+                f.truncate(0)
+    return dest
+
+
+def cut(path, end):
+    """Cut a file to its first end bytes (drop what a stop left after the last whole game)."""
+    if os.path.isfile(path) and os.path.getsize(path) > end:
+        with open(path, "r+b") as f:
+            f.truncate(end)
+            f.flush()
+            os.fsync(f.fileno())
+
+
 # The command line.
 
 FAKE_OPTIONS = ("player_valid", "referee_acc", "reader_acc", "proposer_q_wide", "proposer_q_tight", "proposer_kappa",
@@ -697,6 +1071,9 @@ def main(argv=None):
     ap.add_argument("--proposer-mix", choices=PROPOSER_MIXES,
                     help="which rows the Proposer was trained on, kept in the summary; sets its caveat")
     ap.add_argument("--out", help="output folder (default fiveletter/runs/games-<team>-<backend>-<secrets>)")
+    ap.add_argument("--no-resume", action="store_true",
+                    help="start fresh even when --out holds an unfinished run of the same settings; "
+                         "the earlier files are moved into old-<time>/")
     loc = ap.add_argument_group("local backend")
     for t in ("player", "referee", "reader", "proposer"):
         loc.add_argument(f"--{t}-adapter", help=f"the {t}'s saved LoRA folder, or base for the plain base")
@@ -769,6 +1146,7 @@ def main(argv=None):
         _write(json.dumps(s, indent=2) + "\n")
         return 0
 
+    adapters = names = None
     if args.backend == "local":
         adapters = {}
         for t in models:
@@ -776,32 +1154,105 @@ def main(argv=None):
             if not path:
                 ap.error(f"--backend local needs --{t}-adapter (a folder, or base)")
             adapters[t] = path
-        backend = team.LocalBackend(adapters, args.temperature)
     elif args.backend == "endpoint":
         names = {t: getattr(args, f"{t}_model") for t in models}
         if not args.base_url or not all(names.values()):
             ap.error("--backend endpoint needs --base-url and a --<task>-model for each Model in the team")
-        backend = team.EndpointBackend(args.base_url, names, args.api_key_env, args.temperature,
-                                       concurrency=args.concurrency, send_rules=args.send_rules)
-    else:
-        backend = team.FakeBackend(team.FakeWorld(), seed=args.seed, temperature=args.temperature, **fake_options)
 
     name = f"games-{args.team.replace('+', '-')}-{args.backend}-{args.secrets}" + ("-gold" if gold else "")
     out = args.out or os.path.join(HERE, "runs", name)
+    settings = run_settings(
+        args.team, args.backend, args.secrets, args.limit, secrets, formats, loop, args.max_guesses,
+        not args.no_cache, args.proposer_mix, adapters=adapters,
+        endpoint=(None if names is None else {"base_url": args.base_url, "models": names,
+                                              "send_rules": args.send_rules}),
+        fake={**fake_options, "seed": args.seed} if args.backend == "fake" else None)
+
+    # Keep the games of an earlier session of the same run, or start fresh. Nothing is written yet.
+    earlier = None if args.no_resume else read_run(out)
+    state, why = None, None
+    if args.no_resume:
+        why = "--no-resume"
+    elif earlier is None:
+        why = f"no readable {RUN_FILE} from an earlier session"
+    elif earlier.get("version") != RUN_VERSION or earlier.get("settings") != settings:
+        why = f"{RUN_FILE} differs from these settings in " + ", ".join(settings_differ(earlier.get("settings"),
+                                                                                         settings))
+    else:
+        state = resume_state(out, secrets, not args.no_cache)
+    kept = state["records"] if state else []
+    left = secrets[len(kept):]
+    # A finished run started again plays nothing and is not a new session: its summary keeps its timings.
+    finished = finished_run(out) if state and not left else None
+
+    # The files first, before a Model is loaded: a file another program holds open stops the run here.
     os.makedirs(out, exist_ok=True)
+    games_path, trace_path, summary_path = (os.path.join(out, n) for n in ("games.jsonl", "trace.jsonl",
+                                                                           "summary.json"))
+    try:
+        if state is None:
+            moved = set_aside(out)
+            if moved:
+                print(f"starting fresh ({why}); the earlier files are in {moved}")
+            sessions = 1
+        else:
+            sessions = earlier.get("sessions") if isinstance(earlier.get("sessions"), int) else 1
+            dropped = (state["games_bytes"] - state["games_end"], state["trace_bytes"] - state["trace_end"])
+            if left and os.path.exists(summary_path):
+                remove_summary(summary_path)  # not done: no summary until every game is played
+            cut(games_path, state["games_end"])
+            cut(trace_path, state["trace_end"])
+            if finished:
+                print(f"already finished: all {len(secrets)} games were played; the summary is written again "
+                      "from them")
+            else:
+                sessions += 1
+                print(f"resuming (session {sessions}): kept {len(kept)} of {len(secrets)} games from earlier "
+                      f"sessions; playing the other {len(left)}"
+                      + (f"; dropped {dropped[0]} bytes of games.jsonl and {dropped[1]} of trace.jsonl after the "
+                         "last whole game" if any(dropped) else ""))
+    except HeldOpen as e:
+        print(f"games.py: {e}", file=sys.stderr)
+        return 1
+
+    backend = None
+    if left:
+        if args.backend == "local":
+            backend = team.LocalBackend(adapters, args.temperature)
+        elif args.backend == "endpoint":
+            backend = team.EndpointBackend(args.base_url, names, args.api_key_env, args.temperature,
+                                           concurrency=args.concurrency, send_rules=args.send_rules)
+        else:
+            backend = team.FakeBackend(team.FakeWorld(), seed=args.seed, temperature=args.temperature,
+                                       **fake_options)
+
+    if state is None:
+        trace = team.Trace(trace_path)
+        lines = open(games_path, "w", encoding="utf-8", newline="\n")
+    else:
+        trace = team.Trace()
+        trace.f = open(trace_path, "a", encoding="utf-8", newline="\n")
+        trace.count = state["trace_lines"]
+        lines = open(games_path, "a", encoding="utf-8", newline="\n")
+    write_json(os.path.join(out, RUN_FILE), {"version": RUN_VERSION, "sessions": sessions, "settings": settings})
     words = read_valid()
     lex = Lex()
-    trace = team.Trace(os.path.join(out, "trace.jsonl"))
-    lines = open(os.path.join(out, "games.jsonl"), "w", encoding="utf-8", newline="\n")
 
     def done(r):
+        # The trace lines first, then the game line, each on the disk before the next game: a game in
+        # games.jsonl always has its trace lines, which give back the cache when the run is started again.
+        if trace.f:
+            trace.f.flush()
+            os.fsync(trace.f.fileno())
         lines.write(json.dumps({k: v for k, v in r.items() if k != "calls"}, ensure_ascii=False) + "\n")
         lines.flush()
+        os.fsync(lines.fileno())
 
     t0 = time.monotonic()
     try:
-        records = play_games(secrets, words, backend, args.team, formats, trace, None if args.no_cache else {},
-                             done, max_guesses=args.max_guesses, lex=lex, **loop)
+        records = kept + play_games(left, words, backend, args.team, formats, trace,
+                                    state["cache"] if state else (None if args.no_cache else {}),
+                                    done, max_guesses=args.max_guesses, lex=lex, first=len(kept) + 1, **loop)
     finally:
         trace.close()
         lines.close()
@@ -809,9 +1260,13 @@ def main(argv=None):
     summary = summarize(records, args.team, args.max_guesses, args.secrets, args.proposer_mix)
     if not args.no_yardstick:
         summary["yardstick"] = yardstick(secrets, args.seed, args.max_guesses)
-    summary["run"] = {**run, "seconds": round(took, 1)}
-    with open(os.path.join(out, "summary.json"), "w", encoding="utf-8", newline="\n") as f:
-        f.write(json.dumps(summary, indent=2, ensure_ascii=False) + "\n")
+    if finished:
+        summary["run"] = {**run, **finished}
+    else:
+        summary["run"] = {**run, "seconds": round(took, 1), "resumed": sessions - 1}
+        if sessions > 1:
+            summary["run"].update({"games_from_earlier_sessions": len(kept), "seconds_covers": SECONDS_COVER})
+    write_json(summary_path, summary)
     if gold:
         print("TEST MODE: gold notes from code; not a team result")
     g = summary["games"]
