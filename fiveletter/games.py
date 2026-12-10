@@ -71,6 +71,16 @@ The player teams work the same way, one word per player call, up to
 --player-calls calls a turn. There is no word check and no repair step in
 this mode: the game answers "is this a word" itself.
 
+With --stuck-fallback (off by default), a turn that would be stuck plays on,
+as a person would, with any real word the team knows: the words its Models
+wrote on earlier turns of this game, newest turn first, in the order
+written, leaving out words on the board and words the game has refused. Each
+is offered to the game like any other word, and the first it accepts is
+played, with how "fallback". No Model and no referee is asked. If the game
+accepts none, the turn is stuck as before. A fallback word usually does not
+fit the board, so it buys guesses, not answers. The player alone has nothing
+to fall back on: every word it wrote earlier was refused or played.
+
 Writes into --out (default fiveletter/runs/games-<team>-<backend>-<secrets>,
 with -gold for the gold-notes test mode):
   games.jsonl   one line per game, written as each game ends: the turns, the
@@ -79,7 +89,8 @@ with -gold for the gold-notes test mode):
   summary.json  games won within six guesses and what the team did
   run.json      the run's settings, written before the first game: the team,
                 backend, secrets and their order, formats, adapters (path and
-                a digest of their files), the loop options, and digests of the
+                a digest of their files), the loop options (--stuck-fallback
+                among them, so a run never resumes across it), and digests of the
                 code and the word lists (of train_local.py and export.py,
                 only the part play reaches: the prompt, shapes, decoding)
 A run that stops (a restart, a power cut) is started again with the same
@@ -128,7 +139,8 @@ PROPOSER_LIST_FORMATS = tuple(f for f in game.PROPOSER_FORMATS + game.PROPOSER_S
 PROPOSER_MIXES = ("games", "games+drill-strict", "games+drill-full", "split-rows", "other")
 TIGHT = 5  # a board is tight when at most this many common words fit it
 SOLVED = "22222"
-HOWS = ("passed", "accepted", "first_accepted")
+FALLBACK = "fallback"  # how a word is played on a stuck turn with --stuck-fallback
+HOWS = ("passed", "accepted", "first_accepted", FALLBACK)  # FALLBACK only in a run with --stuck-fallback
 MODE = ("standard rules: six guesses; the game refuses a word not in its list without using a guess; "
         "a guess need not fit the marks")
 
@@ -152,6 +164,13 @@ FAILURES = {
                            f"{TIGHT} common words fit"),
     "never_listed_wide": ("every played word fit and the secret was never listed; more than "
                           f"{TIGHT} common words fit on every turn"),
+}
+# With --stuck-fallback, a lost game that played a word on a stuck turn says so. These come before FAILURES.
+FALLBACK_FAILURES = {
+    "stuck_after_fallback": ("a turn had no word the game accepts, so the team played a word its Models wrote on "
+                             "an earlier turn; later a turn had none left that the game accepts, so the game ended"),
+    "lost_after_fallback": ("a turn had no word the game accepts, so the team played a word its Models wrote on "
+                            "an earlier turn, and every guess was used"),
 }
 YARDSTICK_LABEL = "code players, not Models: computed by code from the word lists, as a yardstick"
 DRILL_FULL_CAVEAT = ("The Proposer was trained on drill-full rows, which hold every validation and hidden secret "
@@ -227,13 +246,15 @@ class Game:
 # One whole game.
 
 def play_game(host, backends, team_name, formats=None, trace=None, cache=None,
-              proposer_calls=6, player_calls=8, temperature=1.0, tried_show=16):
+              proposer_calls=6, player_calls=8, temperature=1.0, tried_show=16, stuck_fallback=False):
     """One whole game, played through the game's four doors; returns {"turns", "stuck"}.
 
     host: a Game (or anything with accepts, guess, history and over).
     backends: one team.Backend for every task, or {task: Backend}. formats:
     merged over STD_FORMATS. cache: a dict to keep greedy answers by input, or
-    None. Every step is string work on Model answers and the game's answers.
+    None. stuck_fallback: on a stuck turn, play a word the team's Models wrote
+    on an earlier turn of this game (see fallback below). Every step is
+    string work on Model answers and the game's answers.
     """
     if team_name not in STD_TEAMS:
         raise ValueError(f"unknown team {team_name!r}; use one of {STD_TEAMS}")
@@ -358,6 +379,31 @@ def play_game(host, backends, team_name, formats=None, trace=None, cache=None,
             return first_ok, "first_accepted"
         return None, "stuck"
 
+    def fallback(on_board, turn):
+        """A stuck turn, with stuck_fallback: the first earlier word the game accepts, or None.
+
+        The words the team's Models wrote on the earlier turns of this game
+        (each call's words, then the turn's offers), newest turn first, in the
+        order written. A word on the board, or one the game has refused in
+        this game, is not offered again. Each word is offered to the game like
+        any other and recorded as an offer of this turn, with the turn it came
+        from. No Model is asked and the referee is not asked.
+        """
+        refused = [o["word"] for t in turns for o in t["offers"] if not o["accepted"]]
+        offered = []
+        for k in range(len(turns) - 2, -1, -1):
+            earlier = turns[k]
+            for w in [w for c in earlier["calls"] for w in c["words"]] + [o["word"] for o in earlier["offers"]]:
+                if w in offered or w in on_board or w in refused:
+                    continue
+                offered.append(w)
+                offer = offer_word(turn, w, None)
+                offer["from_turn"] = earlier["turn"]
+                if offer["accepted"]:
+                    return w
+                refused.append(w)
+        return None
+
     turns = []
     stuck = False
     n_turn = 0
@@ -370,6 +416,10 @@ def play_game(host, backends, team_name, formats=None, trace=None, cache=None,
                 "played": None, "how": None, "marks": None}
         turns.append(turn)
         played, how = (split_turn if split else player_turn)(board, on_board, turn)
+        if played is None and stuck_fallback:
+            played = fallback(on_board, turn)
+            if played is not None:
+                how = FALLBACK  # a word from an earlier turn, to stay in the game; it need not fit the board
         turn["how"] = how
         if played is None:
             stuck = True  # no word the game accepts: the team cannot go on
@@ -472,7 +522,8 @@ def score_game(record, secret, lex, team_name, formats=None):
 
     Per turn: board (the guesses before it, in pairs), fit, fit_pool,
     fit_valid, secret_listed, notes_exact, calls_by_model, kept_by_model.
-    Per game: failure, calls_by_model, kept_by_model, tokens, model_seconds.
+    Per game: failure (FALLBACK_FAILURES first, then FAILURES), calls_by_model,
+    kept_by_model, tokens, model_seconds.
     """
     formats = {**STD_FORMATS, **(formats or {})}
     models = team_name.split("+")
@@ -497,6 +548,8 @@ def score_game(record, secret, lex, team_name, formats=None):
     turns = record["turns"]
     if record["won"]:
         failure = None
+    elif any(t["how"] == FALLBACK for t in turns):
+        failure = "stuck_after_fallback" if record["stuck"] else "lost_after_fallback"
     elif record["stuck"]:
         failure = "stuck"
     elif any(o["word"] == secret and o["accepted"] and o["passed"] is False for t in turns for o in t["offers"]):
@@ -540,24 +593,44 @@ def caveat_for(mix, secrets):
     return None
 
 
-def summarize(records, team_name, max_guesses=MAX_GUESSES, secrets=None, mix=None):
-    """The summary of a run of scored games (section names as in summary.json)."""
+def summarize(records, team_name, max_guesses=MAX_GUESSES, secrets=None, mix=None, stuck_fallback=False):
+    """The summary of a run of scored games (section names as in summary.json).
+
+    stuck_fallback: the run played with --stuck-fallback. Only then does the
+    summary hold the fallback's how, its failures and its counts; without it
+    the summary is as it was before the fallback existed, with stuck_fallback
+    None.
+    """
     models = team_name.split("+")
     n = len(records)
+    if not stuck_fallback and any(turn["how"] == FALLBACK for r in records for turn in r["turns"]):
+        raise ValueError("these games played fallback words; summarize them with stuck_fallback=True")
     block = _block([r["guesses_used"] if r["won"] else None for r in records], max_guesses)
     t = {"turns": 0, "played": 0, "played_fit": 0, "refused": 0, "generator_calls": 0, "no_pass_turns": 0,
          "secret_listed_turns": 0, "referee_passed_unfit": 0, "referee_failed_fit": 0}
-    by_how = dict.fromkeys(HOWS, 0)
+    by_how = dict.fromkeys(HOWS if stuck_fallback else (h for h in HOWS if h != FALLBACK), 0)
     notes = {"turns": 0, "exact": 0}
     calls = {m: 0 for m in models}
     kept = {m: 0 for m in models}
-    failures = dict.fromkeys(FAILURES, 0)
+    meaning = {**FALLBACK_FAILURES, **FAILURES} if stuck_fallback else FAILURES
+    failures = dict.fromkeys(meaning, 0)
+    fb = {"turns": 0, "turns_fit": 0, "offers": 0, "refused": 0, "games": 0, "won": 0, "lost_after_max": 0,
+          "stuck": 0}
     tokens = {"in": 0, "out": 0}
     tokens_known = True
     seconds = model_seconds = 0.0
     for r in records:
         if r["failure"] is not None:
             failures[r["failure"]] += 1
+        fb_turns = [turn for turn in r["turns"] if turn["how"] == FALLBACK]
+        if fb_turns:
+            fb["games"] += 1
+            fb["won" if r["won"] else "stuck" if r["stuck"] else "lost_after_max"] += 1
+            fb["turns"] += len(fb_turns)
+            fb["turns_fit"] += sum(1 for turn in fb_turns if turn["fit"])
+        fb_offers = [o for turn in r["turns"] for o in turn["offers"] if "from_turn" in o]
+        fb["offers"] += len(fb_offers)
+        fb["refused"] += sum(1 for o in fb_offers if not o["accepted"])
         for m in models:
             calls[m] += r["calls_by_model"].get(m, 0)
             kept[m] += r["kept_by_model"].get(m, 0)
@@ -578,7 +651,7 @@ def summarize(records, team_name, max_guesses=MAX_GUESSES, secrets=None, mix=Non
                 t["played"] += 1
                 t["played_fit"] += bool(turn["fit"])
                 by_how[turn["how"]] += 1
-            if "referee" in models and turn["how"] in ("first_accepted", "stuck"):
+            if "referee" in models and turn["how"] in ("first_accepted", "stuck", FALLBACK):
                 t["no_pass_turns"] += 1
             t["referee_passed_unfit"] += turn["how"] == "passed" and turn["fit"] is False
             t["referee_failed_fit"] += sum(1 for o in turn["offers"]
@@ -610,6 +683,7 @@ def summarize(records, team_name, max_guesses=MAX_GUESSES, secrets=None, mix=Non
         "mean_guesses_won": block["mean_guesses_won"],
         "lost_after_max": lost_after_max,
         "stuck": stuck,
+        "stuck_fallback": fb if stuck_fallback else None,
         "turns": {"turns": t["turns"], "played": t["played"], "played_fit": t["played_fit"],
                   "played_fit_share": round(t["played_fit"] / t["played"], 4) if t["played"] else None,
                   "played_by_how": by_how,
@@ -628,7 +702,7 @@ def summarize(records, team_name, max_guesses=MAX_GUESSES, secrets=None, mix=Non
                           "share": round(notes["exact"] / notes["turns"], 4) if notes["turns"] else None}
                          if "reader" in models else None),
         "failures": failures,
-        "failure_meaning": FAILURES,
+        "failure_meaning": meaning,
         "yardstick": None,
     }
 
@@ -681,9 +755,11 @@ def simulate(secrets, world, team_name, formats=None, seed=0, cache=True, loop=N
     fake = team.FakeBackend(world, seed=seed, **fake_options)
     lex = lex or Lex()
     words = words if words is not None else world.valid
+    loop = loop or {}
     records = play_games(secrets, words, fake, team_name, formats, cache={} if cache else None,
-                         max_guesses=max_guesses, lex=lex, **(loop or {}))
-    return summarize(records, team_name, max_guesses, secrets_name, mix)
+                         max_guesses=max_guesses, lex=lex, **loop)
+    return summarize(records, team_name, max_guesses, secrets_name, mix,
+                     stuck_fallback=bool(loop.get("stuck_fallback")))
 
 
 # Starting a run again after it stopped.
@@ -1063,6 +1139,10 @@ def main(argv=None):
     ap.add_argument("--tried-show", type=int, default=16,
                     help="the last N words tried this turn shown to the Proposer (default 16)")
     ap.add_argument("--temperature", type=float, default=1.0, help="for the sampled calls (default 1.0)")
+    ap.add_argument("--stuck-fallback", action="store_true",
+                    help="on a turn with no word the game accepts, offer the words the team's Models wrote on "
+                         "earlier turns of the game, newest turn first, and play the first the game accepts "
+                         "(default off)")
     ap.add_argument("--no-cache", action="store_true", help="send every greedy question, even one asked before")
     ap.add_argument("--seed", type=int, default=0, help="the fake backend's and the yardstick's seed (default 0)")
     ap.add_argument("--no-yardstick", action="store_true", help="leave the code yardstick out of the summary")
@@ -1127,7 +1207,7 @@ def main(argv=None):
         return 0
 
     loop = {"proposer_calls": args.proposer_calls, "player_calls": args.player_calls,
-            "temperature": args.temperature, "tried_show": args.tried_show}
+            "temperature": args.temperature, "tried_show": args.tried_show, "stuck_fallback": args.stuck_fallback}
     fake_options = {k: getattr(args, k) for k in FAKE_OPTIONS}
     run = {"backend": "fake" if args.simulate else args.backend, "secrets": args.secrets, "limit": args.limit,
            "formats": formats, **loop, "cache": not args.no_cache, "max_guesses": args.max_guesses,
@@ -1257,7 +1337,8 @@ def main(argv=None):
         trace.close()
         lines.close()
     took = time.monotonic() - t0
-    summary = summarize(records, args.team, args.max_guesses, args.secrets, args.proposer_mix)
+    summary = summarize(records, args.team, args.max_guesses, args.secrets, args.proposer_mix,
+                        stuck_fallback=args.stuck_fallback)
     if not args.no_yardstick:
         summary["yardstick"] = yardstick(secrets, args.seed, args.max_guesses)
     if finished:
@@ -1278,6 +1359,8 @@ def main(argv=None):
     print(line)
     print("calls per game:", json.dumps(summary["calls_per_game"]))
     print("failures:", json.dumps({k: v for k, v in summary["failures"].items() if v}))
+    if summary["stuck_fallback"] is not None:
+        print("stuck fallback:", json.dumps(summary["stuck_fallback"]))
     print(f"wrote {out}")
     return 0
 

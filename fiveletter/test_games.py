@@ -11,6 +11,7 @@ a word list or peeks into the game fails it.
 
 import builtins
 import contextlib
+import hashlib
 import inspect
 import io
 import json
@@ -346,6 +347,180 @@ class TestPlayerTeams(unittest.TestCase):
         self.assertEqual(len(r["turns"][0]["calls"]), 8)
 
 
+def offers_of(turn):
+    """(word, accepted, passed, call, from_turn) for each offer of a turn."""
+    return [(o["word"], o["accepted"], o["passed"], o["call"], o.get("from_turn")) for o in turn["offers"]]
+
+
+class TestStuckFallback(unittest.TestCase):
+    """--stuck-fallback: a stuck turn plays a word the team's Models wrote on an earlier turn, if the game takes one."""
+
+    STUCK = ["z z z z z"] * 6  # six Proposer calls with no word the game accepts
+
+    def split(self, answers, stuck_fallback=True, max_guesses=6):
+        backends, proposer = split_backends(answers)
+        host = games.Game("globe", VALID, max_guesses)
+        trace = team.Trace()
+        trace.context = {"game": "g0001", "turn": None}
+        r = games.play_game(host, backends, SPLIT, trace=trace, cache={}, stuck_fallback=stuck_fallback)
+        return r, host, trace, proposer
+
+    def test_off_by_default(self):
+        backends, _ = split_backends(["l u n a r, c r a n e"] + self.STUCK)
+        r = games.play_game(games.Game("globe", VALID), backends, SPLIT, cache={})
+        self.assertTrue(r["stuck"])
+        self.assertEqual([t["how"] for t in r["turns"]], ["passed", "stuck"])
+        self.assertEqual(offers_of(r["turns"][1]), [("zzzzz", False, None, 1, None)])
+
+    def test_plays_the_newest_earlier_accepted_word(self):
+        answers = ["l u n a r, c r a n e", "o l x v e, s l a t e, o l i v e"] + self.STUCK + ["g l o b e"]
+        r, host, trace, proposer = self.split(answers)
+        # Turn 3 is stuck. Turn 2 is newest: olxve was refused, slate was accepted (the referee failed it). crane,
+        # from turn 1, is older and is not offered. slate does not fit the board; the game goes on and is won.
+        self.assertEqual(host.history(), [["lunar", "10000"], ["olive", "12002"], ["slate", "02002"],
+                                          ["globe", "22222"]])
+        self.assertTrue(host.won)
+        self.assertFalse(r["stuck"])
+        self.assertEqual([t["how"] for t in r["turns"]], ["passed", "passed", games.FALLBACK, "passed"])
+        t = r["turns"][2]
+        self.assertEqual((t["played"], t["marks"]), ("slate", "02002"))
+        self.assertEqual(offers_of(t), [("zzzzz", False, None, 1, None), ("slate", True, None, None, 2)])
+        self.assertEqual(t["offers"][1]["referee"], [])
+        self.assertEqual(host.refused, 2)
+
+        # No Model call and no referee call of its own: up to the stuck turn the calls are those of the same game
+        # played without the fallback, and every scripted answer was asked for exactly once.
+        self.assertEqual((len(proposer.asked), proposer.answers), (len(answers), []))
+        off, off_host, off_trace, _ = self.split(answers[:-1], stuck_fallback=False)
+        self.assertTrue(off["stuck"])
+        self.assertEqual(len(off["turns"]), 3)
+        self.assertEqual([x for x in trace.move if x["turn"] <= 3], off_trace.move)
+        self.assertEqual(r["turns"][2]["calls"], off["turns"][2]["calls"])
+        self.assertEqual([x["task"] for x in trace.move if x["turn"] == 3], ["reader"] + ["proposer"] * 6)
+        self.assertEqual([len(lines_of(trace, k)) for k in ("reader", "proposer", "referee")], [4, 9, 5])
+
+    def test_skips_board_words_and_refused_words(self):
+        answers = ["l u n a r, z z z z z, c r a n e", "o l x v e, l u n a r, o l i v e"] + self.STUCK + ["g l o b e"]
+        r, host, _, _ = self.split(answers)
+        # Turn 2 holds olxve (refused), lunar and olive (on the board). Turn 1 holds lunar (on the board), zzzzz
+        # (refused on this turn) and crane, which the game accepts.
+        t = r["turns"][2]
+        self.assertEqual(offers_of(t), [("zzzzz", False, None, 1, None), ("crane", True, None, None, 1)])
+        self.assertEqual((t["played"], t["how"], t["marks"]), ("crane", games.FALLBACK, "00002"))
+        self.assertEqual(host.refused, 2)  # olxve and zzzzz, each once
+        self.assertTrue(host.won)
+
+    def test_a_fallback_word_can_win_on_its_own_turn(self):
+        # globe, listed after lunar passed on turn 1, was never offered; on the stuck turn 2 it is, and it is the secret.
+        backends, _ = split_backends(["l u n a r, g l o b e"] + self.STUCK)
+        r = games.play_games(["globe"], VALID, backends, SPLIT, cache={}, lex=LEX, stuck_fallback=True)[0]
+        self.assertEqual((r["end"], r["stuck"], r["failure"]), ("won", False, None))
+        self.assertEqual(r["guesses"], [["lunar", "10000"], ["globe", "22222"]])
+        self.assertEqual([t["how"] for t in r["turns"]], ["passed", games.FALLBACK])
+        s = games.summarize([r], SPLIT, secrets="valid", stuck_fallback=True)
+        self.assertEqual({k: s["stuck_fallback"][k] for k in ("turns", "games", "won", "lost_after_max", "stuck")},
+                         {"turns": 1, "games": 1, "won": 1, "lost_after_max": 0, "stuck": 0})
+
+    def test_stays_stuck_when_the_game_accepts_none(self):
+        # An earlier word never offered (qqqqq, listed after lunar passed) is offered now; the game refuses it.
+        backends, _ = split_backends(["l u n a r, q q q q q"] + self.STUCK)
+        r = games.play_games(["globe"], VALID, backends, SPLIT, cache={}, lex=LEX, stuck_fallback=True)[0]
+        self.assertEqual((r["stuck"], r["end"], r["failure"], r["guesses_used"], r["refused"]),
+                         (True, "stuck", "stuck", 1, 2))
+        t = r["turns"][1]
+        self.assertEqual((t["played"], t["how"], t["marks"]), (None, "stuck", None))
+        self.assertEqual(offers_of(t), [("zzzzz", False, None, 1, None), ("qqqqq", False, None, None, 1)])
+        self.assertEqual(t["offers"][1]["why"], "the game refused it")
+        # Nothing to offer: only board words earlier, or no earlier turn at all.
+        for answers, n in ((["l u n a r"] + self.STUCK, 2), (self.STUCK, 1)):
+            r, host, _, _ = self.split(answers)
+            self.assertTrue(r["stuck"])
+            self.assertEqual(len(r["turns"]), n)
+            self.assertEqual(offers_of(r["turns"][-1]), [("zzzzz", False, None, 1, None)])
+            self.assertEqual(host.refused, 1)
+
+    def test_player_and_referee(self):
+        player = Scripted(["lunar", "crane", "olive"] + ["zzzzz"] * 8 + ["globe"])
+        host = games.Game("globe", VALID)
+        trace = team.Trace()
+        r = games.play_game(host, {"player": player, "referee": perfect_referee()}, "player+referee", trace=trace,
+                            cache={}, stuck_fallback=True)
+        self.assertEqual([g for g, _ in host.history()], ["lunar", "olive", "crane", "globe"])
+        self.assertEqual([t["how"] for t in r["turns"]], ["passed", "passed", games.FALLBACK, "passed"])
+        self.assertEqual(offers_of(r["turns"][2]), [("zzzzz", False, None, 1, None), ("crane", True, None, None, 2)])
+        self.assertEqual(len(player.asked), 12)
+        self.assertEqual([x["task"] for x in trace.move if x["turn"] == 3], ["player"] * 8)
+
+    def test_the_player_alone_has_nothing_to_fall_back_on(self):
+        # The player alone plays the first word the game accepts, so each word it wrote earlier was refused or played.
+        def play(stuck_fallback):
+            host = games.Game("globe", VALID)
+            r = games.play_game(host, {"player": Scripted(["olxve", "lunar"] + ["zzzzz"] * 8)}, "player",
+                                cache={}, stuck_fallback=stuck_fallback)
+            return r, host.refused
+
+        self.assertEqual(play(True), play(False))
+        self.assertTrue(play(True)[0]["stuck"])
+
+    def test_summary_counts_and_failures(self):
+        stuck = self.STUCK
+        games_played = {
+            "won": ["l u n a r, c r a n e", "o l x v e, s l a t e, o l i v e"] + stuck + ["g l o b e"],
+            # Five stuck turns in a row, each played with the next word of turn 1's list: lost after six.
+            "lost": ["l u n a r, c r a n e, s l a t e, t r a c e, p i o u s, d u m p y"] + stuck * 5,
+            "stuck_after": ["l u n a r, c r a n e"] + stuck * 2,
+            "stuck_plain": ["l u n a r, q q q q q"] + stuck,
+        }
+        records = []
+        for answers in games_played.values():
+            backends, _ = split_backends(answers)
+            records += games.play_games(["globe"], VALID, backends, SPLIT, cache={}, lex=LEX, stuck_fallback=True)
+        self.assertEqual([r["end"] for r in records], ["won", "lost", "stuck", "stuck"])
+        self.assertEqual([r["failure"] for r in records],
+                         [None, "lost_after_fallback", "stuck_after_fallback", "stuck"])
+        self.assertEqual([g for g, _ in records[1]["guesses"]], ["lunar", "crane", "slate", "trace", "pious", "dumpy"])
+        fb_fit = sum(1 for r in records for t in r["turns"] if t["how"] == games.FALLBACK and t["fit"])
+
+        s = games.summarize(records, SPLIT, secrets="valid", stuck_fallback=True)
+        self.assertEqual((s["games"], s["wins"], s["lost_after_max"], s["stuck"]), (4, 1, 1, 2))
+        self.assertEqual(s["stuck_fallback"], {"turns": 7, "turns_fit": fb_fit, "offers": 8, "refused": 1, "games": 3,
+                                               "won": 1, "lost_after_max": 1, "stuck": 1})
+        self.assertEqual(fb_fit, 0)  # not one of these fallback words fits its board
+        self.assertEqual(s["turns"]["played_by_how"], {"passed": 6, "accepted": 0, "first_accepted": 0,
+                                                       games.FALLBACK: 7})
+        self.assertEqual(s["turns"]["no_pass_turns"], 9)  # the 7 fallback turns and the 2 stuck ones
+        self.assertEqual(list(s["failures"])[:2], ["stuck_after_fallback", "lost_after_fallback"])
+        self.assertEqual(set(s["failures"]), set(games.FALLBACK_FAILURES) | set(games.FAILURES))
+        self.assertEqual(s["failure_meaning"], {**games.FALLBACK_FAILURES, **games.FAILURES})
+        self.assertEqual({k: v for k, v in s["failures"].items() if v},
+                         {"stuck_after_fallback": 1, "lost_after_fallback": 1, "stuck": 1})
+        # Fallback games summarized as a run without the fallback: refused, rather than counted wrongly.
+        with self.assertRaises(ValueError):
+            games.summarize(records, SPLIT)
+        # Games without a fallback turn, summarized without the flag: the summary as before, stuck_fallback None.
+        s = games.summarize(records[3:], SPLIT)
+        self.assertIsNone(s["stuck_fallback"])
+        self.assertEqual(list(s["turns"]["played_by_how"]), ["passed", "accepted", "first_accepted"])
+        self.assertEqual(list(s["failures"]), list(games.FAILURES))
+        self.assertIs(s["failure_meaning"], games.FAILURES)
+
+    def test_simulate_with_the_fallback(self):
+        loop = {"stuck_fallback": True}
+        noisy = dict(proposer_nonword_wide=0.3, proposer_nonword_tight=0.97, proposer_q_tight=0.3, seed=3)
+        for team_name in games.STD_TEAMS:
+            s = games.simulate(games.secrets_for("valid", 20), WORLD, team_name, lex=LEX, loop=loop, **noisy)
+            fb = s["stuck_fallback"]
+            self.assertEqual(s["wins"] + s["lost_after_max"] + s["stuck"], s["games"], team_name)
+            self.assertEqual(sum(s["failures"].values()), s["games"] - s["wins"], team_name)
+            self.assertEqual(fb["won"] + fb["lost_after_max"] + fb["stuck"], fb["games"], team_name)
+            self.assertEqual(s["turns"]["played_by_how"][games.FALLBACK], fb["turns"], team_name)
+            self.assertEqual(s["failures"]["lost_after_fallback"], fb["lost_after_max"], team_name)
+            self.assertEqual(s["failures"]["stuck_after_fallback"], fb["stuck"], team_name)
+            self.assertLessEqual(fb["games"], fb["turns"])
+            self.assertEqual(s["turns"]["played"], sum(s["turns"]["played_by_how"].values()))
+        self.assertGreater(fb["turns"], 0)  # the last team, the split team, did fall back
+
+
 class TestCoreRule(unittest.TestCase):
     """While a team plays, code never works out a mark, never reads a word list and never peeks into the game."""
 
@@ -356,15 +531,19 @@ class TestCoreRule(unittest.TestCase):
     WORD_FILES = ("valid.txt", "pool.txt", "grader.py", "hold.sha256")
     NOISY = dict(seed=7, reader_acc=0.8, referee_acc=0.97, player_valid=0.3, proposer_q_wide=0.3,
                  proposer_q_tight=0.2, proposer_nonword_wide=0.2, proposer_nonword_tight=0.2)
+    # Noisier, so that turns get stuck and the stuck fallback plays: made-up words on nearly every tight board.
+    NOISY_FALLBACK = dict(NOISY, player_valid=0.1, nonword_share=0.7, proposer_nonword_wide=0.3,
+                          proposer_nonword_tight=0.97)
 
     @classmethod
     def setUpClass(cls):
         cls.secrets = games.secrets_for("valid", 30)
         cls.recorded = {t: cls.record(t) for t in games.STD_TEAMS}
+        cls.recorded_fallback = {t: cls.record(t, True) for t in games.STD_TEAMS}
 
     @classmethod
-    def record(cls, team_name):
-        fake = team.FakeBackend(WORLD, **cls.NOISY)
+    def record(cls, team_name, stuck_fallback=False):
+        fake = team.FakeBackend(WORLD, **(cls.NOISY_FALLBACK if stuck_fallback else cls.NOISY))
         book = {}
         real = fake.calls
 
@@ -385,7 +564,7 @@ class TestCoreRule(unittest.TestCase):
         played = []
         for secret in cls.secrets:
             host = games.Game(secret, VALID)
-            r = games.play_game(host, fake, team_name, cache=cache)
+            r = games.play_game(host, fake, team_name, cache=cache, stuck_fallback=stuck_fallback)
             played.append((r, host.history()))
         return book, played
 
@@ -414,8 +593,8 @@ class TestCoreRule(unittest.TestCase):
             stack.enter_context(mock.patch.object(builtins, "open", guarded_open))
             yield
 
-    def replay(self, team_name):
-        book, played = self.recorded[team_name]
+    def replay(self, team_name, stuck_fallback=False):
+        book, played = (self.recorded_fallback if stuck_fallback else self.recorded)[team_name]
 
         class Replay(team.Backend):
             def calls(self, task, fmt, text, temperature, seeds):
@@ -442,7 +621,7 @@ class TestCoreRule(unittest.TestCase):
         with self.forbidden(lookup):
             cache = {}
             for host in hosts:
-                again.append(games.play_game(host, Replay(), team_name, cache=cache))
+                again.append(games.play_game(host, Replay(), team_name, cache=cache, stuck_fallback=stuck_fallback))
         self.assertEqual([r["turns"] for r in again], [r["turns"] for r, _ in played], team_name)
         self.assertEqual([r["stuck"] for r in again], [r["stuck"] for r, _ in played], team_name)
         if team_name == GOLD:
@@ -454,6 +633,11 @@ class TestCoreRule(unittest.TestCase):
         for team_name in games.STD_TEAMS:
             self.replay(team_name)
 
+    def test_replay_with_the_stuck_fallback_and_rules_forbidden(self):
+        # The fallback offers only words the Models wrote, and the game alone says which it takes.
+        for team_name in games.STD_TEAMS:
+            self.replay(team_name, stuck_fallback=True)
+
     def test_the_recording_covers_every_path(self):
         turns = [t for _, played in self.recorded.values() for r, _ in played for t in r["turns"]]
         offers = [o for t in turns for o in t["offers"]]
@@ -461,9 +645,21 @@ class TestCoreRule(unittest.TestCase):
         self.assertTrue(any(o["passed"] is False for o in offers), "a referee failure")
         self.assertTrue(any(c["seed"] is not None for t in turns for c in t["calls"]), "a sampled call")
         self.assertTrue(any(t["how"] == "first_accepted" for t in turns), "a first_accepted turn")
+        self.assertFalse(any(t["how"] == games.FALLBACK for t in turns), "no fallback without the flag")
         _, split_games = self.recorded[SPLIT]
         wrong = [t for r, h in split_games for t in r["turns"] if t["notes"] != game.notes(h[:t["turn"] - 1])]
         self.assertTrue(wrong, "a wrong note")
+        # With the fallback on: fallback turns for every team that can have one, refused fallback offers,
+        # and stuck games left. The player alone never has one: each word it wrote earlier was refused or played.
+        for team_name, (_, played) in self.recorded_fallback.items():
+            turns = [t for r, _ in played for t in r["turns"]]
+            fb = sum(t["how"] == games.FALLBACK for t in turns)
+            self.assertEqual(fb > 0, team_name != "player", (team_name, fb))
+        turns = [t for _, played in self.recorded_fallback.values() for r, _ in played for t in r["turns"]]
+        self.assertTrue(any("from_turn" in o and not o["accepted"] for t in turns for o in t["offers"]),
+                        "a fallback word the game refused")
+        self.assertTrue(any(r["stuck"] for _, played in self.recorded_fallback.values() for r, _ in played),
+                        "a game stuck even so")
 
     def test_the_guard_catches_a_rule_call(self):
         with self.forbidden(), self.assertRaises(AssertionError):
@@ -501,8 +697,8 @@ class TestCoreRule(unittest.TestCase):
 
         used = names(games.play_game.__code__)
         self.assertEqual(used, {
-            # names in games.py and builtins
-            "GOLD_TEAM", "PLAYER_FORMATS", "PROPOSER_LIST_FORMATS", "STD_FORMATS", "STD_TEAMS",
+            # names in games.py and builtins (FALLBACK: the how of a stuck-fallback turn, a plain string)
+            "FALLBACK", "GOLD_TEAM", "PLAYER_FORMATS", "PROPOSER_LIST_FORMATS", "STD_FORMATS", "STD_TEAMS",
             "ValueError", "dict", "isinstance", "len", "range", "str", "game", "team",
             # pure string work on game
             "notes_form", "proposer_format_parts", "reader_format_parts", "render", "render_proposer",
@@ -700,8 +896,8 @@ class Stop(Exception):
     """Stands for a restart or a power cut in the middle of a run."""
 
 
-class TestResume(unittest.TestCase):
-    """A run stopped part way and started again with the same command ends with the files of a run that never stopped."""
+class RunFiles(unittest.TestCase):
+    """Helpers for whole runs of games.main with the fake backend, written into temporary folders. No tests here."""
 
     LIMIT = 7
 
@@ -774,6 +970,15 @@ class TestResume(unittest.TestCase):
         with open(os.path.join(d, "summary.json"), encoding="utf-8") as f:
             return json.load(f)["run"]
 
+    def full(self, team_name, extra=()):
+        d = self.tmp()
+        self.run_main(d, team_name, extra)
+        return d
+
+
+class TestResume(RunFiles):
+    """A run stopped part way and started again with the same command ends with the files of a run that never stopped."""
+
     def test_a_stopped_run_started_again_plays_the_same_games(self):
         for team_name in (SPLIT, "player+referee"):
             base_dir = self.tmp()
@@ -809,11 +1014,6 @@ class TestResume(unittest.TestCase):
         self.assertEqual(self.summary_run(d)["resumed"], 2)
         with open(os.path.join(d, "run.json"), encoding="utf-8") as f:
             self.assertEqual(json.load(f)["sessions"], 3)
-
-    def full(self, team_name, extra=()):
-        d = self.tmp()
-        self.run_main(d, team_name, extra)
-        return d
 
     def test_a_torn_line_is_dropped_and_played_again(self):
         base_dir = self.full(SPLIT)
@@ -1169,6 +1369,218 @@ class TestResume(unittest.TestCase):
         self.assertEqual(used, set(games.USED_CODE["train_local.py"]))
 
 
+# Fake Models noisy enough that every team gets stuck: made-up words on nearly every tight board.
+FALLBACK_NOISE = ["--seed", "3", "--reader-acc", "0.9", "--referee-acc", "0.95", "--player-valid", "0.1",
+                  "--proposer-q-wide", "0.5", "--proposer-q-tight", "0.3", "--proposer-nonword-wide", "0.3",
+                  "--proposer-nonword-tight", "0.97"]
+PLAYER_STUCK = dict(seed=4, player_valid=0.1, nonword_share=0.7, referee_acc=0.95)
+
+# What games.py wrote and printed before --stuck-fallback existed: recorded with games.py at commit a99a3d0,
+# from the runs test_flag_off_is_as_before makes (20 games a team, FALLBACK_NOISE; then PLAYER_STUCK through
+# play_games), digested by digest_run and digest_records. Each digest leaves out the wall clock, the code digests
+# of run.json and the fields that say the fallback was off. It stands for the games of the finished runs, which a
+# run without the flag must still match: a change not meant to alter them must pass it as it is, and the fallback
+# never records it again. Only a later change that alters on purpose what a run without the flag plays, writes or
+# prints records it again, with its own code, and its commit message says what changed and that runs from before
+# it no longer compare line for line:
+#     python -I fiveletter/test_games.py --record-flag-off
+# prints these digests for the games.py beside it, from the same runs the test makes.
+BEFORE_FALLBACK = {
+    "cli": {
+        "player": {
+            "games": "7bb0d61e239d64f9fea05ac2530ace5cab8beb980f10cf72b7423e4cf334e308",
+            "trace": "52a0b184b28569512d7a1500a70f32b4cbf1dea5b9a5746e6766a9e2cac4a536",
+            "summary": "e6bbd408128a26284dccf104ea7578e64bab5b0bb3318c37a681d75fe6965712",
+            "printed": "538d5b065c6542402471afeae119c3619e47659cbf89cbc3b7bcfba91de419fa",
+            "settings": "54f3b71c19c54cbab45355737f17b773a262ac2b67740cc12ae04145aaa2070b",
+            "stuck": 10, "wins": 2},
+        "player+referee": {
+            "games": "e74d6d7f624e15273a6b1f8ab229b9290aeee7e25dececf609a07e87c683f8f2",
+            "trace": "903d3ea7a73cbda05af15087cdbf72d3b743ab48a2093712d8b8e0d28dba5599",
+            "summary": "bddecf7eefe308b51085bbfa7fbfb7218b5a3019810ddfd091efeb028d307569",
+            "printed": "4dda92662136688b8df1f4bed7504af47e50e1e5b3a0fd88c740f11e12f1ad15",
+            "settings": "498c7f42e546adb6bd074d17c0f39eca51c59f16f7ca7afcae822b3af295f293",
+            "stuck": 11, "wins": 5},
+        "proposer+referee": {
+            "games": "4fc6889b53340817d36b9f7cf0821b2692e3560234411bc0cc084220f070de86",
+            "trace": "881baf79f7180447664bc0fb33e7220d3bb764eeed3dbc8f283569836427478b",
+            "summary": "11363766e4a2eaa37c9d6101910e202e70b7fe0bb4f81c3ab0e86d2835ff1cab",
+            "printed": "9f31b6d3f58bc8ee1152bf3d006bfb032eae00dfa1778d656a80a3f2d83f3307",
+            "settings": "56d825a34db3f0dc9467e773709aa7baf11088be3842c5d05f1a0551be3a7762",
+            "stuck": 5, "wins": 14},
+        "reader+proposer+referee": {
+            "games": "f05b689e24ccf6a39084a064c5d24a2b8bc5ed7733b06ed481aaa1c8a8303244",
+            "trace": "61771c2fe600fdc73001f14791daad498483e6112ec268e614d868edf887a589",
+            "summary": "72406bf4f0ceb379d095c4264bfd499a28b398ae87c3ac1158ab473e4bcebc04",
+            "printed": "95c724388215a040b57849b0d7a04e205c22b96f0e4d3f600dd147edf53fd79d",
+            "settings": "48d6a1085a1ff65e70ac062a635e0ee13b195ca143d8bc2ef57b39dd4a70d818",
+            "stuck": 5, "wins": 14},
+    },
+    "player_stuck": {
+        "player": {
+            "games": "75517e120161b00d6cba03cdcc21bda57121fbb2cc4bc342dbb03ec149769e84",
+            "summary": "6803b788b8a4ea3997175b5be9840e6fc77426263038a33ed36e05bd4fe05fc4",
+            "stuck": 6, "wins": 6},
+        "player+referee": {
+            "games": "15b897fd66a2310b1729fdf17aa31945ab68c788aee9efb5496e1a8fa9522aa3",
+            "summary": "e005c12bac4ea0ce7d23b208cc0b86430aa425038c1df1448f698b0fd7e2609d",
+            "stuck": 7, "wins": 9},
+    },
+}
+
+
+def sha(x):
+    if not isinstance(x, bytes):
+        x = json.dumps(x, ensure_ascii=False).encode("utf-8")
+    return hashlib.sha256(x).hexdigest()
+
+
+def digest_run(d, printed):
+    """What a run in folder d wrote and printed, without the wall clock and without the fallback's own new fields."""
+    with open(os.path.join(d, "games.jsonl"), "rb") as f:
+        lines = [{k: v for k, v in json.loads(x).items() if k != "seconds"} for x in f.read().splitlines()]
+    with open(os.path.join(d, "trace.jsonl"), "rb") as f:
+        trace = f.read()
+    with open(os.path.join(d, "summary.json"), encoding="utf-8") as f:
+        summary = json.load(f)
+    with open(os.path.join(d, "run.json"), encoding="utf-8") as f:
+        settings = json.load(f)["settings"]
+    summary.pop("seconds_per_game")
+    summary["run"].pop("seconds")
+    summary.pop("stuck_fallback", None)
+    summary["run"].pop("stuck_fallback", None)
+    settings.pop("code")
+    settings.pop("stuck_fallback", None)
+    printed = [x for x in printed.splitlines() if not x.startswith("wrote ")]
+    return {"games": sha(lines), "trace": sha(trace), "summary": sha(summary), "printed": sha(printed),
+            "settings": sha(settings), "stuck": sum(r["stuck"] for r in lines), "wins": sum(r["won"] for r in lines)}
+
+
+def digest_records(records, summary):
+    lines = [{k: v for k, v in r.items() if k != "seconds"} for r in records]
+    summary = dict(summary)
+    summary.pop("seconds_per_game")
+    summary.pop("stuck_fallback", None)
+    return {"games": sha(lines), "summary": sha(summary), "stuck": sum(r["stuck"] for r in records),
+            "wins": sum(r["won"] for r in records)}
+
+
+class TestFallbackOff(RunFiles):
+    """Without --stuck-fallback, games.py plays, writes and prints what it did before the fallback existed."""
+
+    LIMIT = 20
+    PLAYER_STUCK_TEAMS = ("player", "player+referee")
+
+    def cli_run(self, team_name):
+        """One whole run of the recording, without the flag: its folder and what it printed."""
+        d = self.tmp()
+        code, out = self.run_main(d, team_name, FALLBACK_NOISE)
+        self.assertEqual(code, 0)
+        return d, out
+
+    def player_stuck(self, team_name, **kw):
+        """The player teams' games of the recording, played through play_games, digested with their summary."""
+        fake = team.FakeBackend(WORLD, **PLAYER_STUCK)
+        secrets = games.secrets_for("valid", self.LIMIT)
+        records = games.play_games(secrets, VALID, fake, team_name, cache={}, lex=LEX, **kw)
+        return digest_records(records, games.summarize(records, team_name, secrets="valid", **kw))
+
+    def record(self):
+        """What BEFORE_FALLBACK holds, from the games.py beside this file."""
+        return {"cli": {t: digest_run(*self.cli_run(t)) for t in games.STD_TEAMS},
+                "player_stuck": {t: self.player_stuck(t) for t in self.PLAYER_STUCK_TEAMS}}
+
+    def test_flag_off_is_as_before(self):
+        for team_name in games.STD_TEAMS:
+            d, out = self.cli_run(team_name)
+            self.assertEqual(digest_run(d, out), BEFORE_FALLBACK["cli"][team_name], team_name)
+            self.assertGreater(BEFORE_FALLBACK["cli"][team_name]["stuck"], 0)  # the recording holds stuck games
+            # The only new fields: they say the fallback was off.
+            with open(os.path.join(d, "summary.json"), encoding="utf-8") as f:
+                summary = json.load(f)
+            with open(os.path.join(d, "run.json"), encoding="utf-8") as f:
+                settings = json.load(f)["settings"]
+            self.assertIsNone(summary["stuck_fallback"])
+            self.assertIs(summary["run"]["stuck_fallback"], False)
+            self.assertIs(settings["stuck_fallback"], False)
+            self.assertNotIn(games.FALLBACK, summary["turns"]["played_by_how"])
+            self.assertEqual(list(summary["failures"]), list(games.FAILURES))
+            self.assertNotIn("stuck fallback", out)
+        for team_name in self.PLAYER_STUCK_TEAMS:
+            for kw in ({}, {"stuck_fallback": False}):
+                self.assertEqual(self.player_stuck(team_name, **kw), BEFORE_FALLBACK["player_stuck"][team_name],
+                                 (team_name, kw))
+
+    def test_the_recorder_makes_the_recording(self):
+        # --record-flag-off prints what BEFORE_FALLBACK holds, so the digests can be checked and made again.
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            record_flag_off()
+        self.assertEqual(json.loads(out.getvalue()), BEFORE_FALLBACK)
+
+
+class TestFallbackRuns(RunFiles):
+    """--stuck-fallback in whole runs: recorded in run.json and the summary, and kept across a stop."""
+
+    LIMIT = 12
+    ON = ["--stuck-fallback", *FALLBACK_NOISE]
+
+    def test_the_run_records_the_flag(self):
+        d = self.tmp()
+        code, out = self.run_main(d, SPLIT, self.ON)
+        self.assertEqual(code, 0)
+        with open(os.path.join(d, "summary.json"), encoding="utf-8") as f:
+            summary = json.load(f)
+        with open(os.path.join(d, "run.json"), encoding="utf-8") as f:
+            settings = json.load(f)["settings"]
+        self.assertIs(settings["stuck_fallback"], True)
+        self.assertIs(summary["run"]["stuck_fallback"], True)
+        fb = summary["stuck_fallback"]
+        self.assertGreater(fb["turns"], 0)
+        self.assertEqual(summary["turns"]["played_by_how"][games.FALLBACK], fb["turns"])
+        self.assertIn("stuck fallback: " + json.dumps(fb) + "\n", out)
+        self.assertEqual(summary["failure_meaning"], {**games.FALLBACK_FAILURES, **games.FAILURES})
+
+    def test_the_flag_is_in_the_fingerprint(self):
+        secrets = games.secrets_for("valid", 4)
+
+        def settings(on):
+            loop = {"temperature": 1.0, "stuck_fallback": on}
+            return games.run_settings(SPLIT, "fake", "valid", 4, secrets, {}, loop, 6, True, None, fake={"seed": 0})
+
+        self.assertEqual(games.settings_differ(settings(False), settings(True)), ["stuck_fallback"])
+
+        # A run stopped with the flag never resumes without it, nor the other way round: it starts fresh.
+        off = self.read(self.full(SPLIT, FALLBACK_NOISE))
+        on = self.read(self.full(SPLIT, self.ON))
+        self.assertNotEqual(off[0], on[0])
+        for first, then, base in ((self.ON, FALLBACK_NOISE, off), (FALLBACK_NOISE, self.ON, on)):
+            d = self.tmp()
+            self.stopped(d, SPLIT, 3, first)
+            code, out = self.run_main(d, SPLIT, then)
+            self.assertTrue(out.startswith("starting fresh (run.json differs from these settings in "
+                                           "stuck_fallback); "), out)
+            self.assertSameRun(d, base)
+
+    def test_a_stopped_run_with_the_fallback_plays_the_same_games(self):
+        # The run stops while the first game with a fallback turn is being scored, so that game is played again
+        # from its start in the next session.
+        for team_name in (SPLIT, GOLD, "player+referee"):
+            base_dir = self.full(team_name, self.ON)
+            base = self.read(base_dir)
+            at = [i for i, r in enumerate(base[0]) if any(t["how"] == games.FALLBACK for t in r["turns"])]
+            self.assertTrue(at, team_name)
+            k = at[0]
+            self.assertGreater(k, 0, team_name)
+            d = self.tmp()
+            self.stopped(d, team_name, k, self.ON)
+            self.assertEqual(len(self.lines_in(d, "games.jsonl")), k)
+            code, out = self.run_main(d, team_name, self.ON)
+            self.assertEqual(code, 0)
+            self.assertIn(f"resuming (session 2): kept {k} of {self.LIMIT} games from earlier sessions", out)
+            self.assertSameRun(d, base)
+
+
 class TestRepoRules(unittest.TestCase):
     def test_no_banned_names_in_the_new_files(self):
         for name in ("games.py", "test_games.py"):
@@ -1182,5 +1594,20 @@ class TestRepoRules(unittest.TestCase):
             self.assertNotIn("c:" + "\\users", text, name)
 
 
+def record_flag_off():
+    """Print what BEFORE_FALLBACK holds, made from the games.py beside this file with the fake Models only."""
+    if "WORLD" not in globals():
+        setUpModule()
+    recorder = TestFallbackOff("test_flag_off_is_as_before")
+    recorder.setUp()
+    try:
+        print(json.dumps(recorder.record(), indent=1))
+    finally:
+        recorder.doCleanups()
+
+
 if __name__ == "__main__":
-    unittest.main()
+    if sys.argv[1:] == ["--record-flag-off"]:
+        record_flag_off()
+    else:
+        unittest.main()

@@ -973,6 +973,34 @@ For the split teams:
 The player teams work the same way with one word per player call, up to `--player-calls 8` calls a
 turn. There is no repair step in this mode.
 
+#### The stuck fallback
+
+`--stuck-fallback`, off by default. A stuck turn ends the game with guesses left. A person in that
+spot would not stop: they would play any real word they know, even one that does not fit the board,
+to stay in the game and learn more. With the flag the team does the same with the words it knows,
+the ones its own Models wrote:
+
+1. On a turn that would be stuck, the words the Models wrote on earlier turns of this game (each
+   call's words, then the turn's offers) are taken newest turn first, in the order written. A word
+   on the board, or one the game has refused in this game, is left out.
+2. Each is offered to the game like any other word, and recorded as an offer of this turn with the
+   turn it came from (`from_turn`; its `call` is empty). The first word the game accepts is played,
+   with how `fallback`.
+3. No Model is asked and the referee is not asked: a fallback word makes no Model call.
+4. If the game accepts none, the turn is stuck and the game ends, as without the flag.
+
+**A fallback word usually does not fit the board, so it buys guesses, not answers.** It was written
+for an earlier board, so it seldom fits this one and is seldom the secret; it gives the team new
+marks and another turn. Most often a game that falls back is won, if at all, on a later turn; when
+the fallback word is the secret, the game is won on the fallback turn itself. A game that falls
+back and then loses ends `lost` after six guesses, or `stuck` if a later turn again has no word the
+game accepts.
+
+The player alone has nothing to fall back on: it plays the first word the game accepts, so every word
+it wrote on an earlier turn was either refused or played. The flag changes nothing for that team.
+Without the flag, the games, the trace and the summary are exactly as before the fallback existed,
+apart from the fields that say it was off.
+
 A scripted game, from the tests. The secret is globe, and the Reader writes the right notes.
 
 | Turn | Proposer lists | What happens | Played |
@@ -997,8 +1025,9 @@ word list. Scoring, after the game, uses the real rules.
 
 `test_games.py` checks this. It records 30 noisy fake games per team, then plays them again with
 every rule function made to fail, every word list closed, and each game behind a guard that opens
-only its four doors. It also pins the exact set of names the playing code uses, so a rule reached by
-another name fails the test too.
+only its four doors; it does the same again with the stuck fallback on, which offers only words the
+Models wrote and lets the game alone say which it takes. It also pins the exact set of names the
+playing code uses, so a rule reached by another name fails the test too.
 
 ### Gold-notes test mode
 
@@ -1043,21 +1072,26 @@ python -I fiveletter/games.py --yardstick --secrets hidden
 plays the first N. `--max-guesses` changes the six, and the summary then says it is not the standard
 six. `--backend endpoint` takes `--base-url` and a `--<task>-model` for each Model, as in `team.py`;
 `--backend fake` plays fake Models and writes files like a real run. `--proposer-mix` records which
-rows the Proposer was trained on (see [the mixes](#the-mixes)).
+rows the Proposer was trained on (see [the mixes](#the-mixes)). `--stuck-fallback` turns on
+[the stuck fallback](#the-stuck-fallback); add it to any of the
+commands above.
 
 It writes to `--out` (default `fiveletter/runs/games-<team>-<backend>-<secrets>`, with `+` written
 as `-`):
 
 - `games.jsonl`, one line per game, written as each game ends: the secret, the guesses with their
   marks, the refusals, and per turn the notes, every call, every word offered with the game's and
-  the referee's answers, the word played and how (`passed`, `accepted`, `first_accepted` or
-  `stuck`). The scoring adds, per turn, whether the played word fit the board, how many common and
+  the referee's answers, the word played and how (`passed`, `accepted`, `first_accepted`,
+  `fallback` or `stuck`; `fallback` only with `--stuck-fallback`, whose offers also carry
+  `from_turn`). The scoring adds, per turn, whether the played word fit the board, how many common and
   valid words fit it, whether the secret was listed and whether the Reader's notes were exact;
 - `trace.jsonl`, one line per Model call with its game and turn, so a game can be replayed call by
   call and its cost worked out from the tokens;
 - `summary.json`, written once every game is played;
 - `run.json`, the run's settings, written before the first game: the team, backend, secrets and
-  their order, formats, the loop options, each adapter's path with a digest of its files, and
+  their order, formats, the loop options (`stuck_fallback` among them, so a run with the flag never
+  resumes into one without it, nor the other way round), each adapter's path with a digest of its
+  files, and
   digests of the code that plays and scores (`games.py`, `game.py`, `team.py`, `score.py`,
   `solver.py`, `make_rows.py`, `team_rows.py` whole; of `train_local.py` and `export.py` only the
   part play reaches from what `team.py` calls: the system prompt, the output shapes and the
@@ -1094,15 +1128,23 @@ session).
   `mean_guesses_won`.
 - `lost_after_max` (all six guesses used) and `stuck` (no accepted word in a turn). Wins, losses
   and stuck games add up to `games`.
-- `turns`: how many turns, how many played words fit the board, how words were played, refusals
-  and generator calls per turn, turns where no word passed the referee, turns where the secret was
-  listed, and how often the referee passed a word that does not fit or failed one that does.
+- `stuck_fallback`: `null` without `--stuck-fallback`. With it: `turns` played with a fallback word
+  and `turns_fit`, those whose word fit the board; `offers` and `refused`, the fallback words offered
+  to the game and those it refused; and `games`, the games with a fallback turn, split into `won`,
+  `lost_after_max` and `stuck` (stuck again later, with nothing left the game accepts).
+- `turns`: how many turns, how many played words fit the board, how words were played
+  (`played_by_how`, with `fallback` only in a run with the flag), refusals (fallback words the game
+  refused among them) and generator calls per turn, turns where no word passed the referee (fallback
+  turns among them), turns where the secret was listed, and how often the referee passed a word
+  that does not fit or failed one that does.
 - `calls_per_game`, `kept_per_game` (answered from the cache), `tokens_per_game`,
   `seconds_per_game` and `reader_notes` (how often the Reader's notes were exact).
 - `failures`: why each lost game was lost, the first that holds, in this order:
 
 | Key | Meaning |
 |---|---|
+| `stuck_after_fallback` | with `--stuck-fallback` only: a turn had no word the game accepts, so the team played a word its Models wrote on an earlier turn; later a turn had none left that the game accepts, so the game ended |
+| `lost_after_fallback` | with `--stuck-fallback` only: a turn had no word the game accepts, so the team played a word its Models wrote on an earlier turn, and every guess was used |
 | `stuck` | a turn had no word the game accepts, so the game ended |
 | `referee_rejected_secret` | the secret was offered and accepted, and the referee failed it |
 | `secret_listed_late` | the secret was listed in a turn, but a word before it was played |
@@ -1113,7 +1155,8 @@ session).
 
 - `test_mode` (gold notes) and `caveat` (a result that is not held out; see [the mixes](#the-mixes)).
 - `yardstick`: how code players do on the same secrets (below), unless `--no-yardstick`.
-- `run`: the settings, `seconds` (wall clock), and `resumed`: how many times the run was started
+- `run`: the settings (`stuck_fallback` says whether the flag was on), `seconds` (wall clock), and
+  `resumed`: how many times the run was started
   again after a stop (0 for a run that never stopped). A resumed run also has
   `games_from_earlier_sessions` (the games kept from before the last start) and `seconds_covers`
   (`seconds` is the last session only).
