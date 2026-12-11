@@ -1001,6 +1001,69 @@ it wrote on an earlier turn was either refused or played. The flag changes nothi
 Without the flag, the games, the trace and the summary are exactly as before the fallback existed,
 apart from the fields that say it was off.
 
+#### The referee-checked fallback
+
+`--fallback-referee`, off by default; it needs `--stuck-fallback` and a team with a referee. On a
+turn where no word passed, the team plays a word unchecked: the turn's first accepted word, or a
+fallback word. With the flag, it asks the referee first:
+
+1. The words are the ones the stuck fallback reads: the words the Models wrote on earlier turns of
+   this game, newest turn first, in the order written (the Proposer's own order within a list).
+   Left out: words on the board, words the game has refused, and words the referee has already
+   failed in this game. The board only grows, so a word the referee failed on an earlier turn would
+   fail again on the same guess. So the words left are mostly ones never offered: they came after
+   a word that passed.
+2. Each is offered to the game and recorded as an offer of this turn with `known_from_turn`. An
+   accepted word goes to the referee on this board, newest guess first, as on any turn. The first
+   that passes is played, with how `fallback_passed`.
+3. The referee calls it adds are capped at 16 a turn (`FALLBACK_REFEREE_CAP`) and counted. A word
+   whose check the cap cuts short does not pass.
+4. If none passes, the turn goes on as without the flag: the first accepted word, or the stuck
+   fallback. The stuck fallback does not read the referee's answers, so it may play a word the
+   referee has failed, even when another word's check was cut short by the cap.
+
+The turn records what was checked in `fallback_referee`: the words put to the referee, its calls,
+the cap, whether the cap was reached, and the word that passed. No Model is asked. The words are the
+Models' own, and the game alone says which are words.
+
+#### Stuck calls
+
+`--stuck-calls N`, 0 (off) by default, for a team with a Proposer. On a turn where nothing passed
+after the `--proposer-calls` calls, the Proposer is asked up to N more times, sampled like the
+other calls with the seeds that follow. The turn stops at the first call that yields a passed word. As
+on any turn, only the first call is greedy (and only it may be answered from the cache); every later
+call is sampled with a seed no other call of the turn has, so an input sent again this turn is never
+sent the same way twice. With the flag, every Proposer call records
+`new_word` (it wrote a word no earlier call wrote this turn), `accepted_word` (the game accepted a
+word it offered), `passed_word` (the referee passed one) and, added by the scoring after the game,
+`wrote_secret`. The summary's `stuck_calls.by_call` counts these by call number, from 1 to
+`--proposer-calls` plus N. That table shows whether the later calls are worth making.
+
+Without `--sample-seed`, the sampled calls of every turn use seeds 1, 2, ..., so a turn whose
+question repeats an earlier turn's gets the same answers. Run `--stuck-calls` with `--sample-seed`.
+
+#### Sampling seeds and paired runs
+
+`--sample-seed S`, none by default. With it, each sampled call's seed comes from S, the game's place
+in the run, the turn and the call number, by fixed arithmetic (from 1 to 2,147,483,647). The local
+backend seeds torch with it, the endpoint sends it as `seed`, the fake Proposer draws by it, and the
+fake player's generator starts again from it at each game. Two runs with the same S and settings
+make the same sampled calls for as long as their games stay on the same boards. So a change can be
+compared with its baseline game by game:
+
+```sh
+python -I fiveletter/compare_runs.py fiveletter/runs/BASELINE fiveletter/runs/CHANGE
+```
+
+It prints the wins of each run, the games only one won, the games both or neither won, the exact
+two-sided sign test on the games only one won, the mean guesses in games both won, and each run's
+`--sample-seed`. It refuses runs whose secrets differ in order or number, and warns when a run has
+no `summary.json` (it stopped before its last game) or when the two seeds differ. One run of 185 games carries about plus or minus 11
+games of chance, so a gain of a few games shows only this way.
+
+Without any of the three flags, a run plays, writes and prints what it did before they existed:
+they enter `run.json` and the summary only when on.
+
 A scripted game, from the tests. The secret is globe, and the Reader writes the right notes.
 
 | Turn | Proposer lists | What happens | Played |
@@ -1074,7 +1137,9 @@ six. `--backend endpoint` takes `--base-url` and a `--<task>-model` for each Mod
 `--backend fake` plays fake Models and writes files like a real run. `--proposer-mix` records which
 rows the Proposer was trained on (see [the mixes](#the-mixes)). `--stuck-fallback` turns on
 [the stuck fallback](#the-stuck-fallback); add it to any of the
-commands above.
+commands above. `--fallback-referee`, `--stuck-calls N` and `--sample-seed S` turn on
+[the referee-checked fallback](#the-referee-checked-fallback), [stuck calls](#stuck-calls) and
+[sampling seeds](#sampling-seeds-and-paired-runs).
 
 It writes to `--out` (default `fiveletter/runs/games-<team>-<backend>-<secrets>`, with `+` written
 as `-`):
@@ -1082,15 +1147,18 @@ as `-`):
 - `games.jsonl`, one line per game, written as each game ends: the secret, the guesses with their
   marks, the refusals, and per turn the notes, every call, every word offered with the game's and
   the referee's answers, the word played and how (`passed`, `accepted`, `first_accepted`,
-  `fallback` or `stuck`; `fallback` only with `--stuck-fallback`, whose offers also carry
-  `from_turn`). The scoring adds, per turn, whether the played word fit the board, how many common and
+  `fallback`, `fallback_passed` or `stuck`; `fallback` only with `--stuck-fallback`, whose offers
+  also carry `from_turn`; `fallback_passed` only with `--fallback-referee`, whose turns carry
+  `fallback_referee` and whose offers carry `known_from_turn`; with `--stuck-calls`, each Proposer
+  call carries `new_word`, `accepted_word`, `passed_word` and `wrote_secret`). The scoring adds, per turn, whether the played word fit the board, how many common and
   valid words fit it, whether the secret was listed and whether the Reader's notes were exact;
 - `trace.jsonl`, one line per Model call with its game and turn, so a game can be replayed call by
   call and its cost worked out from the tokens;
 - `summary.json`, written once every game is played;
 - `run.json`, the run's settings, written before the first game: the team, backend, secrets and
   their order, formats, the loop options (`stuck_fallback` among them, so a run with the flag never
-  resumes into one without it, nor the other way round), each adapter's path with a digest of its
+  resumes into one without it, nor the other way round; `fallback_referee`, `stuck_calls` and
+  `sample_seed` only when on), each adapter's path with a digest of its
   files, and
   digests of the code that plays and scores (`games.py`, `game.py`, `team.py`, `score.py`,
   `solver.py`, `make_rows.py`, `team_rows.py` whole; of `train_local.py` and `export.py` only the
@@ -1132,11 +1200,20 @@ session).
   and `turns_fit`, those whose word fit the board; `offers` and `refused`, the fallback words offered
   to the game and those it refused; and `games`, the games with a fallback turn, split into `won`,
   `lost_after_max` and `stuck` (stuck again later, with nothing left the game accepts).
+- `fallback_referee`, only with `--fallback-referee`: `turns` where the referee was asked about
+  earlier words, `turns_passed` where one passed and was played, and `turns_passed_fit`, those
+  whose word fit the board; `referee_calls` it added and `cap_reached`, the turns it stopped at the
+  cap; `offers` and `refused`, the earlier words it offered to the game and those the game refused;
+  and `games` with a turn played this way, split into `won`, `lost_after_max` and `stuck`.
+- `stuck_calls`, only with `--stuck-calls`: the `proposer_calls` and `stuck_calls` set, the `turns`
+  that made a stuck call, the stuck `calls` made, the `turns_passed` that a stuck call ended with a
+  passed word, and `by_call`: per call number, `calls` made and how many (and what share) had
+  `new_word`, `accepted_word`, `passed_word` and `wrote_secret`.
 - `turns`: how many turns, how many played words fit the board, how words were played
-  (`played_by_how`, with `fallback` only in a run with the flag), refusals (fallback words the game
-  refused among them) and generator calls per turn, turns where no word passed the referee (fallback
-  turns among them), turns where the secret was listed, and how often the referee passed a word
-  that does not fit or failed one that does.
+  (`played_by_how`, with `fallback` and `fallback_passed` only in a run with their flag), refusals
+  (fallback words the game refused among them) and generator calls per turn, turns where no word of
+  the turn's own calls passed the referee (fallback and `fallback_passed` turns among them), turns where the secret was listed, and how often the referee passed a word
+  that does not fit (`fallback_passed` words among them) or failed one that does.
 - `calls_per_game`, `kept_per_game` (answered from the cache), `tokens_per_game`,
   `seconds_per_game` and `reader_notes` (how often the Reader's notes were exact).
 - `failures`: why each lost game was lost, the first that holds, in this order:
