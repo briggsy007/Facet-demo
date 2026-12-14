@@ -154,12 +154,20 @@ _TARGET_OUTPUT = {
 }
 
 
+# The one kind of tried word that may fit the board: a string the Proposer itself wrote that is not a word
+# (recover_rows.py). The game refuses it, so it is tried, though the marks alone do not rule it out.
+FITTING_TRIED_KIND = "own-nonword-fit"
+
+
 def _check_proposer_row(r, key):
     """Raise ValueError when a Proposer row breaks a rule its labels depend on."""
     history = r["history"]
     tried = r["tried"]
-    for x in tried:
-        if game.fits(x, history):
+    kinds = r.get("tried_kinds") or [None] * len(tried)
+    if len(kinds) != len(tried):
+        raise ValueError(f"row {key!r}: tried_kinds does not match tried")
+    for x, kind in zip(tried, kinds):
+        if game.fits(x, history) and kind != FITTING_TRIED_KIND:
             raise ValueError(f"row {key!r}: tried word {x!r} fits the board")
     for field in ("random", "az"):
         if not r[field]:
@@ -235,7 +243,8 @@ def to_jsonl(rows):
     return "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
 
 
-MIX_HELP = "games, games+drill-strict, games+drill-full (task proposer) or reader-games (task reader)"
+MIX_HELP = ("games, games+drill-strict, games+drill-full, games+recover (task proposer) "
+            "or reader-games (task reader)")
 
 
 def mix_data(ap, args):

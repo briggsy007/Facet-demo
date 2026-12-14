@@ -1331,6 +1331,58 @@ first (2,154 of the 4,000 rows have one). The rows of `reader.train.jsonl` come 
 no board has a guess that does not fit. The notes stay exact on such boards: the tests check, for
 every row, that the words of `valid.txt` the notes let through are the words that fit the board.
 
+### Recovery rows
+
+In whole games the team gets stuck on tight boards: the Proposer writes a word the game refuses or
+the referee fails, the loop lists it as tried, and the Proposer writes it again. The games rows
+cannot teach it otherwise, because their tried words are drawn by code and never fit the board, so
+"tried" never held a word the Proposer itself wanted to write. `recover_rows.py` builds rows where
+it does.
+
+1. **Boards.** A second walk (the same four policies, secrets from `answers_a.txt`, its own seed)
+   collects 4,400 different boards that at most 10 common words fit.
+2. **Harvest** (GPU, about 55 minutes). Each board is put to the trained Proposer
+   (`proposer-notes-list-random-spelled-games-11000`), decoded greedily, in up to 4 rounds. After
+   each round the wrong words it wrote (not in `valid.txt`, or a real word that does not fit) go
+   into the board's tried list, as the team's loop would do, and the board goes on only if it wrote
+   a new wrong word. Every call is kept in `data/proposer.harvest.jsonl`, which is committed, so the
+   rows rebuild from it with no GPU.
+3. **Rows.** A board's tried list is the first k of the Proposer's own wrong words for it, in the
+   order written; the answer is the common words that fit, as in a games row. The first 2,500 boards
+   with a usable wrong word give `data/proposer.recover.jsonl`.
+
+What the harvest measured, on those 4,400 boards: the first answer held no wrong word on 1,313
+boards and at least one on 3,087. Shown its own wrong words as tried, the Proposer wrote one of
+them again on 2,909 of the 3,079 boards asked a second time, and on 2,081 of those it wrote no
+common word that fits. That is one Proposer on its own training-side boards, not a team result.
+
+A tried word in these rows has one of three kinds. `own-nonword-fit` is the one kind of tried word
+that may fit the board: the marks alone do not rule it out, the game does. `export.py` refuses a
+fitting tried word of any other kind.
+
+| Kind | What it is | Tried words in the 2,500 rows |
+|---|---|---|
+| `own-nonword-fit` | not in `valid.txt`, fits the board | 2,465 |
+| `own-nonword` | not in `valid.txt`, does not fit | 876 |
+| `own-unfit` | a real word that does not fit | 1,677 |
+
+    {"id": "pr00005", "input": "pearl deign hence | _ e n c e | has - | out p a r l d i g h | tried bence", "output": "f e n c e"}
+
+The Proposer's strings are kept as written, word-like or not (the odd ones are the ones it
+repeats); a string one letter away from a held word, or with a blocked run, is dropped, as
+everywhere. 860 of the 2,500 rows are boards that one common word fits. No results are measured
+with these rows yet.
+
+```sh
+python fiveletter/recover_rows.py harvest      # ask the trained Proposer (GPU); writes the harvest file
+python -I fiveletter/recover_rows.py           # the rows and recover_manifest.json, from the harvest file
+python -I fiveletter/recover_rows.py --check   # fail if a committed file differs from a rebuild
+python fiveletter/train_local.py --task proposer --format notes-list-random-spelled --mix games+recover --rows 13500 --batch 4
+```
+
+A new harvest is not the same bytes as the committed one: the answers depend on the adapter, and a
+little on how the boards fall into batches.
+
 ### The mixes
 
 A mix is a named training set built from the committed files by `play_rows.mix_rows`. `export.py
@@ -1343,8 +1395,12 @@ the same, byte for byte.
 | `games+drill-strict` | Proposer | 2,798 drill + 8,202 games | 1,399 drill + 3,601 games |
 | `games+drill-full` | Proposer | 4,046 drill + 6,954 games | 2,023 drill + 2,977 games |
 | `reader-games` | Reader | (default 10,000) 4,000 Reader game rows + 6,000 `reader.train` rows | |
+| `games+recover` | Proposer | (at 13,500) 2,500 recovery rows + 11,000 games rows | |
 
-A Proposer mix of 8,000 rows or more takes every drill row of its file; a smaller one takes one
+`games+recover` takes every recovery row, then games rows up to its size. At 13,500 it is the
+`games` mix at 11,000 with the recovery rows added, so the two differ only by those rows.
+
+A Proposer drill mix of 8,000 rows or more takes every drill row of its file; a smaller one takes one
 board per word. The rows are shuffled with a fixed seed per mix and size.
 
 ```sh

@@ -1371,7 +1371,7 @@ def headline(task, result):
 # The named training sets for whole games under the standard rules (play_rows.MIXES), written out
 # here so the parser does not load play_rows.py; a test checks the two agree.
 MIX_TASKS = {"games": "proposer", "games+drill-strict": "proposer", "games+drill-full": "proposer",
-             "reader-games": "reader"}
+             "reader-games": "reader", "games+recover": "proposer"}
 MIX_NAMES = tuple(MIX_TASKS)
 
 

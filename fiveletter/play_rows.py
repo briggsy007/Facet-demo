@@ -112,7 +112,8 @@ KINDS = ("first", "tried", "drill")
 
 # The named training sets: name -> task. Sizes are counted in rows.
 MIXES = {"games": "proposer", "games+drill-strict": "proposer", "games+drill-full": "proposer",
-         "reader-games": "reader"}
+         "reader-games": "reader", "games+recover": "proposer"}
+RECOVER_FILE = "proposer.recover.jsonl"  # built by recover_rows.py, not here; the mix games+recover reads it
 DEFAULT_SIZE = {"proposer": 11000, "reader": 10000}
 MIX_SIZES = {"games": (11000, 5000), "games+drill-strict": (11000, 5000), "games+drill-full": (11000, 5000),
              "reader-games": (10000,)}
@@ -441,6 +442,12 @@ def _mix(name, size, rows):
         if not len(reader) < size <= len(reader) + len(extra):
             raise ValueError(f"mix reader-games takes {len(reader) + 1} to {len(reader) + len(extra)} rows, not {size}")
         out = reader + extra[:size - len(reader)]
+    elif name == "games+recover":
+        games, recover = rows["games"], rows["recover"]
+        n = size - len(recover)
+        if not 1 <= n <= len(games):
+            raise ValueError(f"mix {name} at {size} rows leaves {n} games rows; it takes 1 to {len(games)}")
+        out = recover + games[:n]
     else:
         games = rows["games"]
         drill = []
@@ -461,10 +468,13 @@ def _mix(name, size, rows):
 
 def _mix_inputs(name, data_dir):
     names = {"games": ["games"], "games+drill-strict": ["games", "drill-strict"],
-             "games+drill-full": ["games", "drill-full"], "reader-games": ["reader"]}.get(name, [])
+             "games+drill-full": ["games", "drill-full"], "reader-games": ["reader"],
+             "games+recover": ["games"]}.get(name, [])
     rows = {k: read_jsonl(os.path.join(data_dir, FILES[k])) for k in names}
     if name == "reader-games":
         rows["reader-train"] = read_jsonl(os.path.join(data_dir, "reader.train.jsonl"))
+    if name == "games+recover":
+        rows["recover"] = read_jsonl(os.path.join(data_dir, RECOVER_FILE))
     return rows
 
 
@@ -477,6 +487,8 @@ def mix_rows(name, size, data_dir=DATA):
                           rows of proposer.games.jsonl up to size; shuffled.
     reader-games          every row of reader.games.jsonl, then the first rows of
                           reader.train.jsonl up to size; shuffled.
+    games+recover         every row of proposer.recover.jsonl (recover_rows.py), then the
+                          first rows of proposer.games.jsonl up to size; shuffled.
     ValueError for an unknown name or a size the files cannot fill.
     """
     if name not in MIXES:
