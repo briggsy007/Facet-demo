@@ -1409,6 +1409,15 @@ are noisier): the first Facet Proposer won 146 plain and 163 with the loop; a Fa
 from the 10,000-row recipe (9,408 rows trained after Facet's hidden split and leak screen) won 160
 and 170. Paired: 32 gained and 18 lost plain (p = 0.065), 17 and 10 with the loop (p = 0.25).
 
+A second Facet Reader was then built to close the Reader's gap to the laptop. Facet's leak screen
+drops deep boards far more often than short ones (board strings look alike to its embedding), so
+the first Facet Reader trained on 7,006 shallow-leaning rows; the second was sent a set weighted
+toward boards of 3 or more guesses and trained on 9,942. On our 800 validation boards it is right
+on 767 (the first Facet Reader 712, the laptop Reader 770). In whole games its notes were exactly
+right on 92.5% of turns against 85.9%, and the wins did not move: 171 with the loop (170 before)
+and 153 plain (160 before; 12 games gained and 19 lost, p = 0.28). The same Facet setup has never
+been played twice, so its run-to-run noise is not measured.
+
 ```sh
 python fiveletter/recover_rows.py harvest      # ask the trained Proposer (GPU); writes the harvest file
 python -I fiveletter/recover_rows.py           # the rows and recover_manifest.json, from the harvest file
