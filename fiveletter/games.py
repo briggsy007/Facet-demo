@@ -178,7 +178,7 @@ STD_FORMATS = {"player": "pairs", "reader": "pairs-notes",
                "proposer": "notes-list-random-spelled", "referee": "spaced"}
 PLAYER_FORMATS = game.FORMATS + game.PLAYER_SPELLED_FORMATS
 PROPOSER_LIST_FORMATS = tuple(f for f in game.PROPOSER_FORMATS + game.PROPOSER_SPELLED_FORMATS if "-list-" in f)
-PROPOSER_MIXES = ("games", "games+drill-strict", "games+drill-full", "split-rows", "other")
+PROPOSER_MIXES = ("games", "games+drill-strict", "games+drill-full", "games+recover", "split-rows", "other")
 TIGHT = 5  # a board is tight when at most this many common words fit it
 SOLVED = "22222"
 FALLBACK = "fallback"  # how a word is played on a stuck turn with --stuck-fallback
@@ -748,7 +748,7 @@ def _block(guesses, max_guesses):
 def caveat_for(mix, secrets):
     if mix == "games+drill-full" and secrets in ("valid", "hidden"):
         return DRILL_FULL_CAVEAT
-    if mix in ("games", "games+drill-strict", "games+drill-full") and secrets == "train":
+    if mix in ("games", "games+drill-strict", "games+drill-full", "games+recover") and secrets == "train":
         return TRAIN_SECRETS_CAVEAT
     return None
 

@@ -1384,17 +1384,30 @@ non-words it repeated. A held word, and a string one letter away from a held wor
 run, is in no row and is not spelled out in the harvest file. 860 of the 2,500 rows are boards that
 one common word fits.
 
-First results, one seed (`--sample-seed 1`, the 185 validation secrets, laptop adapters). The
-recovery Proposer trained on `games+recover` at 13,500 rows; the baseline on `games` at 11,000, so
-it also has 2,500 more rows. Game runs are in `runs/`, which is not committed.
+Results: games won of the 185 validation secrets, by the whole team (Reader, Proposer, referee),
+with `--stuck-fallback`. Each number is one run. The game runs are in `runs/`, which is not
+committed. "Loop" is `--fallback-referee --stuck-calls 12`.
 
-| Proposer | Plain team | With `--fallback-referee --stuck-calls 12` |
-|---|---|---|
-| `games` at 11,000 | 148 | 164 |
-| `games+recover` at 13,500 | 161 | 174 |
+On the laptop, with `--sample-seed`, so a row's runs play the same sampled calls:
 
-Paired by secret: 21 games gained and 8 lost in the plain team (sign test p = 0.024), 16 gained and
-6 lost with the loop flags (p = 0.052).
+| Proposer trained on | Plain, seed 1 | Plain, seed 2 | Loop, seed 1 | Loop, seed 2 |
+|---|---|---|---|---|
+| `games` at 11,000 (the baseline) | 148 | 150 | 164 | 163 |
+| `games+recover` at 13,500 | 161 | 163 | 174 | 178 |
+| `games+recover` at 10,000 | 170 | | 176 | |
+
+Paired by secret against the baseline on the same seed, as games gained and lost (two-sided sign
+test): at 13,500 rows, plain 21 and 8 (p = 0.024) on seed 1 and 27 and 14 (p = 0.060) on seed 2;
+loop 16 and 6 (p = 0.052) and 18 and 3 (p = 0.0015). At 10,000 rows, plain 31 and 9 (p = 0.0007),
+loop 18 and 6 (p = 0.023). The 10,000-row mix has fewer rows than the baseline (7,500 games rows
+with the 2,500 recovery rows), so the gain is not from more rows. Every validation secret is also a
+target word somewhere in the training rows of every Proposer here: the split holds out boards and
+secrets as secrets, not words.
+
+With all three Models served by Facet (unseeded; Facet does not repeat a run exactly, so its pairs
+are noisier): the first Facet Proposer won 146 plain and 163 with the loop; a Facet Proposer built
+from the 10,000-row recipe (9,408 rows trained after Facet's hidden split and leak screen) won 160
+and 170. Paired: 32 gained and 18 lost plain (p = 0.065), 17 and 10 with the loop (p = 0.25).
 
 ```sh
 python fiveletter/recover_rows.py harvest      # ask the trained Proposer (GPU); writes the harvest file
@@ -1442,7 +1455,7 @@ python fiveletter/train_local.py --task reader --format pairs-notes --mix reader
 With `--mix`, `--rows` is the mix's size, and the run folder is
 `fiveletter/runs/<task>-<format>-<mix>-<rows>`, with `+` written as `-`. The model is still scored
 on the single-board validation rows, as before. Pass the same mix to `games.py --proposer-mix` when
-the Proposer plays whole games.
+the Proposer plays whole games (`games+recover` too).
 
 Not affiliated with or endorsed by the compilers of ENABLE or 12dicts, Peter Norvig, Alibaba's Qwen
 team or Anthropic.

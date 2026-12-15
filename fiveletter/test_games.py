@@ -779,10 +779,10 @@ class TestSimulate(unittest.TestCase):
     def test_caveats(self):
         self.assertEqual(games.caveat_for("games+drill-full", "valid"), games.DRILL_FULL_CAVEAT)
         self.assertEqual(games.caveat_for("games+drill-full", "hidden"), games.DRILL_FULL_CAVEAT)
-        for mix in ("games", "games+drill-strict", "games+drill-full"):
+        for mix in ("games", "games+drill-strict", "games+drill-full", "games+recover"):
             self.assertEqual(games.caveat_for(mix, "train"), games.TRAIN_SECRETS_CAVEAT)
         for mix, which in ((None, "valid"), ("games", "valid"), ("games+drill-strict", "hidden"),
-                           ("split-rows", "train"), ("other", "valid")):
+                           ("split-rows", "train"), ("other", "valid"), ("games+recover", "valid")):
             self.assertIsNone(games.caveat_for(mix, which), (mix, which))
 
 
