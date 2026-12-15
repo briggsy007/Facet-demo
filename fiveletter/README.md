@@ -1415,8 +1415,12 @@ the first Facet Reader trained on 7,006 shallow-leaning rows; the second was sen
 toward boards of 3 or more guesses and trained on 9,942. On our 800 validation boards it is right
 on 767 (the first Facet Reader 712, the laptop Reader 770). In whole games its notes were exactly
 right on 92.5% of turns against 85.9%, and the wins did not move: 171 with the loop (170 before)
-and 153 plain (160 before; 12 games gained and 19 lost, p = 0.28). The same Facet setup has never
-been played twice, so its run-to-run noise is not measured.
+and 153 plain (160 before; 12 games gained and 19 lost, p = 0.28).
+
+Facet's run-to-run noise, measured afterwards: the same three Facet Models with the loop, played
+three times, won 171, 170 and 173, and between any two of those runs 13 to 22 games changed hands.
+So a Facet total is good to about 3 games, a paired difference of ten games either way between two
+Facet runs is ordinary, and the Reader swap above changed nothing measurable in wins.
 
 ```sh
 python fiveletter/recover_rows.py harvest      # ask the trained Proposer (GPU); writes the harvest file
