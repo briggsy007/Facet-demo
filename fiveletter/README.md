@@ -1343,18 +1343,28 @@ it does.
    collects 4,400 different boards that at most 10 common words fit.
 2. **Harvest** (GPU, about 55 minutes). Each board is put to the trained Proposer
    (`proposer-notes-list-random-spelled-games-11000`), decoded greedily, in up to 4 rounds. After
-   each round the wrong words it wrote (not in `valid.txt`, or a real word that does not fit) go
-   into the board's tried list, as the team's loop would do, and the board goes on only if it wrote
-   a new wrong word. Every call is kept in `data/proposer.harvest.jsonl`, which is committed, so the
-   rows rebuild from it with no GPU.
+   each round the wrong words it wrote (not in `valid.txt`, or a real word that does not fit; a
+   word already on the board is not counted) go into the board's tried list, and the board goes on
+   only if it wrote a new wrong word. Every call is kept in `data/proposer.harvest.jsonl`, which is
+   committed, so the rows rebuild from it with no GPU. The file leaves out held words and made-up
+   strings that are one letter from a held word or hold a blocked run (506 written words; each
+   call's `left_out` counts its own).
 3. **Rows.** A board's tried list is the first k of the Proposer's own wrong words for it, in the
    order written; the answer is the common words that fit, as in a games row. The first 2,500 boards
    with a usable wrong word give `data/proposer.recover.jsonl`.
 
-What the harvest measured, on those 4,400 boards: the first answer held no wrong word on 1,313
-boards and at least one on 3,087. Shown its own wrong words as tried, the Proposer wrote one of
-them again on 2,909 of the 3,079 boards asked a second time, and on 2,081 of those it wrote no
-common word that fits. That is one Proposer on its own training-side boards, not a team result.
+What the harvest measured, on those 4,400 boards: the first answer held no new wrong word on 1,321
+boards and at least one on 3,079. Shown its own wrong words as tried, the Proposer wrote one of
+them again on 2,829 of those 3,079 boards, and on 2,020 of the 2,829 it wrote no common word that
+fits. (Counted in the committed file. With the words that file leaves out, it repeated on 2,909
+boards.) That is one Proposer on its own training-side boards, not a team result.
+
+The harvest is close to the team's loop, not the same. The loop ends a turn at the first word the
+game accepts and the referee passes, so it never lists the wrong words an answer holds after such a
+word; the harvest lists every wrong word of an answer. On 1,322 of the 2,829 boards the first
+answer also held a real word that fits, which would have ended the turn in a game, and 1,016 of
+the 2,500 rows (2,025 of their 5,018 tried words) list a word the loop would not have reached from
+the same answers. The loop also samples its later calls, where the harvest's rounds are greedy.
 
 A tried word in these rows has one of three kinds. `own-nonword-fit` is the one kind of tried word
 that may fit the board: the marks alone do not rule it out, the game does. `export.py` refuses a
@@ -1368,10 +1378,23 @@ fitting tried word of any other kind.
 
     {"id": "pr00005", "input": "pearl deign hence | _ e n c e | has - | out p a r l d i g h | tried bence", "output": "f e n c e"}
 
-The Proposer's strings are kept as written, word-like or not (the odd ones are the ones it
-repeats); a string one letter away from a held word, or with a blocked run, is dropped, as
-everywhere. 860 of the 2,500 rows are boards that one common word fits. No results are measured
-with these rows yet.
+The Proposer's strings are kept as written, word-like or not: it wrote an odd string again about as
+often as a word-like one (61% against 68% of those shown as tried), and the odd ones are 43% of the
+non-words it repeated. A held word, and a string one letter away from a held word or with a blocked
+run, is in no row and is not spelled out in the harvest file. 860 of the 2,500 rows are boards that
+one common word fits.
+
+First results, one seed (`--sample-seed 1`, the 185 validation secrets, laptop adapters). The
+recovery Proposer trained on `games+recover` at 13,500 rows; the baseline on `games` at 11,000, so
+it also has 2,500 more rows. Game runs are in `runs/`, which is not committed.
+
+| Proposer | Plain team | With `--fallback-referee --stuck-calls 12` |
+|---|---|---|
+| `games` at 11,000 | 148 | 164 |
+| `games+recover` at 13,500 | 161 | 174 |
+
+Paired by secret: 21 games gained and 8 lost in the plain team (sign test p = 0.024), 16 gained and
+6 lost with the loop flags (p = 0.052).
 
 ```sh
 python fiveletter/recover_rows.py harvest      # ask the trained Proposer (GPU); writes the harvest file

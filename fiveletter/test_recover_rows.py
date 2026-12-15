@@ -170,13 +170,45 @@ class Walk(unittest.TestCase):
         self.assertEqual(recover_rows.tight_boards(C, 40)[0], SMALL)
 
     def test_check_harvest_refuses_other_boards(self):
-        good = [dict(b, calls=[{"tried": [], "words": ["crane"]}]) for b in SMALL]
+        good = [dict(b, calls=[{"tried": [], "words": ["crane"], "left_out": 0}]) for b in SMALL]
         recover_rows.check_harvest(C, good, SMALL)
+        held = sorted(C.w.held)[0]
+        near_held = next(x for x in sorted(C.w.near_held) if x not in C.w.valid)
         for bad in (good[:-1], good[1:] + good[:1], [dict(good[0], secret="zzzzz")] + good[1:],
                     [dict(good[0], calls=[])] + good[1:],
-                    [dict(good[0], calls=[{"tried": [], "words": ["Crane"]}])] + good[1:]):
+                    [dict(good[0], calls=[{"tried": [], "words": ["Crane"], "left_out": 0}])] + good[1:],
+                    [dict(good[0], calls=[{"tried": [], "words": ["crane"]}])] + good[1:],
+                    [dict(good[0], calls=[{"tried": [], "words": [held], "left_out": 0}])] + good[1:],
+                    [dict(good[0], calls=[{"tried": [near_held], "words": ["crane"], "left_out": 0}])] + good[1:]):
             with self.assertRaises(SystemExit):
                 recover_rows.check_harvest(C, bad, SMALL)
+
+    def test_the_harvest_file_spells_out_no_held_or_blocked_string(self):
+        left_out = 0
+        for rec in HARVEST:
+            for call in rec["calls"]:
+                left_out += call["left_out"]
+                for x in call["tried"] + call["words"]:
+                    self.assertTrue(recover_rows.keepable(C, x), rec["id"])
+                    self.assertNotIn(x, C.w.held, rec["id"])
+                    if x not in C.w.valid:
+                        self.assertFalse(x in C.w.near_held or split_rows.blocked(x), rec["id"])
+        self.assertEqual(left_out, MANIFEST["harvest"]["words_left_out_of_the_file"])
+        self.assertGreater(left_out, 0)
+
+    def test_scrub_takes_the_strings_out_and_counts_them(self):
+        b = SMALL[0]
+        fit = C.pool_lexicon.fitting(history_of(b))[0]
+        held = sorted(C.w.held)[0]
+        near_held = next(x for x in sorted(C.w.near_held) if x not in C.w.valid)
+        rec = dict(b, calls=[{"tried": [], "words": [held, "qqqqq", near_held, fit]},
+                             {"tried": [held, "qqqqq", near_held], "words": ["qqqqq"]}])
+        clean = recover_rows.scrub(C, rec)
+        self.assertEqual(clean["calls"], [{"tried": [], "words": ["qqqqq", fit], "left_out": 2},
+                                          {"tried": ["qqqqq"], "words": ["qqqqq"], "left_out": 0}])
+        self.assertEqual(recover_rows.scrub(C, clean), clean)
+        self.assertEqual(recover_rows.own_wrong(C, clean)[0], recover_rows.own_wrong(C, rec)[0])
+        self.assertEqual({k: clean[k] for k in recover_rows.BOARD_FIELDS}, b)
 
 
 class Harvest(unittest.TestCase):
@@ -205,8 +237,8 @@ class Harvest(unittest.TestCase):
         self.assertTrue(all(t.endswith(" | tried qqqqq") for t in seen[1]))
         for b, rec in zip(SMALL, out):
             self.assertEqual({k: rec[k] for k in recover_rows.BOARD_FIELDS}, b)
-            self.assertEqual(rec["calls"], [{"tried": [], "words": ["qqqqq", fit[b["id"]][0]]},
-                                            {"tried": ["qqqqq"], "words": ["qqqqq", fit[b["id"]][0]]}])
+            self.assertEqual(rec["calls"], [{"tried": [], "words": ["qqqqq", fit[b["id"]][0]], "left_out": 0},
+                                            {"tried": ["qqqqq"], "words": ["qqqqq", fit[b["id"]][0]], "left_out": 0}])
             self.assertEqual(recover_rows.own_wrong(C, rec), ([(recover_rows.OWN_NONWORD, "qqqqq")], 0))
         recover_rows.check_harvest(C, out, SMALL)
 

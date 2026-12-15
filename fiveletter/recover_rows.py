@@ -22,18 +22,24 @@ The harvest (GPU; the one step here that is not a pure function of the word
 lists). Each board is put to the trained Proposer in ROUNDS rounds, decoded
 greedily. Round 1 has nothing tried. After each round the wrong words it
 wrote (not in valid.txt, or a real word that does not fit the board) are
-added to the board's tried list, and the board goes into the next round only
-if it wrote a new wrong word; that is what the team's loop does on a turn.
-Every call is kept in data/proposer.harvest.jsonl, which is committed, so
-the rows below rebuild from it byte for byte with no GPU.
+added to the board's tried list (a word already on the board is not), and the
+board goes into the next round only if it wrote a new wrong word. This is
+close to the team's loop, not the same: the loop ends a turn at the first
+word the game accepts and the referee passes, so it never lists the wrong
+words an answer holds after such a word, and it samples its later calls,
+where these rounds are greedy. Every call is kept in
+data/proposer.harvest.jsonl, which is committed, so the rows below rebuild
+from it byte for byte with no GPU. That file leaves out the strings no
+committed data file spells out (scrub): a held word, and a made-up string
+that is one letter away from a held word or holds a blocked run
+(split_rows.blocked). A call's "left_out" counts the words it lost that way.
 
 The rows. For each harvested board, in file order, the Proposer's wrong words
-are listed in the order it wrote them. A word on the board, a held word, and
-a made-up string that is one letter away from a held word or holds a blocked
-run (split_rows.blocked) are dropped. Unlike the strings code makes up in
-split_rows.py, these need not look like a word: they are what the Proposer
-wrote, and the odd ones are the ones it repeats. A board with none left gives
-no row. The row's tried list is the first k of them, k drawn from
+are listed in the order it wrote them. A word on the board is dropped; the
+strings the harvest file leaves out are never among them. Unlike the strings
+code makes up in split_rows.py, these need not look like a word: they are
+what the Proposer wrote, and it repeats the odd ones about as often as the
+word-like ones. A board with none left gives no row. The row's tried list is the first k of them, k drawn from
 1 to all of them (at most TRIED_MAX), by random.Random("recover:<board id>").
 The first RECOVER_ROWS rows are kept. A tried word has one of three kinds:
   own-nonword-fit  not in valid.txt, and it fits the board (the game refuses it).
@@ -48,9 +54,8 @@ Files, in data/:
   recover_manifest.json    seeds, settings, counts and sha256 of the files and inputs.
 
 The mix games+recover (play_rows.mix_rows) is every row of
-proposer.recover.jsonl plus the first rows of proposer.games.jsonl. No
-results are measured yet. Standard library only, but for the harvest, which
-loads train_local.py's model.
+proposer.recover.jsonl plus the first rows of proposer.games.jsonl. Standard
+library only, but for the harvest, which loads train_local.py's model.
 """
 
 import argparse
@@ -187,7 +192,33 @@ def harvest(c, boards, generate, rounds=ROUNDS, fmt=FORMAT, log=None):
         if log:
             log(f"round {rnd}: {len(live)} boards, {len(again)} go on, {time.monotonic() - start:.0f} s")
         live = again
-    return out
+    return [scrub(c, rec) for rec in out]
+
+
+def keepable(c, x):
+    """False for a string the committed data files never spell out.
+
+    That is a held word, or a made-up string that is one letter away from a
+    held word or holds a blocked run. A real word that is not held is kept.
+    """
+    if x in c.w.valid:
+        return x not in c.w.held
+    return x not in c.w.near_held and not split_rows.blocked(x)
+
+
+def scrub(c, rec):
+    """A harvested board as the harvest file keeps it: every call without the strings keepable() refuses.
+
+    A call's "left_out" is how many of the words it wrote were taken out; its
+    tried list loses them too. The rows never use such a string (own_wrong),
+    so the rows are the same with or without this step.
+    """
+    calls = []
+    for call in rec["calls"]:
+        words = [x for x in call["words"] if keepable(c, x)]
+        calls.append({"tried": [x for x in call["tried"] if keepable(c, x)], "words": words,
+                      "left_out": call.get("left_out", 0) + len(call["words"]) - len(words)})
+    return dict(rec, calls=calls)
 
 
 def local_generate(adapter, fmt=FORMAT, log=print, eval_batch=32, eval_tokens=4096):
@@ -265,8 +296,9 @@ def rows_from(c, harvested, n=RECOVER_ROWS):
         raise SystemExit(f"recover: only {len(rows)} boards with a usable wrong word, {n} wanted")
     for k, r in enumerate(rows, 1):
         r["id"] = f"{PREFIX}{k:05d}"
-    stats = {"boards": len(harvested), "boards_with_a_wrong_word": with_wrong,
+    stats = {"boards": len(harvested), "boards_with_a_usable_wrong_word": with_wrong,
              "wrong_words_by_kind": {k: words[k] for k in OWN_KINDS},
+             "words_left_out_of_the_file": sum(call.get("left_out", 0) for rec in harvested for call in rec["calls"]),
              "made_up_strings_dropped": dropped,
              "calls": sum(len(rec["calls"]) for rec in harvested),
              "boards_by_rounds": dict(sorted(Counter(str(len(rec["calls"])) for rec in harvested).items()))}
@@ -344,9 +376,14 @@ def check_harvest(c, harvested, boards):
         if not isinstance(calls, list) or not 1 <= len(calls) <= ROUNDS:
             raise SystemExit(f"harvest: board {rec['id']} has no calls, or too many")
         for call in calls:
+            left_out = call.get("left_out")
+            if not isinstance(left_out, int) or isinstance(left_out, bool) or left_out < 0:
+                raise SystemExit(f"harvest: board {rec['id']} has a call with no left_out count")
             for x in call["tried"] + call["words"]:
                 if not (isinstance(x, str) and len(x) == game.SIZE and x.isascii() and x.isalpha() and x.islower()):
                     raise SystemExit(f"harvest: board {rec['id']} holds {x!r}, not a five-letter string")
+                if not keepable(c, x):
+                    raise SystemExit(f"harvest: board {rec['id']} spells out a string the file must leave out")
 
 
 def build(words_dir=WORDS, data_dir=DATA, log=None, harvested=None, boards_n=HARVEST_BOARDS, rows_n=RECOVER_ROWS):

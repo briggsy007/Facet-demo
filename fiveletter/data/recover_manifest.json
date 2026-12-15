@@ -22,13 +22,14 @@
   },
   "harvest": {
     "boards": 4400,
-    "boards_with_a_wrong_word": 3013,
+    "boards_with_a_usable_wrong_word": 3013,
     "wrong_words_by_kind": {
       "own-nonword-fit": 4112,
       "own-nonword": 1898,
       "own-unfit": 3038
     },
-    "made_up_strings_dropped": 276,
+    "words_left_out_of_the_file": 506,
+    "made_up_strings_dropped": 0,
     "calls": 8099,
     "boards_by_rounds": {
       "1": 1321,
@@ -40,7 +41,7 @@
   "files": {
     "proposer.harvest.jsonl": {
       "boards": 4400,
-      "sha256": "cf83ce5e765cdc6f6b8c9b77c4cce086eac255ba58f237fb10d41e0077918ea1"
+      "sha256": "fd3ac653ca1925fd89b82bfc888addef9c163f5a3f8019f9c5e8c263da2bb3f3"
     },
     "proposer.recover.jsonl": {
       "rows": 2500,
