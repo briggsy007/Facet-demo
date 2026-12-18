@@ -377,7 +377,7 @@ a 4 GB laptop card.
 ## A team of Models
 
 So far one Model plays alone: board in, one word out. Here the same use case is split across three
-small Models, each with one narrow job:
+small Models, each with one narrow task:
 
 | Model | Reads | Writes |
 |---|---|---|
@@ -394,8 +394,9 @@ computes a mark or looks a word up.
 Why split it: a small model reads a word as one or two tokens and never sees its letters. A checker
 gets the candidate spelled out in its input, one letter per token.
 
-**No results are measured yet.** The rows, the training script and the loop are built and tested on
-the CPU with fake Models; no referee, word check or team has been trained or run on a GPU.
+**This README reports no measured result for this single-board team.** The rows, the training
+script and the loop are built and tested on the CPU with fake Models. A referee was later trained and
+played whole games in the split teams below; their games won are under [Recovery rows](#recovery-rows).
 
 ### Inputs and rules text
 
@@ -613,9 +614,12 @@ checkers:
 | referee | one guess and one word | the five marks, as before: the final check of each word against the original board |
 | word check | five letters | `yes` or `no`, as before: it only orders the words that passed the referee |
 
-**No results are measured yet.** The rows, the training code and the loop are built and tested on
-the CPU, with fake Models; no Reader or Proposer has been trained beyond a short smoke test, and no
-split team has a result.
+**Measured since, in whole games.** Readers and Proposers have been trained on the laptop and on
+Facet, and split teams (Reader, Proposer, referee) have played whole games on the 185 validation
+secrets. The laptop runs under [Recovery rows](#recovery-rows) won 148 to 178, and the three Models
+served by Facet won 171, 170 and 173 with the loop. That section also gives the Readers' notes on 800
+validation boards: right on 767 for the second Facet Reader, 712 for the first and 770 for the
+laptop Reader. This README reports no single-board result for a split team.
 
 ### The Reader: board in, notes out
 
@@ -864,7 +868,7 @@ By default the word check only orders the words that passed the referee: if it s
 them, the loop plays the first one at once. With `--no-yes ask-again` the loop keeps those words as
 a last resort, tells the Proposer they were tried, and asks it again while Proposer calls remain
 (`--retries` sets how many times). It plays a word the word check refused only when the calls run
-out. No results are measured yet.
+out. This README reports no result for `--no-yes ask-again`.
 
 ## Spelled answers: one letter per token
 
@@ -898,7 +902,10 @@ is not in the spelled shape counts as off shape. `score.py` does the same for a 
 `predictions.jsonl` with `--format pairs-spelled`. In `team.py`, the loop writes each spelled word
 without its spaces, then goes on as before; that is a fixed text step with no game knowledge.
 
-**No results are measured yet.** No spelled Model has been trained.
+**Measured since, in whole games.** The Proposers trained on the `games` and `games+recover` mixes
+write spelled lists (`notes-list-random-spelled`), and so does the Facet Proposer built from the
+10,000-row recipe; their games won are under [Recovery rows](#recovery-rows). This README reports no
+comparison of spelled and plain answers.
 
 ```sh
 python -I fiveletter/export.py fiveletter/data/proposer.train.jsonl --task proposer --format notes-list-random-spelled --out proposer-spelled.jsonl
@@ -924,8 +931,11 @@ Everything above scores one move on one board. `games.py` plays whole games by t
 one secret, the empty board, six guesses. The measure is games won within six guesses, with the
 count of guesses.
 
-**No results are measured yet.** The game, the loop, the scoring and the rows are built and tested
-on the CPU with fake and scripted Models; no team has played a whole game on a GPU.
+**Measured since.** The game, the loop, the scoring and the rows are built and tested on the CPU
+with fake and scripted Models, and split teams have since played whole games on the laptop GPU and
+on Facet. On the 185 validation secrets, the laptop runs under [Recovery rows](#recovery-rows) won
+148 to 178, and the three Models served by Facet won 171, 170 and 173 with the loop; that section
+gives the runs and their pairs.
 
 ### The game object
 
@@ -1230,7 +1240,7 @@ session).
 | `never_listed_tight` | every played word fit, the secret was never listed, and on some turn at most 5 common words fit |
 | `never_listed_wide` | every played word fit and the secret was never listed; more than 5 common words fit on every turn |
 
-- `test_mode` (gold notes) and `caveat` (a result that is not held out; see [the mixes](#the-mixes)).
+- `test_mode` (gold notes) and `caveat` (why a result does not count as a validation or hidden result; see [the mixes](#the-mixes)).
 - `yardstick`: how code players do on the same secrets (below), unless `--no-yardstick`.
 - `run`: the settings (`stuck_fallback` says whether the flag was on), `seconds` (wall clock), and
   `resumed`: how many times the run was started
@@ -1316,7 +1326,8 @@ such boards.
   hidden secret is a target or a secret in it.
 - **drill-full** teaches every common word of the game, the validation and hidden secrets included,
   each as the only answer to two boards. A Proposer trained on it has seen every test secret as a
-  word, so its games won on the validation or hidden secrets are **not a held-out result**.
+  word, so its games won on the validation or hidden secrets **do not count as a validation or
+  hidden result**.
   `games.py --proposer-mix games+drill-full` writes that caveat into the summary.
 
 The games rows take their secrets from `answers_a.txt` too, but their targets are all the common
@@ -1401,8 +1412,8 @@ test): at 13,500 rows, plain 21 and 8 (p = 0.024) on seed 1 and 27 and 14 (p = 0
 loop 16 and 6 (p = 0.052) and 18 and 3 (p = 0.0015). At 10,000 rows, plain 31 and 9 (p = 0.0007),
 loop 18 and 6 (p = 0.023). The 10,000-row mix has fewer rows than the baseline (7,500 games rows
 with the 2,500 recovery rows), so the gain is not from more rows. Every validation secret is also a
-target word somewhere in the training rows of every Proposer here: the split holds out boards and
-secrets as secrets, not words.
+target word somewhere in the training rows of every Proposer here: the split keeps the validation
+boards, and the validation secrets as secrets, out of training, but not the words.
 
 With all three Models served by Facet (unseeded; Facet does not repeat a run exactly, so its pairs
 are noisier): the first Facet Proposer won 146 plain and 163 with the loop; a Facet Proposer built
