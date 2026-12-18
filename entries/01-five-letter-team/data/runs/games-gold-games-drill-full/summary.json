@@ -1,0 +1,153 @@
+{
+  "mode": "standard rules: six guesses; the game refuses a word not in its list without using a guess; a guess need not fit the marks",
+  "team": "proposer+referee",
+  "test_mode": "gold notes: code wrote the notes in place of the Reader; this breaks the loop's rule on purpose to test the Proposer, and is not a team result",
+  "caveat": "The Proposer was trained on drill-full rows, which hold every validation and hidden secret as the answer to a pinned board. This is not a held-out result.",
+  "secrets": "valid",
+  "games": 185,
+  "max_guesses": 6,
+  "wins": 140,
+  "win_share": 0.7568,
+  "wilson95": [
+    0.6901,
+    0.8129
+  ],
+  "guesses_won": {
+    "1": 0,
+    "2": 6,
+    "3": 42,
+    "4": 55,
+    "5": 30,
+    "6": 7
+  },
+  "mean_guesses_won": 3.929,
+  "lost_after_max": 2,
+  "stuck": 43,
+  "turns": {
+    "turns": 737,
+    "played": 694,
+    "played_fit": 655,
+    "played_fit_share": 0.9438,
+    "played_by_how": {
+      "passed": 655,
+      "accepted": 0,
+      "first_accepted": 39
+    },
+    "refused_per_turn": 1.009,
+    "generator_calls_per_turn": 1.83,
+    "no_pass_turns": 82,
+    "secret_listed_turns": 180,
+    "referee_passed_unfit": 0,
+    "referee_failed_fit": 0
+  },
+  "calls_per_game": {
+    "proposer": 5.405,
+    "referee": 5.314,
+    "all": 10.719
+  },
+  "kept_per_game": {
+    "proposer": 1.886,
+    "referee": 1.795
+  },
+  "tokens_per_game": {
+    "in": 3200.708,
+    "out": 117.73
+  },
+  "seconds_per_game": 9.489,
+  "model_seconds_per_game": 9.482,
+  "reader_notes": null,
+  "failures": {
+    "stuck": 43,
+    "referee_rejected_secret": 0,
+    "secret_listed_late": 0,
+    "notes_wrong": 0,
+    "unfit_guesses": 1,
+    "never_listed_tight": 1,
+    "never_listed_wide": 0
+  },
+  "failure_meaning": {
+    "stuck": "a turn had no word the game accepts, so the game ended",
+    "referee_rejected_secret": "the secret was offered and accepted, and the referee failed it",
+    "secret_listed_late": "the secret was listed in a turn, but a word before it was played",
+    "notes_wrong": "the secret was never listed, and the Reader's notes were wrong on some turn",
+    "unfit_guesses": "the secret was never listed, and at least one played word did not fit the board",
+    "never_listed_tight": "every played word fit, the secret was never listed, and on some turn at most 5 common words fit",
+    "never_listed_wide": "every played word fit and the secret was never listed; more than 5 common words fit on every turn"
+  },
+  "yardstick": {
+    "label": "code players, not Models: computed by code from the word lists, as a yardstick",
+    "solver": {
+      "games": 185,
+      "wins": 185,
+      "win_share": 1.0,
+      "wilson95": [
+        0.9797,
+        1.0
+      ],
+      "guesses_won": {
+        "1": 0,
+        "2": 11,
+        "3": 92,
+        "4": 67,
+        "5": 13,
+        "6": 2
+      },
+      "mean_guesses_won": 3.476
+    },
+    "random_fit_pool": {
+      "games": 185,
+      "wins": 181,
+      "win_share": 0.9784,
+      "wilson95": [
+        0.9457,
+        0.9916
+      ],
+      "guesses_won": {
+        "1": 0,
+        "2": 15,
+        "3": 49,
+        "4": 76,
+        "5": 30,
+        "6": 11
+      },
+      "mean_guesses_won": 3.851
+    },
+    "random_fit_valid": {
+      "games": 185,
+      "wins": 174,
+      "win_share": 0.9405,
+      "wilson95": [
+        0.8967,
+        0.9665
+      ],
+      "guesses_won": {
+        "1": 0,
+        "2": 4,
+        "3": 30,
+        "4": 65,
+        "5": 53,
+        "6": 22
+      },
+      "mean_guesses_won": 4.339
+    }
+  },
+  "run": {
+    "backend": "local",
+    "secrets": "valid",
+    "limit": 0,
+    "formats": {
+      "proposer": "notes-list-random-spelled",
+      "referee": "spaced"
+    },
+    "proposer_calls": 6,
+    "player_calls": 8,
+    "temperature": 1.0,
+    "tried_show": 16,
+    "cache": true,
+    "max_guesses": 6,
+    "seed": 0,
+    "proposer_mix": "games+drill-full",
+    "seconds": 1757.0,
+    "resumed": 0
+  }
+}

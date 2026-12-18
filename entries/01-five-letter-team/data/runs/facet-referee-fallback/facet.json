@@ -1,0 +1,7 @@
+{
+ "on_facet": {
+  "referee": "fiveletter-referee"
+ },
+ "base_url": "https://api.halfspacelabs.com/v1",
+ "note": "games.py's run.json lists a laptop adapter for every task; the tasks named here were answered by Facet instead."
+}

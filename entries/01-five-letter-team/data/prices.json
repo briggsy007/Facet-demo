@@ -1,0 +1,9 @@
+{
+ "about": "Facet's public list price for calls on a Model built on Qwen3.5 0.8B, per million tokens. Neither page gives a date for this price, so it is dated by when we read it. No per-call, hourly or minimum serving charge is listed on either page.",
+ "read_on": "2026-12-18",
+ "sources": ["https://halfspacelabs.com/pricing", "https://halfspacelabs.com/docs/pricing"],
+ "quoted": "Calls on Qwen3.5 0.8B: $0.04 in, $0.12 out per 1M tokens",
+ "base_model": "Qwen3.5 0.8B",
+ "usd_per_million_input_tokens": 0.04,
+ "usd_per_million_output_tokens": 0.12
+}

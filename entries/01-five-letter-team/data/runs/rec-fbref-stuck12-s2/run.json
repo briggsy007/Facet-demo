@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "sessions": 1,
+  "settings": {
+    "team": "reader+proposer+referee",
+    "backend": "local",
+    "secrets": "valid",
+    "limit": 0,
+    "secret_count": 185,
+    "secret_order": "c4f405390ba5385e11bbc68c8d1e2f01b3f0b729faaec16220f29c886e2529f2",
+    "formats": {
+      "reader": "pairs-notes",
+      "proposer": "notes-list-random-spelled",
+      "referee": "spaced"
+    },
+    "proposer_calls": 6,
+    "player_calls": 8,
+    "temperature": 1.0,
+    "tried_show": 16,
+    "stuck_fallback": true,
+    "fallback_referee": true,
+    "stuck_calls": 12,
+    "sample_seed": 2,
+    "max_guesses": 6,
+    "cache": true,
+    "proposer_mix": "other",
+    "words": {
+      "valid.txt": "7e61927ebc2212faf51e8b050cf9d852dea3cfeb46d20a36fa3f46c9cd31e29d",
+      "pool.txt": "18de1557cb8eb96ab95e83bbe8fae21b32974ff030ba71b9c37cc3a054f97d58"
+    },
+    "code": {
+      "games.py": "5ddddd74780821ec98d6d1b21e98834bbe2ef9f37603c10a90cd13072544932f",
+      "game.py": "4eeeba25885dc931b3ec99be734427b6a4a7857dae100c6a3c5e3d1a0a37f2d6",
+      "team.py": "3f960152e8aa41a475594f5bc99d7479a4b4bbaab167ec44a486a97aa2e78bba",
+      "score.py": "cb50063a757b3eeec3d7b031c00d99086eb70ce8c58c8e512e5beca086dad8f0",
+      "solver.py": "b4bb0c504cc3542e5a703c7e4d886d5f06f37cd433cc447e0050750217d2b611",
+      "make_rows.py": "0c066184f0f81c05b7b98259d179105e09696ee5d03585cd367f03d27fedee2f",
+      "team_rows.py": "0e0c91e9154b61b7dba6e25cffb38c02f4ea89d11bce4530396a83f6755f8524",
+      "train_local.py": "e7859d778706be3390298d07d900dce986c485cfef9d06dc206637efbf2c01b0",
+      "export.py": "9019a3479824719ec1be4f744471dc5b726c5538a3b4c09295d481e317d5f3c6"
+    },
+    "adapters": {
+      "proposer": {
+        "digest": "30e1771cf4162f25534b9585fed80a10006eed9555522a69e8eddab784f84f12",
+        "adapter_folder": "proposer-notes-list-random-spelled-games-recover-13500"
+      },
+      "reader": {
+        "digest": "85f1075a3a78548b3f86989ca00aaed50739493560ddd42550ec73c4699af0be",
+        "adapter_folder": "reader-pairs-notes-10000"
+      },
+      "referee": {
+        "digest": "5a92b49895ed021fd8e145da02615a1f97154478dba09877acb652ac8b47220a",
+        "adapter_folder": "referee-spaced-8000"
+      }
+    }
+  }
+}

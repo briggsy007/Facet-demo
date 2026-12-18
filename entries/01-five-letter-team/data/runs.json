@@ -1,0 +1,432 @@
+{
+ "about": "Every whole-game run of entry 1, in the order the README's full table lists them. played: the local date the run's games.jsonl was last written. loop: none, basic fallback (--stuck-fallback), checked fallback (--fallback-referee), loop (--stuck-fallback --fallback-referee --stuck-calls 12). served_by_facet: the tasks Facet answered (from facet.json); every other task ran on a laptop GPU. In runs Facet served, run.json and summary.json still say backend local and list laptop adapters: games.py records the laptop settings it was started with; facet.json says which tasks Facet answered instead.",
+ "runs": [
+  {
+   "row": 1,
+   "run": "games-player",
+   "what_ran": "one Model alone: a player trained on 5,000 single boards (laptop)",
+   "served_by_facet": null,
+   "loop": "none",
+   "sample_seed": null,
+   "played": "2026-12-10",
+   "source": "laptop runs folder"
+  },
+  {
+   "row": 2,
+   "run": "games-player-referee",
+   "what_ran": "the same player plus the referee (laptop)",
+   "served_by_facet": null,
+   "loop": "none",
+   "sample_seed": null,
+   "played": "2026-12-10",
+   "source": "laptop runs folder"
+  },
+  {
+   "row": 3,
+   "run": "games-gold-split11k",
+   "what_ran": "test mode, code wrote the notes: word finder on 11,000 single-board rows plus referee (laptop)",
+   "served_by_facet": null,
+   "loop": "none",
+   "sample_seed": null,
+   "played": "2026-12-09",
+   "source": "laptop runs folder"
+  },
+  {
+   "row": 4,
+   "run": "games-team-split11k",
+   "what_ran": "first split team: Reader (10,000 rows), word finder on 11,000 single-board rows, referee (laptop)",
+   "served_by_facet": null,
+   "loop": "none",
+   "sample_seed": null,
+   "played": "2026-12-09",
+   "source": "laptop runs folder"
+  },
+  {
+   "row": 5,
+   "run": "games-gold-games",
+   "what_ran": "test mode, code wrote the notes: word finder on 11,000 whole-game rows plus referee (laptop)",
+   "served_by_facet": null,
+   "loop": "none",
+   "sample_seed": null,
+   "played": "2026-12-09",
+   "source": "laptop runs folder"
+  },
+  {
+   "row": 6,
+   "run": "games-team-games",
+   "what_ran": "Reader, word finder on 11,000 whole-game rows, referee (laptop)",
+   "served_by_facet": null,
+   "loop": "none",
+   "sample_seed": null,
+   "played": "2026-12-09",
+   "source": "laptop runs folder"
+  },
+  {
+   "row": 7,
+   "run": "games-gold-games-drill-strict",
+   "what_ran": "test mode, code wrote the notes: word finder on game rows plus a strict drill (laptop)",
+   "served_by_facet": null,
+   "loop": "none",
+   "sample_seed": null,
+   "played": "2026-12-10",
+   "source": "laptop runs folder"
+  },
+  {
+   "row": 8,
+   "run": "games-team-games-drill-strict",
+   "what_ran": "Reader, word finder on game rows plus a strict drill, referee (laptop)",
+   "served_by_facet": null,
+   "loop": "none",
+   "sample_seed": null,
+   "played": "2026-12-10",
+   "source": "laptop runs folder"
+  },
+  {
+   "row": 9,
+   "run": "games-gold-games-drill-full",
+   "what_ran": "test mode, code wrote the notes: word finder on game rows plus a full drill; its rows hold every validation secret (laptop)",
+   "served_by_facet": null,
+   "loop": "none",
+   "sample_seed": null,
+   "played": "2026-12-09",
+   "source": "laptop runs folder"
+  },
+  {
+   "row": 10,
+   "run": "games-team-games-drill-full",
+   "what_ran": "Reader, word finder on game rows plus a full drill (rows hold every validation secret), referee (laptop)",
+   "served_by_facet": null,
+   "loop": "none",
+   "sample_seed": null,
+   "played": "2026-12-09",
+   "source": "laptop runs folder"
+  },
+  {
+   "row": 11,
+   "run": "games-team-games-reader2",
+   "what_ran": "Reader retrained on game boards, word finder on game rows, referee (laptop)",
+   "served_by_facet": null,
+   "loop": "none",
+   "sample_seed": null,
+   "played": "2026-12-10",
+   "source": "laptop runs folder"
+  },
+  {
+   "row": 12,
+   "run": "games-team-split11k-fallback",
+   "what_ran": "first split team with the basic fallback (laptop)",
+   "served_by_facet": null,
+   "loop": "basic fallback",
+   "sample_seed": null,
+   "played": "2026-12-10",
+   "source": "laptop runs folder"
+  },
+  {
+   "row": 13,
+   "run": "games-gold-games-fallback",
+   "what_ran": "test mode, code wrote the notes: game-rows word finder, referee, basic fallback (laptop)",
+   "served_by_facet": null,
+   "loop": "basic fallback",
+   "sample_seed": null,
+   "played": "2026-12-10",
+   "source": "laptop runs folder"
+  },
+  {
+   "row": 14,
+   "run": "games-team-games-fallback",
+   "what_ran": "Reader, game-rows word finder, referee, basic fallback (laptop)",
+   "served_by_facet": null,
+   "loop": "basic fallback",
+   "sample_seed": null,
+   "played": "2026-12-10",
+   "source": "laptop runs folder"
+  },
+  {
+   "row": 15,
+   "run": "games-team-games-fallback-noise1",
+   "what_ran": "an exact rerun of games-team-games-fallback (laptop)",
+   "served_by_facet": null,
+   "loop": "basic fallback",
+   "sample_seed": null,
+   "played": "2026-12-11",
+   "source": "laptop runs folder"
+  },
+  {
+   "row": 16,
+   "run": "games-team-games-fallback-noise2",
+   "what_ran": "a second exact rerun of games-team-games-fallback (laptop)",
+   "served_by_facet": null,
+   "loop": "basic fallback",
+   "sample_seed": null,
+   "played": "2026-12-11",
+   "source": "laptop runs folder"
+  },
+  {
+   "row": 17,
+   "run": "games-team-games-drill-strict-fallback",
+   "what_ran": "strict-drill team with the basic fallback (laptop)",
+   "served_by_facet": null,
+   "loop": "basic fallback",
+   "sample_seed": null,
+   "played": "2026-12-10",
+   "source": "laptop runs folder"
+  },
+  {
+   "row": 18,
+   "run": "games-team-games-fallback-reader2",
+   "what_ran": "retrained Reader team with the basic fallback (laptop)",
+   "served_by_facet": null,
+   "loop": "basic fallback",
+   "sample_seed": null,
+   "played": "2026-12-10",
+   "source": "laptop runs folder"
+  },
+  {
+   "row": 19,
+   "run": "loop-base-s1",
+   "what_ran": "game-rows team, basic fallback, sampling seed 1 (laptop)",
+   "served_by_facet": null,
+   "loop": "basic fallback",
+   "sample_seed": 1,
+   "played": "2026-12-11",
+   "source": "laptop runs folder"
+  },
+  {
+   "row": 20,
+   "run": "loop-base-s2",
+   "what_ran": "game-rows team, basic fallback, sampling seed 2 (laptop)",
+   "served_by_facet": null,
+   "loop": "basic fallback",
+   "sample_seed": 2,
+   "played": "2026-12-11",
+   "source": "laptop runs folder"
+  },
+  {
+   "row": 21,
+   "run": "loop-fbref-s1",
+   "what_ran": "game-rows team, referee-checked fallback, seed 1 (laptop)",
+   "served_by_facet": null,
+   "loop": "checked fallback",
+   "sample_seed": 1,
+   "played": "2026-12-11",
+   "source": "laptop runs folder"
+  },
+  {
+   "row": 22,
+   "run": "loop-fbref-stuck12-s1",
+   "what_ran": "game-rows team, the loop (checked fallback and up to 12 more tries), seed 1 (laptop)",
+   "served_by_facet": null,
+   "loop": "loop",
+   "sample_seed": 1,
+   "played": "2026-12-11",
+   "source": "laptop runs folder"
+  },
+  {
+   "row": 23,
+   "run": "loop-fbref-stuck12-s2",
+   "what_ran": "game-rows team, the loop, seed 2 (laptop)",
+   "served_by_facet": null,
+   "loop": "loop",
+   "sample_seed": 2,
+   "played": "2026-12-11",
+   "source": "laptop runs folder"
+  },
+  {
+   "row": 24,
+   "run": "rec-base-s1",
+   "what_ran": "word finder on game rows plus recovery rows (13,500), basic fallback, seed 1 (laptop)",
+   "served_by_facet": null,
+   "loop": "basic fallback",
+   "sample_seed": 1,
+   "played": "2026-12-14",
+   "source": "laptop runs folder"
+  },
+  {
+   "row": 25,
+   "run": "rec-base-s2",
+   "what_ran": "recovery-rows word finder (13,500), basic fallback, seed 2 (laptop)",
+   "served_by_facet": null,
+   "loop": "basic fallback",
+   "sample_seed": 2,
+   "played": "2026-12-15",
+   "source": "laptop runs folder"
+  },
+  {
+   "row": 26,
+   "run": "rec-fbref-stuck12-s1",
+   "what_ran": "recovery-rows word finder (13,500), the loop, seed 1 (laptop)",
+   "served_by_facet": null,
+   "loop": "loop",
+   "sample_seed": 1,
+   "played": "2026-12-14",
+   "source": "laptop runs folder"
+  },
+  {
+   "row": 27,
+   "run": "rec-fbref-stuck12-s2",
+   "what_ran": "recovery-rows word finder (13,500), the loop, seed 2 (laptop)",
+   "served_by_facet": null,
+   "loop": "loop",
+   "sample_seed": 2,
+   "played": "2026-12-15",
+   "source": "laptop runs folder"
+  },
+  {
+   "row": 28,
+   "run": "rec10k-base-s1",
+   "what_ran": "recovery-rows word finder (10,000), basic fallback, seed 1 (laptop)",
+   "served_by_facet": null,
+   "loop": "basic fallback",
+   "sample_seed": 1,
+   "played": "2026-12-15",
+   "source": "laptop runs folder"
+  },
+  {
+   "row": 29,
+   "run": "rec10k-fbref-stuck12-s1",
+   "what_ran": "recovery-rows word finder (10,000), the loop, seed 1 (laptop)",
+   "served_by_facet": null,
+   "loop": "loop",
+   "sample_seed": 1,
+   "played": "2026-12-15",
+   "source": "laptop runs folder"
+  },
+  {
+   "row": 30,
+   "run": "facet-reader-referee-fallback",
+   "what_ran": "fiveletter-reader and fiveletter-referee on Facet, laptop game-rows word finder, basic fallback",
+   "served_by_facet": {
+    "reader": "fiveletter-reader",
+    "referee": "fiveletter-referee"
+   },
+   "loop": "basic fallback",
+   "sample_seed": null,
+   "played": "2026-12-10",
+   "source": "Facet runs folder"
+  },
+  {
+   "row": 31,
+   "run": "facet-referee-fallback",
+   "what_ran": "fiveletter-referee on Facet, laptop Reader and game-rows word finder, basic fallback",
+   "served_by_facet": {
+    "referee": "fiveletter-referee"
+   },
+   "loop": "basic fallback",
+   "sample_seed": null,
+   "played": "2026-12-10",
+   "source": "Facet runs folder"
+  },
+  {
+   "row": 32,
+   "run": "facet-all-fallback",
+   "what_ran": "all on Facet: fiveletter-reader, fiveletter-proposer, fiveletter-referee, basic fallback; by our private notes this word finder's build was sent 120 validation boards from these games, so it may read high",
+   "served_by_facet": {
+    "proposer": "fiveletter-proposer",
+    "reader": "fiveletter-reader",
+    "referee": "fiveletter-referee"
+   },
+   "loop": "basic fallback",
+   "sample_seed": null,
+   "played": "2026-12-10",
+   "source": "Facet runs folder"
+  },
+  {
+   "row": 33,
+   "run": "facet-all-fbref-stuck12",
+   "what_ran": "all on Facet: fiveletter-reader, fiveletter-proposer, fiveletter-referee, the loop; by our private notes this word finder's build was sent 120 validation boards from these games, so it may read high",
+   "served_by_facet": {
+    "proposer": "fiveletter-proposer",
+    "reader": "fiveletter-reader",
+    "referee": "fiveletter-referee"
+   },
+   "loop": "loop",
+   "sample_seed": null,
+   "played": "2026-12-13",
+   "source": "Facet runs folder"
+  },
+  {
+   "row": 34,
+   "run": "finder-all-fallback",
+   "what_ran": "all on Facet: fiveletter-reader, fiveletter-finder, fiveletter-referee, basic fallback",
+   "served_by_facet": {
+    "proposer": "fiveletter-finder",
+    "reader": "fiveletter-reader",
+    "referee": "fiveletter-referee"
+   },
+   "loop": "basic fallback",
+   "sample_seed": null,
+   "played": "2026-12-15",
+   "source": "Facet runs folder"
+  },
+  {
+   "row": 35,
+   "run": "finder-all-fbref-stuck12",
+   "what_ran": "all on Facet: fiveletter-reader, fiveletter-finder, fiveletter-referee, the loop",
+   "served_by_facet": {
+    "proposer": "fiveletter-finder",
+    "reader": "fiveletter-reader",
+    "referee": "fiveletter-referee"
+   },
+   "loop": "loop",
+   "sample_seed": null,
+   "played": "2026-12-15",
+   "source": "Facet runs folder"
+  },
+  {
+   "row": 36,
+   "run": "notes-finder-all-fallback",
+   "what_ran": "all on Facet: fiveletter-notes, fiveletter-finder, fiveletter-referee, basic fallback",
+   "served_by_facet": {
+    "proposer": "fiveletter-finder",
+    "reader": "fiveletter-notes",
+    "referee": "fiveletter-referee"
+   },
+   "loop": "basic fallback",
+   "sample_seed": null,
+   "played": "2026-12-15",
+   "source": "Facet runs folder"
+  },
+  {
+   "row": 37,
+   "run": "notes-finder-all-fbref-stuck12",
+   "what_ran": "all on Facet: fiveletter-notes, fiveletter-finder, fiveletter-referee, the loop (run 1)",
+   "served_by_facet": {
+    "proposer": "fiveletter-finder",
+    "reader": "fiveletter-notes",
+    "referee": "fiveletter-referee"
+   },
+   "loop": "loop",
+   "sample_seed": null,
+   "played": "2026-12-15",
+   "source": "Facet runs folder"
+  },
+  {
+   "row": 38,
+   "run": "notes-finder-all-fbref-stuck12-r2",
+   "what_ran": "the same as run 1, played again (run 2)",
+   "served_by_facet": {
+    "proposer": "fiveletter-finder",
+    "reader": "fiveletter-notes",
+    "referee": "fiveletter-referee"
+   },
+   "loop": "loop",
+   "sample_seed": null,
+   "played": "2026-12-15",
+   "source": "Facet runs folder"
+  },
+  {
+   "row": 39,
+   "run": "notes-finder-all-fbref-stuck12-r3",
+   "what_ran": "the same as run 1, played again (run 3)",
+   "served_by_facet": {
+    "proposer": "fiveletter-finder",
+    "reader": "fiveletter-notes",
+    "referee": "fiveletter-referee"
+   },
+   "loop": "loop",
+   "sample_seed": null,
+   "played": "2026-12-15",
+   "source": "Facet runs folder"
+  }
+ ]
+}

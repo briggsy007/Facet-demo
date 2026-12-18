@@ -1,0 +1,400 @@
+{
+  "mode": "standard rules: six guesses; the game refuses a word not in its list without using a guess; a guess need not fit the marks",
+  "team": "reader+proposer+referee",
+  "test_mode": null,
+  "caveat": null,
+  "secrets": "valid",
+  "games": 185,
+  "max_guesses": 6,
+  "wins": 174,
+  "win_share": 0.9405,
+  "wilson95": [
+    0.8967,
+    0.9665
+  ],
+  "guesses_won": {
+    "1": 0,
+    "2": 7,
+    "3": 58,
+    "4": 64,
+    "5": 28,
+    "6": 17
+  },
+  "mean_guesses_won": 3.943,
+  "lost_after_max": 11,
+  "stuck": 0,
+  "stuck_fallback": {
+    "turns": 13,
+    "turns_fit": 0,
+    "offers": 13,
+    "refused": 0,
+    "games": 10,
+    "won": 5,
+    "lost_after_max": 5,
+    "stuck": 0
+  },
+  "turns": {
+    "turns": 752,
+    "played": 752,
+    "played_fit": 712,
+    "played_fit_share": 0.9468,
+    "played_by_how": {
+      "passed": 712,
+      "accepted": 0,
+      "first_accepted": 26,
+      "fallback": 13,
+      "fallback_passed": 1
+    },
+    "refused_per_turn": 1.426,
+    "generator_calls_per_turn": 2.618,
+    "no_pass_turns": 40,
+    "secret_listed_turns": 220,
+    "referee_passed_unfit": 1,
+    "referee_failed_fit": 0
+  },
+  "calls_per_game": {
+    "reader": 2.2,
+    "proposer": 8.778,
+    "referee": 8.27,
+    "all": 19.249
+  },
+  "kept_per_game": {
+    "reader": 1.865,
+    "proposer": 1.865,
+    "referee": 1.497
+  },
+  "tokens_per_game": {
+    "in": 6066.627,
+    "out": 245.724
+  },
+  "seconds_per_game": 30.193,
+  "model_seconds_per_game": 30.17,
+  "reader_notes": {
+    "turns": 752,
+    "exact": 716,
+    "share": 0.9521
+  },
+  "failures": {
+    "stuck_after_fallback": 0,
+    "lost_after_fallback": 5,
+    "stuck": 0,
+    "referee_rejected_secret": 0,
+    "secret_listed_late": 1,
+    "notes_wrong": 1,
+    "unfit_guesses": 1,
+    "never_listed_tight": 3,
+    "never_listed_wide": 0
+  },
+  "failure_meaning": {
+    "stuck_after_fallback": "a turn had no word the game accepts, so the team played a word its Models wrote on an earlier turn; later a turn had none left that the game accepts, so the game ended",
+    "lost_after_fallback": "a turn had no word the game accepts, so the team played a word its Models wrote on an earlier turn, and every guess was used",
+    "stuck": "a turn had no word the game accepts, so the game ended",
+    "referee_rejected_secret": "the secret was offered and accepted, and the referee failed it",
+    "secret_listed_late": "the secret was listed in a turn, but a word before it was played",
+    "notes_wrong": "the secret was never listed, and the Reader's notes were wrong on some turn",
+    "unfit_guesses": "the secret was never listed, and at least one played word did not fit the board",
+    "never_listed_tight": "every played word fit, the secret was never listed, and on some turn at most 5 common words fit",
+    "never_listed_wide": "every played word fit and the secret was never listed; more than 5 common words fit on every turn"
+  },
+  "yardstick": {
+    "label": "code players, not Models: computed by code from the word lists, as a yardstick",
+    "solver": {
+      "games": 185,
+      "wins": 185,
+      "win_share": 1.0,
+      "wilson95": [
+        0.9797,
+        1.0
+      ],
+      "guesses_won": {
+        "1": 0,
+        "2": 11,
+        "3": 92,
+        "4": 67,
+        "5": 13,
+        "6": 2
+      },
+      "mean_guesses_won": 3.476
+    },
+    "random_fit_pool": {
+      "games": 185,
+      "wins": 181,
+      "win_share": 0.9784,
+      "wilson95": [
+        0.9457,
+        0.9916
+      ],
+      "guesses_won": {
+        "1": 0,
+        "2": 15,
+        "3": 49,
+        "4": 76,
+        "5": 30,
+        "6": 11
+      },
+      "mean_guesses_won": 3.851
+    },
+    "random_fit_valid": {
+      "games": 185,
+      "wins": 174,
+      "win_share": 0.9405,
+      "wilson95": [
+        0.8967,
+        0.9665
+      ],
+      "guesses_won": {
+        "1": 0,
+        "2": 4,
+        "3": 30,
+        "4": 65,
+        "5": 53,
+        "6": 22
+      },
+      "mean_guesses_won": 4.339
+    }
+  },
+  "fallback_referee": {
+    "turns": 40,
+    "turns_passed": 1,
+    "turns_passed_fit": 1,
+    "referee_calls": 246,
+    "cap_reached": 0,
+    "offers": 290,
+    "refused": 53,
+    "games": 1,
+    "won": 1,
+    "lost_after_max": 0,
+    "stuck": 0
+  },
+  "stuck_calls": {
+    "proposer_calls": 6,
+    "stuck_calls": 12,
+    "turns": 73,
+    "calls": 661,
+    "turns_passed": 33,
+    "by_call": {
+      "1": {
+        "calls": 752,
+        "new_word": 752,
+        "accepted_word": 651,
+        "passed_word": 594,
+        "wrote_secret": 155,
+        "new_word_share": 1.0,
+        "accepted_word_share": 0.8657,
+        "passed_word_share": 0.7899,
+        "wrote_secret_share": 0.2061
+      },
+      "2": {
+        "calls": 158,
+        "new_word": 130,
+        "accepted_word": 64,
+        "passed_word": 38,
+        "wrote_secret": 12,
+        "new_word_share": 0.8228,
+        "accepted_word_share": 0.4051,
+        "passed_word_share": 0.2405,
+        "wrote_secret_share": 0.0759
+      },
+      "3": {
+        "calls": 120,
+        "new_word": 95,
+        "accepted_word": 34,
+        "passed_word": 15,
+        "wrote_secret": 9,
+        "new_word_share": 0.7917,
+        "accepted_word_share": 0.2833,
+        "passed_word_share": 0.125,
+        "wrote_secret_share": 0.075
+      },
+      "4": {
+        "calls": 105,
+        "new_word": 74,
+        "accepted_word": 24,
+        "passed_word": 12,
+        "wrote_secret": 7,
+        "new_word_share": 0.7048,
+        "accepted_word_share": 0.2286,
+        "passed_word_share": 0.1143,
+        "wrote_secret_share": 0.0667
+      },
+      "5": {
+        "calls": 93,
+        "new_word": 56,
+        "accepted_word": 30,
+        "passed_word": 13,
+        "wrote_secret": 7,
+        "new_word_share": 0.6022,
+        "accepted_word_share": 0.3226,
+        "passed_word_share": 0.1398,
+        "wrote_secret_share": 0.0753
+      },
+      "6": {
+        "calls": 80,
+        "new_word": 52,
+        "accepted_word": 17,
+        "passed_word": 7,
+        "wrote_secret": 6,
+        "new_word_share": 0.65,
+        "accepted_word_share": 0.2125,
+        "passed_word_share": 0.0875,
+        "wrote_secret_share": 0.075
+      },
+      "7": {
+        "calls": 73,
+        "new_word": 38,
+        "accepted_word": 12,
+        "passed_word": 5,
+        "wrote_secret": 5,
+        "new_word_share": 0.5205,
+        "accepted_word_share": 0.1644,
+        "passed_word_share": 0.0685,
+        "wrote_secret_share": 0.0685
+      },
+      "8": {
+        "calls": 68,
+        "new_word": 36,
+        "accepted_word": 14,
+        "passed_word": 8,
+        "wrote_secret": 4,
+        "new_word_share": 0.5294,
+        "accepted_word_share": 0.2059,
+        "passed_word_share": 0.1176,
+        "wrote_secret_share": 0.0588
+      },
+      "9": {
+        "calls": 60,
+        "new_word": 23,
+        "accepted_word": 6,
+        "passed_word": 0,
+        "wrote_secret": 0,
+        "new_word_share": 0.3833,
+        "accepted_word_share": 0.1,
+        "passed_word_share": 0.0,
+        "wrote_secret_share": 0.0
+      },
+      "10": {
+        "calls": 60,
+        "new_word": 25,
+        "accepted_word": 6,
+        "passed_word": 1,
+        "wrote_secret": 1,
+        "new_word_share": 0.4167,
+        "accepted_word_share": 0.1,
+        "passed_word_share": 0.0167,
+        "wrote_secret_share": 0.0167
+      },
+      "11": {
+        "calls": 59,
+        "new_word": 23,
+        "accepted_word": 10,
+        "passed_word": 4,
+        "wrote_secret": 3,
+        "new_word_share": 0.3898,
+        "accepted_word_share": 0.1695,
+        "passed_word_share": 0.0678,
+        "wrote_secret_share": 0.0508
+      },
+      "12": {
+        "calls": 55,
+        "new_word": 19,
+        "accepted_word": 10,
+        "passed_word": 5,
+        "wrote_secret": 4,
+        "new_word_share": 0.3455,
+        "accepted_word_share": 0.1818,
+        "passed_word_share": 0.0909,
+        "wrote_secret_share": 0.0727
+      },
+      "13": {
+        "calls": 50,
+        "new_word": 24,
+        "accepted_word": 4,
+        "passed_word": 0,
+        "wrote_secret": 0,
+        "new_word_share": 0.48,
+        "accepted_word_share": 0.08,
+        "passed_word_share": 0.0,
+        "wrote_secret_share": 0.0
+      },
+      "14": {
+        "calls": 50,
+        "new_word": 17,
+        "accepted_word": 2,
+        "passed_word": 1,
+        "wrote_secret": 1,
+        "new_word_share": 0.34,
+        "accepted_word_share": 0.04,
+        "passed_word_share": 0.02,
+        "wrote_secret_share": 0.02
+      },
+      "15": {
+        "calls": 49,
+        "new_word": 15,
+        "accepted_word": 3,
+        "passed_word": 0,
+        "wrote_secret": 0,
+        "new_word_share": 0.3061,
+        "accepted_word_share": 0.0612,
+        "passed_word_share": 0.0,
+        "wrote_secret_share": 0.0
+      },
+      "16": {
+        "calls": 49,
+        "new_word": 18,
+        "accepted_word": 8,
+        "passed_word": 5,
+        "wrote_secret": 3,
+        "new_word_share": 0.3673,
+        "accepted_word_share": 0.1633,
+        "passed_word_share": 0.102,
+        "wrote_secret_share": 0.0612
+      },
+      "17": {
+        "calls": 44,
+        "new_word": 13,
+        "accepted_word": 4,
+        "passed_word": 0,
+        "wrote_secret": 0,
+        "new_word_share": 0.2955,
+        "accepted_word_share": 0.0909,
+        "passed_word_share": 0.0,
+        "wrote_secret_share": 0.0
+      },
+      "18": {
+        "calls": 44,
+        "new_word": 13,
+        "accepted_word": 5,
+        "passed_word": 4,
+        "wrote_secret": 3,
+        "new_word_share": 0.2955,
+        "accepted_word_share": 0.1136,
+        "passed_word_share": 0.0909,
+        "wrote_secret_share": 0.0682
+      }
+    }
+  },
+  "run": {
+    "backend": "local",
+    "secrets": "valid",
+    "limit": 0,
+    "formats": {
+      "reader": "pairs-notes",
+      "proposer": "notes-list-random-spelled",
+      "referee": "spaced"
+    },
+    "proposer_calls": 6,
+    "player_calls": 8,
+    "temperature": 1.0,
+    "tried_show": 16,
+    "stuck_fallback": true,
+    "fallback_referee": true,
+    "stuck_calls": 12,
+    "sample_seed": 1,
+    "cache": true,
+    "max_guesses": 6,
+    "seed": 0,
+    "proposer_mix": "other",
+    "seconds": 5588.9,
+    "resumed": 0
+  }
+}

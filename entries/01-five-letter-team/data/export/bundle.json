@@ -1,0 +1,31 @@
+{
+  "model": "fiveletter-finder",
+  "version": 1,
+  "weights": "adapter",
+  "base_model": "Qwen/Qwen3.5-0.8B",
+  "base_model_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "quantization": "fp8",
+  "vllm": "0.32.0",
+  "serve": [
+    "Qwen/Qwen3.5-0.8B",
+    "--revision",
+    "2fc06364715b967f1860aea9cf38778875588b17",
+    "--enable-lora",
+    "--max-lora-rank",
+    "64",
+    "--lora-modules",
+    "fiveletter-finder=./adapter",
+    "--max-model-len",
+    "32768",
+    "--language-model-only",
+    "--mamba-ssm-cache-dtype",
+    "bfloat16",
+    "--quantization",
+    "fp8",
+    "--enable-prefix-caching"
+  ],
+  "canary": {
+    "inputs": 20,
+    "min_matches": 20
+  }
+}

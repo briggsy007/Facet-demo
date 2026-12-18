@@ -1,0 +1,176 @@
+{
+  "mode": "standard rules: six guesses; the game refuses a word not in its list without using a guess; a guess need not fit the marks",
+  "team": "reader+proposer+referee",
+  "test_mode": null,
+  "caveat": null,
+  "secrets": "valid",
+  "games": 185,
+  "max_guesses": 6,
+  "wins": 138,
+  "win_share": 0.7459,
+  "wilson95": [
+    0.6787,
+    0.8032
+  ],
+  "guesses_won": {
+    "1": 0,
+    "2": 8,
+    "3": 28,
+    "4": 42,
+    "5": 32,
+    "6": 28
+  },
+  "mean_guesses_won": 4.319,
+  "lost_after_max": 47,
+  "stuck": 0,
+  "stuck_fallback": {
+    "turns": 111,
+    "turns_fit": 1,
+    "offers": 144,
+    "refused": 33,
+    "games": 60,
+    "won": 20,
+    "lost_after_max": 40,
+    "stuck": 0
+  },
+  "turns": {
+    "turns": 878,
+    "played": 878,
+    "played_fit": 665,
+    "played_fit_share": 0.7574,
+    "played_by_how": {
+      "passed": 664,
+      "accepted": 0,
+      "first_accepted": 103,
+      "fallback": 111
+    },
+    "refused_per_turn": 1.083,
+    "generator_calls_per_turn": 2.382,
+    "no_pass_turns": 214,
+    "secret_listed_turns": 169,
+    "referee_passed_unfit": 0,
+    "referee_failed_fit": 2
+  },
+  "calls_per_game": {
+    "reader": 2.632,
+    "proposer": 9.189,
+    "referee": 6.6,
+    "all": 18.422
+  },
+  "kept_per_game": {
+    "reader": 2.114,
+    "proposer": 2.114,
+    "referee": 1.795
+  },
+  "tokens_per_game": {
+    "in": 6050.822,
+    "out": 251.692
+  },
+  "seconds_per_game": 20.168,
+  "model_seconds_per_game": 20.155,
+  "reader_notes": {
+    "turns": 878,
+    "exact": 737,
+    "share": 0.8394
+  },
+  "failures": {
+    "stuck_after_fallback": 0,
+    "lost_after_fallback": 40,
+    "stuck": 0,
+    "referee_rejected_secret": 0,
+    "secret_listed_late": 0,
+    "notes_wrong": 4,
+    "unfit_guesses": 1,
+    "never_listed_tight": 2,
+    "never_listed_wide": 0
+  },
+  "failure_meaning": {
+    "stuck_after_fallback": "a turn had no word the game accepts, so the team played a word its Models wrote on an earlier turn; later a turn had none left that the game accepts, so the game ended",
+    "lost_after_fallback": "a turn had no word the game accepts, so the team played a word its Models wrote on an earlier turn, and every guess was used",
+    "stuck": "a turn had no word the game accepts, so the game ended",
+    "referee_rejected_secret": "the secret was offered and accepted, and the referee failed it",
+    "secret_listed_late": "the secret was listed in a turn, but a word before it was played",
+    "notes_wrong": "the secret was never listed, and the Reader's notes were wrong on some turn",
+    "unfit_guesses": "the secret was never listed, and at least one played word did not fit the board",
+    "never_listed_tight": "every played word fit, the secret was never listed, and on some turn at most 5 common words fit",
+    "never_listed_wide": "every played word fit and the secret was never listed; more than 5 common words fit on every turn"
+  },
+  "yardstick": {
+    "label": "code players, not Models: computed by code from the word lists, as a yardstick",
+    "solver": {
+      "games": 185,
+      "wins": 185,
+      "win_share": 1.0,
+      "wilson95": [
+        0.9797,
+        1.0
+      ],
+      "guesses_won": {
+        "1": 0,
+        "2": 11,
+        "3": 92,
+        "4": 67,
+        "5": 13,
+        "6": 2
+      },
+      "mean_guesses_won": 3.476
+    },
+    "random_fit_pool": {
+      "games": 185,
+      "wins": 181,
+      "win_share": 0.9784,
+      "wilson95": [
+        0.9457,
+        0.9916
+      ],
+      "guesses_won": {
+        "1": 0,
+        "2": 15,
+        "3": 49,
+        "4": 76,
+        "5": 30,
+        "6": 11
+      },
+      "mean_guesses_won": 3.851
+    },
+    "random_fit_valid": {
+      "games": 185,
+      "wins": 174,
+      "win_share": 0.9405,
+      "wilson95": [
+        0.8967,
+        0.9665
+      ],
+      "guesses_won": {
+        "1": 0,
+        "2": 4,
+        "3": 30,
+        "4": 65,
+        "5": 53,
+        "6": 22
+      },
+      "mean_guesses_won": 4.339
+    }
+  },
+  "run": {
+    "backend": "local",
+    "secrets": "valid",
+    "limit": 0,
+    "formats": {
+      "reader": "pairs-notes",
+      "proposer": "notes-list-random-spelled",
+      "referee": "spaced"
+    },
+    "proposer_calls": 6,
+    "player_calls": 8,
+    "temperature": 1.0,
+    "tried_show": 16,
+    "stuck_fallback": true,
+    "cache": true,
+    "max_guesses": 6,
+    "seed": 0,
+    "proposer_mix": "split-rows",
+    "seconds": 3732.9,
+    "resumed": 0
+  }
+}

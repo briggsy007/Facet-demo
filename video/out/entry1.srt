@@ -1,0 +1,180 @@
+1
+00:00:00,000 --> 00:00:02,367
+LAB NOTEBOOK · ENTRY 1 · THREE SMALL MODELS, ONE WORD GAME
+Our five-letter word game, played whole
+185 validation secret words, six guesses a game. Three Qwen3.5 0.8B Models, one training run each on rows our code wrote, with a small loop in plain code.
+Three Models on Facet, with the loop, 3 runs, 2026-12-15: 171, 170, 173 games won of 185.
+
+2
+00:00:02,367 --> 00:00:04,767
+The same three, no extra tries, 1 run, 2026-12-15: 153 games won of 185.
+One Model alone, laptop, other rows; not a matched control: 62 games won of 185.
+Code: a random valid word that fits, no Model; one draw: 174 games won of 185.
+95% intervals: with the loop 87.7 to 95.4%, 87.1 to 95.0%, 89.0 to 96.3%; no extra tries 76.6 to 87.5%; alone 27.1 to 40.6%; code 89.7 to 96.6%.
+
+3
+00:00:04,767 --> 00:00:07,000
+All 185 secret words are also answers in the word finder's training rows; only the boards were kept out.
+Not pre-registered: the headline and the loop came after the first results.
+
+4
+00:00:07,000 --> 00:00:10,000
+Game 1 of 185: tepid
+Run 1 on Facet, 2026-12-15. The first game won after the referee failed a word.
+One move, three Models.
+The Reader turns the board into notes. The word finder lists words that might fit. The referee checks a word against each earlier guess.
+Plain code runs the loop around them, and the game refuses a word that is not in its list without using a guess.
+Replayed from the run's records, one turn at a time.
+(no guesses yet)
+Marks: 2, right letter, right spot. 1, in the word, another spot. 0, not in the word.
+
+5
+00:00:10,000 --> 00:00:12,267
+Turn 1. Reader, fiveletter-notes, writes the notes: _ _ _ _ _ | has - | out -
+Word finder, fiveletter-finder, lists: crane, stale, stare, stall, stark, slate.
+crane: played. The first guess: nothing to check yet.
+Guess 1: crane, marks 00001.
+
+6
+00:00:12,267 --> 00:00:14,533
+Turn 2. Reader, fiveletter-notes, writes the notes: crane | _ _ _ _ _ | has e | spot 5 not e | out c r a n
+Word finder, fiveletter-finder, lists: steel, stoke, steem, steep.
+steel: passes. The referee checks it against 1 earlier guess. Played.
+Guess 2: steel, marks 01100.
+
+7
+00:00:14,533 --> 00:00:17,733
+Turn 3. Reader, fiveletter-notes, writes the notes: crane steel | _ _ _ _ _ | has e t | spot 2 not t | spot 3 not e | spot 4 not e | spot 5 not e | only 1 e | out c r a n s l
+Word finder, fiveletter-finder, lists: extol, exite, empty, exith, ethic, exilt, ethop.
+extol: fails. The referee: if it were the secret, guess 2, steel, would get 01102. The board shows 01100.
+
+8
+00:00:17,733 --> 00:00:21,600
+exite: refused. Not in the game's word list. No guess used.
+empty: passes. The referee checks it against 2 earlier guesses. Played.
+Guess 3: empty, marks 10210.
+
+9
+00:00:21,600 --> 00:00:23,867
+Turn 4. Reader, fiveletter-notes, writes the notes: crane steel empty | _ _ p _ _ | has e t | spot 1 not e | spot 2 not t | spot 4 not e t | spot 5 not e | only 1 e | out c r a n s l m y
+Word finder, fiveletter-finder, lists: tepid.
+tepid: passes. The referee checks it against 3 earlier guesses. Played.
+Guess 4: tepid, marks 22222.
+
+10
+00:00:23,867 --> 00:00:26,533
+Won in 4 guesses.
+15 Model calls: Reader 4, word finder 4, referee 7.
+The game took 10.3 seconds on Facet.
+Over all 185 games of run 1: 23.7 Model calls a game.
+
+11
+00:00:26,533 --> 00:00:29,033
+One change at a time
+Laptop runs. Each row changes one thing; its two runs are paired game by game on the same 185 secret words, with the same sampling seed or none. p: exact two-sided sign test on the games only one run won.
+Add a referee to one Model: 62 to 79 games won; gained 21, lost 4, p 0.00091.
+
+12
+00:00:29,033 --> 00:00:31,033
+Split into Reader, finder, referee: 79 to 118 games won; other Models and rows, not a matched pair.
+Code writes the notes, not the Reader: 118 to 118 games won; gained 3, lost 3, p 1.0.
+
+13
+00:00:31,033 --> 00:00:33,033
+Finder trained on whole games: 118 to 140 games won; gained 39, lost 17, p 0.0046.
+Finder drilled on strict rows (dropped): 140 to 126 games won; gained 16, lost 30, p 0.054.
+
+14
+00:00:33,033 --> 00:00:35,033
+Fallback on a stuck turn: 140 to 151 games won; gained 11, lost 0, p 0.00098.
+Referee checks the fallback (seed 1): 148 to 150 games won; gained 2, lost 0, p 0.5.
+
+15
+00:00:35,033 --> 00:00:37,033
+Up to 12 more finder calls (seed 1): 150 to 164 games won; gained 16, lost 2, p 0.0013.
+Recovery rows (seed 1): 164 to 174 games won; gained 16, lost 6, p 0.052.
+
+16
+00:00:37,033 --> 00:00:41,233
+Recovery rows (seed 2): 163 to 178 games won; gained 18, lost 3, p 0.0015.
+Noise: one setup on two seeds won 148 and 150, with 13 and 15 games won by one only (p 0.85).
+
+17
+00:00:41,233 --> 00:00:43,533
+The same team on Facet, beside code
+fiveletter-notes, fiveletter-finder, fiveletter-referee: v1 each, served by Facet. 185 games a run, 2026-12-15.
+With the loop, 3 identical runs: 171, 170, 173 games won of 185.
+
+18
+00:00:43,533 --> 00:00:45,800
+No extra tries, 1 run: 153 games won of 185.
+Our solver, code, no Model: 185 games won of 185.
+A random common word that fits, code; one draw: 181 games won of 185.
+
+19
+00:00:45,800 --> 00:00:48,133
+A random valid word that fits, code; one draw: 174 games won of 185.
+Identical runs disagree on 17, 22 and 13 games: Facet's answers do not repeat exactly.
+The loop against no extra tries, run 1: gained 22, lost 4 (p 0.00053).
+
+20
+00:00:48,133 --> 00:00:50,233
+Code players read the word list; no Model does.
+
+21
+00:00:50,233 --> 00:00:53,100
+Same weights, no measurable difference
+The word finder alone on 880 single boards, one turn each, temperature 0. Counted: boards where its list holds a real word that fits.
+Served by Facet, 3 passes: 611, 611, 615 boards of 880.
+
+22
+00:00:53,100 --> 00:00:55,967
+The same weights, laptop GPU, exported, bf16: 616 boards of 880.
+Our laptop recipe, our 10,000 rows, 3 training seeds: 643, 622, 638 boards of 880.
+Laptop recipe on Facet's 9,408 rows, 1 training run: 641 boards of 880.
+
+23
+00:00:55,967 --> 00:00:59,233
+Same weights on Facet and on a laptop: no measurable difference (p 0.58 to 1.00).
+Facet's one training run, 616, came in under all three laptop seeds. One of three seed pairs differs (p 0.038); the cause of the 616 is not settled.
+Only the boards were kept out of training: their secret words are answers in training rows.
+
+24
+00:00:59,233 --> 00:01:01,467
+Where a small model stops
+Secret word: gizmo
+Run 1 on Facet. Lost after 6 guesses, as in runs 2 and 3.
+Turns 4 to 6, in all three runs: one word in the game's list fits the board, gizmo.
+
+25
+00:01:01,467 --> 00:01:03,933
+The word finder made 18 calls a turn and never wrote it. In run 1 it wrote 38 different words; the closest had 4 of 5 letters in place: gidmo, gimmo.
+The Reader's notes were not exact on those turns, and no word passed the referee, so the loop played words anyway.
+Over run 1, the extra finder calls gave a word the referee passed 42 times in 1,100.
+Guess 1: crane, marks 00000.
+
+26
+00:01:03,933 --> 00:01:06,067
+Guess 2: stool, marks 00100.
+Guess 3: mommy, marks 01020.
+Guess 4: mourn, marks 11000.
+Guess 5: mousy, marks 11000.
+
+27
+00:01:06,067 --> 00:01:08,233
+Guess 6: stuff, marks 00000.
+Marks: 2, right letter, right spot. 1, in the word, another spot. 0, not in the word.
+
+28
+00:01:08,233 --> 00:01:10,233
+Check it yourself: github.com/briggsy007/Facet-demo
+Join the waitlist today: halfspacelabs.com/waitlist
+
+29
+00:01:10,233 --> 00:01:12,233
+The game records behind every number, the game, the scorer and this video's source are in the repo.
+Word lists from ENABLE and 12dicts, both public domain. Base model: Qwen3.5 0.8B.
+
+30
+00:01:12,233 --> 00:01:14,233
+Not affiliated with or endorsed by Alibaba's Qwen team, the compilers of ENABLE or 12dicts, or Peter Norvig.
